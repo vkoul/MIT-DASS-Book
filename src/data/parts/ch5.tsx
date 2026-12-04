@@ -67,7 +67,7 @@ export const quiz: QuizQuestion[] = [
 export const flashcards: Flashcard[] = [
   {
     front: 'What is a histogram an estimate of, and how is it built?',
-    back: 'A histogram is a rough estimate of the probability density function of a continuous variable. It is built by splitting the range into bins, typically of equal size, and counting the observations that fall in each bin.',
+    back: 'A histogram estimates the density of a continuous variable. Split the range into bins, count the m_i observations in each bin, and set each bar height to m_i divided by (n times the bin width h_i). The bar area is then the relative frequency m_i/n, not the height alone.',
     chapter: 'ch5',
   },
   {

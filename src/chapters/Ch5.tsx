@@ -67,9 +67,20 @@ export default function Ch5() {
       <MathBlock math="n = \sum_{i=1}^{k} m_i" />
 
       <p>
-        If we divide each count by <MathBlock inline math="n" />, we get the proportion of cases
-        in each bin, which the lecture also calls the density. The shape of the bars is the same
-        either way; only the scale on the vertical axis changes.
+        Dividing each count by <MathBlock inline math="n" /> gives the <strong>relative
+        frequency</strong> of each bin, <MathBlock inline math="m_i / n" />. This is the
+        estimated probability that a random observation falls in bin <MathBlock inline math="i" />.
+        It is <em>not</em> a density. A histogram's <em>height</em> is a density only after we
+        also divide by the bin width <MathBlock inline math="h_i" />:
+      </p>
+
+      <MathBlock math="\text{height}_i = \frac{m_i}{n\,h_i}, \qquad \text{area}_i = \text{height}_i \times h_i = \frac{m_i}{n}" />
+
+      <p>
+        Because each bar's area equals its relative frequency, and the relative frequencies sum to
+        one, the total area is one. When all bins have the same width, the two scales differ only
+        by a constant factor, which is why the bar shapes look the same. With unequal widths the
+        bars must be scaled by height, not by count, or wide bins will look too important.
       </p>
 
       <p>
@@ -95,8 +106,23 @@ export default function Ch5() {
         </ul>
         <p className="text-sm mt-3">
           The counts sum to <MathBlock inline math="2+2+2+2+1 = 9 = n" />, as the identity requires.
-          Dividing by <MathBlock inline math="n = 9" /> gives proportions of about 0.22, 0.22, 0.22,
-          0.22 and 0.11, which also sum to 1.
+          Dividing by <MathBlock inline math="n = 9" /> gives relative frequencies of about 0.22,
+          0.22, 0.22, 0.22 and 0.11, which sum to 1. These are bin probabilities, not densities.
+        </p>
+        <p className="text-sm mt-3">
+          The density height uses the bin width <MathBlock inline math="h = 10" /> as well:
+          <MathBlock math="\text{height}_1 = \text{height}_2 = \text{height}_3 = \text{height}_4 = \frac{2}{9 \cdot 10} = \frac{2}{90}, \qquad \text{height}_5 = \frac{1}{90}" />
+          Each bar's area is its relative frequency (for example <MathBlock inline math="\tfrac{2}{90} \times 10 = \tfrac{2}{9}" />), so the total area is one.
+        </p>
+        <p className="text-sm mt-3">
+          <strong>Unequal bins.</strong> Suppose ten observations fall in <MathBlock inline math="[0,1)" />
+          (5 observations) and <MathBlock inline math="[1,3)" /> (5 observations). The widths are 1 and 2.
+          The density heights are <MathBlock inline math="\frac{5}{10 \cdot 1} = 0.5" /> and{' '}
+          <MathBlock inline math="\frac{5}{10 \cdot 2} = 0.25" />. The areas are
+          <MathBlock inline math="0.5 \times 1 = 0.5" /> and <MathBlock inline math="0.25 \times 2 = 0.5" />:
+          equal, as they should be, even though the first bar is twice as tall. Plotting raw counts
+          would make the two bins look equally dense, although the wider bin spreads its five
+          observations over twice the range.
         </p>
       </div>
 

@@ -60,6 +60,58 @@ function check(name, ok, detail = '') {
   check('Ch6 normalizing constant c = 21/4 makes the integral one', Math.abs(total * (21 / 4) - 1) < 1e-4)
 }
 
+// Ch6 extended checks: P(X > Y), marginal and conditional normalization, and a
+// rectangular-support dependent counterexample.
+{
+  const M = 400
+  // P(X > Y) = integral over 0<x<1 of integral_{x^2}^{x} (21/4) x^2 y dy dx; target 3/20.
+  let p = 0
+  const N = 2000
+  for (let i = 0; i < N; i++) {
+    const x = (i + 0.5) / N
+    const lo = x * x
+    const hi = x
+    let inner = 0
+    for (let j = 0; j < M; j++) {
+      const y = lo + ((j + 0.5) * (hi - lo)) / M
+      inner += (21 / 4) * x * x * y * ((hi - lo) / M)
+    }
+    p += inner / N
+  }
+  check('Ch6 P(X > Y) = 3/20', Math.abs(p - 3 / 20) < 1e-4, `(numeric ${p.toFixed(6)})`)
+
+  // Marginal f_X(x) = (21/8) x^2 (1 - x^4) on [-1, 1] must integrate to one.
+  let mx = 0
+  for (let i = 0; i < N; i++) {
+    const x = -1 + ((i + 0.5) * 2) / N
+    mx += ((21 / 8) * x * x * (1 - x ** 4) * 2) / N
+  }
+  check('Ch6 marginal f_X integrates to one', Math.abs(mx - 1) < 1e-4)
+
+  // Conditional f(y | x = 1/2) = 2y / (1 - x^4) on [1/4, 1] must integrate to one.
+  const x0 = 0.5
+  let cy = 0
+  for (let j = 0; j < 4 * M; j++) {
+    const y = 0.25 + ((j + 0.5) * 0.75) / (4 * M)
+    cy += ((2 * y) / (1 - x0 ** 4)) * (0.75 / (4 * M))
+  }
+  check('Ch6 conditional f(y | 1/2) integrates to one', Math.abs(cy - 1) < 1e-6)
+  check('Ch6 conditional f(y | 1/2) equals 32y/15', Math.abs((2 * 0.6) / (1 - x0 ** 4) - (32 / 15) * 0.6) < 1e-12)
+
+  // Rectangular support, dependent: f(x, y) = x + y on [0,1]^2.
+  const K = 500
+  let tot = 0
+  for (let i = 0; i < K; i++) for (let j = 0; j < K; j++) tot += ((i + 0.5) / K + (j + 0.5) / K) / (K * K)
+  check('Ch6 f(x,y) = x + y integrates to one on the unit square', Math.abs(tot - 1) < 1e-6)
+  const x1 = 0.1
+  const y1 = 0.1
+  check(
+    'Ch6 x + y on the unit square does not factor at (0.1, 0.1)',
+    Math.abs((x1 + y1) - (x1 + 0.5) * (y1 + 0.5)) > 0.1,
+    `(joint 0.2 vs product 0.36)`,
+  )
+}
+
 if (failures > 0) {
   console.log(`\n${failures} check(s) failed.`)
   process.exit(1)

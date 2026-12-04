@@ -45,8 +45,10 @@ export default function Ch6() {
 
       <p>
         Before doing any calculus, the lecture first draws the <strong>support</strong> of the
-        distribution. The support is the region of the xy-plane over which there is positive
-        probability. Outside the support the density is zero, so nothing can happen there.
+        distribution. The support is the region of the xy-plane over which the density is positive.
+        Outside the support the density is zero, so nothing can happen there. Boundary points, such
+        as the parabola itself, lie in the closure of the support but carry zero probability, and
+        including or excluding them never changes an integral.
       </p>
 
       <p>
@@ -261,6 +263,13 @@ export default function Ch6() {
         result is a proper distribution for <MathBlock inline math="X" />:
       </p>
 
+      <p>
+        The division is only legitimate where the conditioning density is positive. A conditional
+        density <MathBlock inline math="f_{Y|X}(y \mid x)" /> requires <MathBlock inline math="f_X(x) > 0" />, because
+        otherwise the denominator is zero. Conditioning on an event of probability zero needs a
+        separate, more careful definition, which we do not use here.
+      </p>
+
       <MathBlock math="f_{X|Y}(x \mid y = 2) = \begin{cases} 2/5 & x = 1, 2 \\ 1/5 & x = 3 \\ 0 & \text{otherwise} \end{cases}" />
 
       <p>
@@ -274,7 +283,9 @@ export default function Ch6() {
       <MathBlock math="f_{Y|X}(y \mid x) = \frac{2y}{1 - x^{4}} \quad \text{for } x^{2} \le y \le 1" />
 
       <p>
-        This is only defined for nonzero values of <MathBlock inline math="x" />. Plugging in{' '}
+        This is only defined where <MathBlock inline math="f_X(x) > 0" />, that is for{' '}
+        <MathBlock inline math="0 < |x| < 1" />. At <MathBlock inline math="x = 0" /> and{' '}
+        <MathBlock inline math="x = \pm 1" /> the marginal is zero, so there is no conditional density. Plugging in{' '}
         <MathBlock inline math="x = \tfrac{1}{2}" /> gives <MathBlock inline math="f_{Y|X}(y \mid \tfrac{1}{2}) = \tfrac{32}{15}\,y" />{' '}
         for <MathBlock inline math="\tfrac{1}{4} \le y \le 1" />, which integrates to 1 over that interval.
       </p>
@@ -301,7 +312,8 @@ export default function Ch6() {
 
       <p>
         The practical test comes from the PDF. One can prove that <MathBlock inline math="X" /> and{' '}
-        <MathBlock inline math="Y" /> are independent if and only if:
+        <MathBlock inline math="Y" /> are independent if and only if, for almost every pair{' '}
+        <MathBlock inline math="(x,y)" />:
       </p>
 
       <MathBlock math="f_{XY}(x,y) = f_X(x)\, f_Y(y)" />
@@ -319,6 +331,16 @@ export default function Ch6() {
         <MathBlock inline math="y" /> depend on <MathBlock inline math="x" />: for a given <MathBlock inline math="x" />, we
         need <MathBlock inline math="y \ge x^{2}" />. The lecture makes this point directly. The values
         Y can take depend on the value of X, so the variables cannot be independent.
+      </p>
+
+      <p>
+        A rectangular support is necessary for the product form, but it is not sufficient. Take
+        <MathBlock inline math="f(x,y) = x + y" /> on the unit square <MathBlock inline math="[0,1]^2" />. The
+        support is a rectangle, and the density integrates to 1. The marginals are{' '}
+        <MathBlock inline math="f_X(x) = x + \tfrac12" /> and <MathBlock inline math="f_Y(y) = y + \tfrac12" />.
+        At <MathBlock inline math="(0.1, 0.1)" /> the joint is <MathBlock inline math="0.2" />, while the product of the
+        marginals is <MathBlock inline math="0.6 \times 0.6 = 0.36" />. The density does not factor, so
+        the variables are dependent even though the support is a rectangle.
       </p>
 
       <p>
@@ -348,9 +370,11 @@ export default function Ch6() {
         naproxen and one of acetaminophen. Here X and Y are the effective periods of the two drugs.
         The slides give the joint density in the form <MathBlock inline math="2\exp\{-(x+y)\}" /> for{' '}
         <MathBlock inline math="x, y \ge 0" />. This factors into a function of x times a function of y, and the
-        lecture concludes the two are independent, with the same distribution. Check the constant
-        before relying on it, though: as printed, that expression integrates to 2 rather than 1, so the
-        factor of 2 should be confirmed against the original slides.
+        lecture concludes the two are independent, with the same distribution. As printed, that
+        expression integrates to 2 over the quadrant, not 1. The lecture's own answers, such as
+        <MathBlock inline math="P(X \le 3,\, Y \le 3) = (1 - e^{-3})^2" />, match the density{' '}
+        <MathBlock inline math="\exp\{-(x+y)\}" />, which does integrate to 1. We therefore read the factor 2 as a
+        typo on the slides and use <MathBlock inline math="\exp\{-(x+y)\}" /> throughout.
       </p>
 
       <p>
@@ -463,7 +487,9 @@ export default function Ch6() {
         you normalize a density, compute a probability, or recover a marginal. The key idea is that a
         joint distribution carries more information than its marginals, and the relationship between
         the variables is what separates the two. A conditional distribution slices the joint and
-        rescales it, and independence holds exactly when the joint factors over a rectangular support.
+        rescales it. Independence needs both a product (rectangular) support and a density that factors
+        over it. A non-rectangular support already rules independence out; a rectangular support
+        alone does not establish it.
       </p>
 
       <KeyTakeaways items={[

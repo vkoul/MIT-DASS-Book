@@ -97,7 +97,7 @@ export const flashcards: Flashcard[] = [
   },
   {
     front: 'What is the factorization test for independence of continuous X and Y?',
-    back: 'X and Y are independent if and only if f_XY(x, y) = f_X(x) f_Y(y) over the whole support. Equivalently, the joint can be written as g(x) h(y) with nonnegative g and h.',
+    back: 'X and Y are independent if and only if f_XY(x, y) = f_X(x) f_Y(y) for almost every point. This needs a product (rectangular) support and a density that factors over it, i.e. g(x) h(y) with nonnegative g and h. A rectangular support alone is not enough: f(x, y) = x + y on the unit square is dependent.',
     chapter: 'ch6',
   },
   {

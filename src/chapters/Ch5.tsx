@@ -341,6 +341,37 @@ export default function Ch5() {
       </div>
 
       {/* ── 8. Decision Scenario ── */}
+      <h2>Predict, Check, and Fail: A Pilot Lab</h2>
+
+      <p>
+        Before you plot, write down a prediction. Is income likely to be symmetric or skewed? Would two
+        regions differ in center, in spread, or in both? A prediction turns a plot from decoration into a
+        test. The companion lab, <code>labs/ch5/ch5_eda_lab.R</code> in the repository, works through the
+        tasks in this order: check the data, compute histograms by hand, compare density estimates,
+        compare empirical CDFs, and stratify a bivariate plot by a plausible confounder. It uses a
+        synthetic dataset generated from a known process, so every answer can be checked.
+      </p>
+
+      <ExpandableReading title="Failure case: a histogram that misleads">
+        <p>
+          Suppose you plot raw counts from unequal bins: <MathBlock inline math="[0,1)" /> with 5 observations and{' '}
+          <MathBlock inline math="[1,3)" /> with 5 observations. Both bars reach 5, so they look equally common. But the
+          second bin is twice as wide, so its density is half the first. Plotting counts therefore makes the wider bin
+          look equally dense. The fix is the density scale, where each height is{' '}
+          <MathBlock inline math="m_i/(n\,h_i)" />.
+        </p>
+        <p className="mt-2">
+          A second failure: a bandwidth that is too large can smooth a bimodal income distribution into one hump.
+          Compare bandwidths before you describe the shape, and say which feature survives across choices.
+        </p>
+      </ExpandableReading>
+
+      <p>
+        <strong>Status of the lab.</strong> The R file was written but has not been run, because R was not installed
+        on the machine where it was prepared. Treat its output as unverified until it has been executed top to bottom
+        in a clean R session and the printed values match the hand calculations above.
+      </p>
+
       <h2>Putting It Together</h2>
 
       <p>

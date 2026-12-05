@@ -166,6 +166,14 @@ function check(name, ok, detail = '') {
   check('Ch3 mixed CDF jumps to 1/2 at zero', close(F(0), 0.5) && close(F(-1e-9), 0))
 }
 
+// Ch4 checks: query-cost formula from the lecture's (historical, 2023) pricing.
+{
+  const cost = (N) => Math.max(0, N - 2500) / 2000
+  check('Ch4 quiz: 4,500 queries cost 1.00 USD', close(cost(4500), 1.0))
+  check('Ch4 example: 93 routes x 72 queries = 6,696 per day', 93 * 72 === 6696)
+  check('Ch4 example: 6,696 queries cost about 2.10 USD', Math.abs(cost(6696) - 2.1) < 0.01, `(${cost(6696).toFixed(3)})`)
+}
+
 if (failures > 0) {
   console.log(`\n${failures} check(s) failed.`)
   process.exit(1)

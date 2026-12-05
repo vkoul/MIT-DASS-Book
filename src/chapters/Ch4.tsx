@@ -106,6 +106,13 @@ export default function Ch4() {
         answers. No complicated scraping is needed.
       </p>
 
+      <p className="text-sm text-amber-700 dark:text-amber-300">
+        <strong>Dated note (lecture recorded 2023):</strong> platform API access and pricing change
+        often. Several of the platforms named here have since restricted, repriced, or closed their
+        free access, so treat the provider names as examples of the idea, not as a current list.
+        Check the provider's current terms before you plan a project around any API.
+      </p>
+
       <p>
         The lecture gives a detailed example from Delhi. Google has set up an API for Google Maps
         that is mostly used by smartphone apps and websites, but it is also accessible to
@@ -132,9 +139,11 @@ export default function Ch4() {
       </p>
 
       <p>
-        The API is also priced. In the lecture&apos;s description, the first 2,500 queries per day
-        are free, and after that the price is 1 USD per 2,000 queries. The daily cost of a query
-        load <MathBlock inline math="N" /> can be written as:
+        The API is also priced. In the lecture&apos;s description (2023), the first 2,500 queries per day
+        are free, and after that the price is 1 USD per 2,000 queries. These are historical figures:
+        they may no longer be current. Keep the <em>structure</em> of the calculation, which is the
+        lasting lesson, and check the provider&apos;s current price list before budgeting. The daily cost of
+        a query load <MathBlock inline math="N" /> can be written as:
       </p>
 
       <MathBlock math="\text{Daily cost} = \frac{\max(0,\; N - 2500)}{2000} \text{ USD}" />
@@ -355,7 +364,10 @@ export default function Ch4() {
         The lecture makes a pointed observation about the first definition. A company like Facebook
         or Amazon can experiment on its users without this kind of review as long as it does not
         intend to publish. But if you work with a company with the goal of publishing, you need to
-        go through an IRB process.
+        go through an IRB process. This is the lecture's framing of how US research-ethics rules
+        apply to a particular definition of research, not a universal rule. Company experiments can
+        still face consumer-protection, privacy, and contract constraints, and other countries set
+        their own requirements.
       </p>
 
       <h3>Getting Approval at MIT</h3>
@@ -377,6 +389,33 @@ export default function Ch4() {
         The phrase <ConceptLink conceptId="irb-review">IRB review</ConceptLink> refers to this kind
         of institutional oversight, which the lecture applies to the broader research context.
       </p>
+
+      <ExpandableReading title="Public availability is not the same as permission">
+        <p>
+          Finding data online, or being able to download it, answers a technical question. It does not
+          settle the legal or ethical ones. Several separate questions remain:
+        </p>
+        <ul className="list-disc list-inside text-sm mt-2 space-y-1">
+          <li><strong>Terms and licenses:</strong> what does the data owner allow, and for what purpose?</li>
+          <li><strong>Consent and purpose limitation:</strong> people may have shared information for one purpose, not for any research use.</li>
+          <li><strong>Data minimization:</strong> collect only the variables the research question needs.</li>
+          <li><strong>De-identification limits:</strong> removing names does not guarantee anonymity. A few attributes such as age, zip code, and job title can identify a person.</li>
+          <li><strong>Access controls:</strong> restricted data should be stored and shared under the agreed security rules.</li>
+          <li><strong>Sampling frame and measurement error:</strong> who is in the data, who is missing, and how accurately each variable measures the concept.</li>
+        </ul>
+        <p className="mt-2">
+          Journal data policies add one more layer. The American Economic Association requires data
+          for published papers to be available, but its policy also allows exceptions for restricted-access
+          data, where the data are shared only through an application or agreement. An absence of public
+          files therefore does not mean the research was not done properly, and a public file does not
+          mean it may be reused for any purpose.
+        </p>
+        <p className="mt-2">
+          This textbook does not show how to get around access restrictions, log in to services without
+          permission, or collect personal information from private accounts. The exercises use public or
+          synthetic data only.
+        </p>
+      </ExpandableReading>
 
       <DecisionScenario
         title="Putting It Together"

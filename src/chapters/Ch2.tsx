@@ -36,6 +36,16 @@ export default function Ch2() {
       </p>
 
       <p>
+        <strong>Optional, for rigor:</strong> for an infinite or continuous sample space, not every
+        collection of outcomes can be assigned a probability consistently. Probability is therefore
+        defined on a collection <MathBlock inline math="\mathcal{F}" /> of events (a sigma-algebra: closed under
+        complements and countable unions), and the triple <MathBlock inline math="(\Omega, \mathcal{F}, P)" /> is
+        a probability space. For a finite sample space, every subset is an event and this detail
+        disappears. Notation in this chapter: <MathBlock inline math="AB" /> means{' '}
+        <MathBlock inline math="A \cap B" />, and <MathBlock inline math="\subset" /> means subset.
+      </p>
+
+      <p>
         If the outcome of the experiment is a member of an event, we say the event has occurred.
         So if I roll a die and get a 2, then the event “the roll is even” has occurred, and so has
         the event “the roll is less than 5,” because 2 belongs to both.
@@ -253,6 +263,17 @@ export default function Ch2() {
         one event occurred gives you no information about whether the other occurred. The formula is the
         mathematical version of that idea.
       </p>
+
+      <ExpandableReading title="Do not confuse disjoint with independent">
+        <p>
+          Disjoint and independent sound alike, but they are almost opposite ideas. Disjoint events
+          cannot both occur, so learning that one occurred tells you the other did <em>not</em> occur:
+          knowledge of one changes the other sharply. Take a fair die, with <MathBlock inline math="A = \{1\}" />{' '}
+          and <MathBlock inline math="B = \{2\}" />. Then <MathBlock inline math="AB = \varnothing" />, so{' '}
+          <MathBlock inline math="P(AB) = 0" />. But <MathBlock inline math="P(A)P(B) = \tfrac16 \cdot \tfrac16 = \tfrac1{36} \neq 0" />.
+          Disjoint events with positive probability are therefore always dependent.
+        </p>
+      </ExpandableReading>
 
       <p>
         The lecture’s example is a single die roll. Let <MathBlock inline math="A" /> be “the roll is less than 5”

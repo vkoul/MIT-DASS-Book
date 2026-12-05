@@ -66,6 +66,11 @@ export const quiz: QuizQuestion[] = [
 
 export const flashcards: Flashcard[] = [
   {
+    front: 'Can two disjoint events with positive probability be independent?',
+    back: 'No. Disjoint events cannot both occur, so P(AB) = 0, while P(A)P(B) is positive. Disjoint events with positive probability are always dependent: knowing one occurred tells you the other did not.',
+    chapter: 'ch2',
+  },
+  {
     front: 'What is a sample space in probability?',
     back: 'The sample space S is the collection of all possible outcomes of an experiment. Every event is a subset of S.',
     chapter: 'ch2',

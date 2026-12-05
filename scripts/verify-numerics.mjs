@@ -112,6 +112,27 @@ function check(name, ok, detail = '') {
   )
 }
 
+// Ch2 checks: Bayes and total probability, disjoint vs independent, counting.
+{
+  // Total probability: 0.4*0.25 + 0.3*0.2 + 0.2*0.6 + 0.1*0.4 = 0.32.
+  check('Ch2 total probability equals 0.32', close(0.4 * 0.25 + 0.3 * 0.2 + 0.2 * 0.6 + 0.1 * 0.4, 0.32))
+
+  // Zika screening: P(Z | +) = 0.99*0.001 / (0.99*0.001 + 0.05*0.999) ~ 0.019.
+  const pPos = 0.99 * 0.001 + 0.05 * 0.999
+  check('Ch2 posterior P(Z | +) is about 0.019', Math.abs((0.99 * 0.001) / pPos - 0.019) < 5e-4)
+
+  // Fraud alert: prevalence 1/500, sensitivity 0.95, false positive rate 0.02.
+  const prev = 1 / 500
+  const postFraud = (0.95 * prev) / (0.95 * prev + 0.02 * (1 - prev))
+  check('Ch2 fraud posterior P(fraud | alert) is about 9%', Math.abs(postFraud - 0.087) < 1e-3, `(${(postFraud * 100).toFixed(2)}%)`)
+
+  // Disjoint events on a fair die: P(AB) = 0 but P(A)P(B) = 1/36, so not independent.
+  check('Ch2 disjoint events {1} and {2} are not independent', 0 !== (1 / 6) * (1 / 6))
+
+  // Basketball: 44% make rate gives a 0.56 miss chance.
+  check('Ch2 miss probability is 0.56', close(1 - 0.44, 0.56))
+}
+
 if (failures > 0) {
   console.log(`\n${failures} check(s) failed.`)
   process.exit(1)

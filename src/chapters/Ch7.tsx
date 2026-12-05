@@ -174,6 +174,42 @@ export default function Ch7() {
         </p>
       </div>
 
+      <h2>Thresholds, Clipping, and Many-to-One Maps</h2>
+
+      <p>
+        The CDF method is general. Two transformations show what can go wrong with a density
+        recipe. Let <MathBlock inline math="X \sim U[0,1]" />.
+      </p>
+
+      <ul className="list-disc list-inside text-sm space-y-2 my-3">
+        <li>
+          <strong>Threshold (indicator).</strong> Let <MathBlock inline math="Z = \mathbf{1}\{X > 1/2\}" />.
+          X is continuous, but Z takes only the values 0 and 1, each with probability 1/2. Z has no
+          density; its CDF jumps at 0 and at 1.
+        </li>
+        <li>
+          <strong>Clipping.</strong> Let <MathBlock inline math="W = \min(X, 1/2)" />. Then{' '}
+          <MathBlock inline math="P(W = 1/2) = 1/2" />, a point mass, while W has a density on{' '}
+          <MathBlock inline math="[0, 1/2)" />. W is mixed: part discrete, part continuous.
+        </li>
+      </ul>
+
+      <p>
+        When <MathBlock inline math="h" /> is many-to-one, as <MathBlock inline math="y = x^2" /> is, the density
+        sums over every branch of the inverse. If <MathBlock inline math="h(x_k(y)) = y" /> for branches{' '}
+        <MathBlock inline math="x_k(y)" />, then
+      </p>
+
+      <MathBlock math="f_Y(y) = \sum_{k} \frac{f_X\big(x_k(y)\big)}{\left|h'\big(x_k(y)\big)\right|}" />
+
+      <p>
+        Check it on the squaring example: for <MathBlock inline math="X \sim U[-1,1]" /> and{' '}
+        <MathBlock inline math="Y = X^2" />, the branches are <MathBlock inline math="\pm\sqrt{y}" />, each with{' '}
+        <MathBlock inline math="|h'| = 2\sqrt{y}" /> and <MathBlock inline math="f_X = 1/2" />. The sum is{' '}
+        <MathBlock inline math="2 \cdot \frac{1/2}{2\sqrt{y}} = \frac{1}{2\sqrt{y}}" />, matching the
+        CDF calculation above. Only valid branches (those inside the support of X) may be included.
+      </p>
+
       {/* ── 5. Probability Integral Transformation ── */}
       <h2>The Probability Integral Transformation</h2>
 
@@ -187,8 +223,13 @@ export default function Ch7() {
 
       <p>
         First, whatever the support of X, Y always lives on <MathBlock inline math="[0, 1]" />,
-        because CDF values are always between 0 and 1. Second, for a continuous X on a connected
-        set, <MathBlock inline math="F_X" /> is invertible. Using that inverse:
+        because CDF values are always between 0 and 1. Second, the inverse step needs care. If{' '}
+        <MathBlock inline math="F_X" /> is continuous and strictly increasing on its support, it has a true
+        inverse. If it has flat stretches, we use the generalized inverse{' '}
+        <MathBlock inline math="F_X^{-1}(u) = \inf\{x : F_X(x) \ge u\}" />, and the same argument goes through.
+        The result needs continuity of <MathBlock inline math="F_X" />. For a discrete or mixed X, the
+        transformed variable <MathBlock inline math="F_X(X)" /> is not uniform, because it has atoms. Using the
+        inverse on a continuous X:
       </p>
 
       <MathBlock math="F_Y(y) = P(F_X(X) \le y) = P\!\left(X \le F_X^{-1}(y)\right) = F_X\!\left(F_X^{-1}(y)\right) = y, \qquad 0 \le y \le 1" />
@@ -196,8 +237,8 @@ export default function Ch7() {
       <p>
         A CDF equal to <MathBlock inline math="y" /> on the interval from 0 to 1 belongs to a
         uniform random variable on <MathBlock inline math="[0,1]" />. So the conclusion is:{' '}
-        <strong>a continuous random variable transformed by its own CDF always has a U[0,1]
-        distribution.</strong>
+        <strong>a continuous random variable transformed by its own CDF has a U[0,1]
+        distribution.</strong> The continuity assumption is essential, not decorative.
       </p>
 
       <p>

@@ -66,6 +66,16 @@ export const quiz: QuizQuestion[] = [
 
 export const flashcards: Flashcard[] = [
   {
+    front: 'Why does clipping W = min(X, 1/2) of a continuous X produce a point mass?',
+    back: 'Every value of X above 1/2 is mapped to exactly 1/2, so all of that probability sits at one point: P(W = 1/2) = P(X >= 1/2). Below 1/2, W keeps the continuous density of X. W is mixed.',
+    chapter: 'ch7',
+  },
+  {
+    front: 'How do you get the density of Y = h(X) when h is many-to-one?',
+    back: 'Sum over the valid inverse branches: f_Y(y) = sum over k of f_X(x_k(y)) / |h\'(x_k(y))|. For Y = X^2 with X uniform on [-1, 1], the two branches give 1/(2 sqrt y).',
+    chapter: 'ch7',
+  },
+  {
     front: 'What are the two steps of the CDF method for finding the density of Y = h(X)?',
     back: 'First compute F_Y(y) = P(h(X) <= y) by integrating f_X over the region of x values that satisfy the inequality. Then, if Y is continuous, differentiate F_Y to get f_Y(y) = dF_Y(y)/dy.',
     chapter: 'ch7',

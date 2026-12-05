@@ -174,6 +174,40 @@ function check(name, ok, detail = '') {
   check('Ch4 example: 6,696 queries cost about 2.10 USD', Math.abs(cost(6696) - 2.1) < 0.01, `(${cost(6696).toFixed(3)})`)
 }
 
+// Ch7 checks: many-to-one branch sum, squaring CDF, clipping point mass, PIT for a continuous CDF.
+{
+  // Y = X^2, X ~ U[-1,1]: f_Y(y) = sum over branches f_X(x) / |h'(x)| = 2 * (1/2) / (2 sqrt y).
+  for (const y of [0.04, 0.25, 0.81]) {
+    const branchSum = (2 * (1 / 2)) / (2 * Math.sqrt(y))
+    check(`Ch7 branch sum equals 1/(2 sqrt y) at y = ${y}`, close(branchSum, 1 / (2 * Math.sqrt(y))))
+  }
+
+  // Clipping: W = min(X, 1/2), X ~ U[0,1]. P(W = 1/2) = P(X >= 1/2) = 1/2.
+  const N = 100000
+  let atoms = 0
+  for (let i = 0; i < N; i++) {
+    const x = (i + 0.5) / N
+    if (Math.min(x, 0.5) === 0.5) atoms++
+  }
+  check('Ch7 clipping: P(W = 1/2) = 1/2', Math.abs(atoms / N - 0.5) < 1e-4)
+
+  // PIT with a continuous CDF: F_X(X) is uniform. Test with exponential X (rate 1).
+  // Check P(F(X) <= u) = u on a grid, using X = -log(1 - U) so F(X) = U by construction.
+  const F = (x) => 1 - Math.exp(-x)
+  let worst = 0
+  for (let i = 1; i < 100; i++) {
+    const u = i / 100
+    let count = 0
+    for (let j = 0; j < N; j++) {
+      const v = (j + 0.5) / N
+      const x = -Math.log(1 - v)
+      if (F(x) <= u) count++
+    }
+    worst = Math.max(worst, Math.abs(count / N - u))
+  }
+  check('Ch7 PIT: F(X) is uniform for a continuous X (max CDF error below 0.001)', worst < 0.001, `(${worst.toFixed(5)})`)
+}
+
 if (failures > 0) {
   console.log(`\n${failures} check(s) failed.`)
   process.exit(1)

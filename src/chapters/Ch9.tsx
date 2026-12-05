@@ -342,6 +342,38 @@ export default function Ch9() {
       </p>
 
       {/* ── 9. Inequalities ── */}
+      <ExpandableReading title="Zero covariance does not mean independence">
+        <p>
+          Covariance measures only linear association. Take <MathBlock inline math="X" /> uniform on{' '}
+          <MathBlock inline math="\{-1, 0, 1\}" /> and let <MathBlock inline math="Y = X^2" />. Then{' '}
+          <MathBlock inline math="E(X) = 0" /> and <MathBlock inline math="E(XY) = E(X^3) = 0" />, so{' '}
+          <MathBlock inline math="\text{Cov}(X,Y) = 0" />. But the variables are plainly dependent: knowing{' '}
+          <MathBlock inline math="X = 0" /> forces <MathBlock inline math="Y = 0" />, so{' '}
+          <MathBlock inline math="P(X=0, Y=0) = 1/3" />, while <MathBlock inline math="P(X=0)P(Y=0) = \tfrac13 \cdot \tfrac13 = \tfrac19" />.
+          Independence implies zero covariance, but not the other way round.
+        </p>
+      </ExpandableReading>
+
+      <ExpandableReading title="When moments do not exist">
+        <p>
+          Expectation is defined when <MathBlock inline math="E|X| < \infty" />. Variance needs{' '}
+          <MathBlock inline math="E(X^2) < \infty" />, and covariance needs finite second moments for both variables.
+          E[g(X)] is always an integral against the distribution of X, even when g(X) has no density of its own.
+        </p>
+        <p className="mt-2">
+          Some distributions lack moments. The Cauchy distribution has no mean, and a Pareto distribution with
+          tail index <MathBlock inline math="\alpha \le 2" /> has infinite variance. For a Pareto with{' '}
+          <MathBlock inline math="\alpha = 1.5" />, the truncated second moment{' '}
+          <MathBlock inline math="E(X^2 \mathbf{1}\{X \le M\})" /> grows without bound as M increases. A finite
+          simulated average does not prove that a moment exists: the sample mean of a Cauchy sample keeps
+          wandering, and a few huge draws can dominate a sample variance.
+        </p>
+        <p className="mt-2 text-sm">
+          Moment-based bounds such as Chebyshev's inequality therefore need finite variance, which must be
+          checked, not assumed.
+        </p>
+      </ExpandableReading>
+
       <h2>Two Inequalities for Tail Probabilities</h2>
 
       <p>

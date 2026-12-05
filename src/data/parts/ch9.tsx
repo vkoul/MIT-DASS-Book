@@ -66,6 +66,16 @@ export const quiz: QuizQuestion[] = [
 
 export const flashcards: Flashcard[] = [
   {
+    front: 'If Cov(X, Y) = 0, must X and Y be independent?',
+    back: 'No. Covariance captures only linear association. With X uniform on {-1, 0, 1} and Y = X squared, Cov = 0, yet Y is determined by X. Independence implies zero covariance, not the reverse.',
+    chapter: 'ch9',
+  },
+  {
+    front: 'Why can the Cauchy distribution have no mean, and why is a finite simulated average not proof?',
+    back: 'Its expectation is not absolutely convergent, so E|X| is infinite. A simulated sample average always looks finite, and it keeps wandering rather than settling, so it cannot establish that a mean exists.',
+    chapter: 'ch9',
+  },
+  {
     front: 'How can you compute E(g(X)) without first finding the distribution of Y = g(X)?',
     back: 'Use E(g(X)) = integral of g(x) f_X(x) dx, or the sum over x of g(x) P(X = x) in the discrete case. Only the distribution of X is needed.',
     chapter: 'ch9',

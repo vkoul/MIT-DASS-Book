@@ -245,6 +245,38 @@ function check(name, ok, detail = '') {
   check('Ch8 posted-price profit at N = 3 is about 0.472', Math.abs(profit(3) - 0.472) < 5e-4, `(${profit(3).toFixed(4)})`)
 }
 
+// Ch9 checks: incubator moments and total variance, zero covariance without independence,
+// truncated second moment of a Pareto with alpha = 1.5 grows without bound.
+{
+  // Incubator: N has E(N) = 2, Var(N) = 2; S | N ~ Binomial(N, 0.2).
+  const p = 0.2
+  const EN = 2
+  const VarN = 2
+  check('Ch9 incubator: Var(S) = 0.08 + 0.32 = 0.40', close(p * p * VarN, 0.08) && close(p * (1 - p) * EN, 0.32) && close(p * p * VarN + p * (1 - p) * EN, 0.4))
+  check('Ch9 incubator: P(S = 3 | N = 5) is about 0.05', Math.abs(10 * p ** 3 * (1 - p) ** 2 - 0.0512) < 1e-10)
+
+  // Markov and Chebyshev bounds for N (E = 2, Var = 2).
+  check('Ch9 Markov bound P(N >= 4) <= 0.5', close(2 / 4, 0.5))
+  check('Ch9 Chebyshev bound P(|N - 2| >= 2) <= 0.5', close(2 / 4, 0.5))
+
+  // X uniform on {-1, 0, 1}, Y = X^2: Cov = 0 but P(X=0,Y=0) != P(X=0)P(Y=0).
+  const xs = [-1, 0, 1]
+  const EX = xs.reduce((s, x) => s + x / 3, 0)
+  const EXY = xs.reduce((s, x) => s + (x * x * x) / 3, 0)
+  // Cov(X, Y) = E(XY) - E(X)E(Y), with Y = X^2.
+  const EY = xs.reduce((s, x) => s + (x * x) / 3, 0)
+  check('Ch9 X uniform on {-1,0,1}, Y = X^2: Cov(X, Y) = E(XY) - E(X)E(Y) = 0', close(EXY - EX * EY, 0))
+  // Dependence: P(X = 0, Y = 0) = 1/3, but P(X = 0) P(Y = 0) = (1/3)(1/3) = 1/9.
+  const pJoint = 1 / 3
+  const pProduct = (1 / 3) * (1 / 3)
+  check('Ch9 X = 0 and Y = 0 are dependent: P(joint) = 1/3 differs from product 1/9', Math.abs(pJoint - pProduct) > 0.2)
+
+  // Pareto alpha = 1.5 (x >= 1): truncated second moment alpha (M^{2-alpha} - 1)/(2 - alpha) grows without bound.
+  const alpha = 1.5
+  const trunc = (M) => (alpha * (M ** (2 - alpha) - 1)) / (2 - alpha)
+  check('Ch9 Pareto(1.5) truncated second moment grows: value at M = 1e4 exceeds 10x value at M = 1e2', trunc(1e4) > 10 * trunc(1e2), `(${trunc(1e2).toFixed(1)} -> ${trunc(1e4).toFixed(1)})`)
+}
+
 if (failures > 0) {
   console.log(`\n${failures} check(s) failed.`)
   process.exit(1)

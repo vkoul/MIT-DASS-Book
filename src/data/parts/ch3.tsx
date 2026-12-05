@@ -66,6 +66,16 @@ export const quiz: QuizQuestion[] = [
 
 export const flashcards: Flashcard[] = [
   {
+    front: 'Two fair dice: is P(sum = 7) always 1/6?',
+    back: 'Only if the dice are also independent. Each pair has probability 1/36 only when the faces are independent. If the second die always copies the first, the sum is always even and P(sum = 7) = 0.',
+    chapter: 'ch3',
+  },
+  {
+    front: 'Can a continuous CDF fail to have a density, and what is a mixed distribution?',
+    back: 'Yes: a continuous CDF need not be the integral of a density. A mixed distribution has point masses plus a continuous part, so its CDF jumps at the masses and is continuous and increasing elsewhere.',
+    chapter: 'ch3',
+  },
+  {
     front: 'What is a random variable?',
     back: 'A real-valued function whose domain is the sample space. It assigns a number to each outcome, and the probabilities of events induce a distribution on those numbers.',
     chapter: 'ch3',

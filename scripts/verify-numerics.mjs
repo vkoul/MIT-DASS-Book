@@ -133,6 +133,39 @@ function check(name, ok, detail = '') {
   check('Ch2 miss probability is 0.56', close(1 - 0.44, 0.56))
 }
 
+// Ch3 checks: two dice (independent and copied), binomial B(6, 0.44), and the mixed CDF.
+{
+  // Independent fair dice: exactly 6 of 36 pairs sum to 7.
+  let pairs = 0
+  for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) if (a + b === 7) pairs++
+  check('Ch3 independent dice: P(sum = 7) = 6/36 = 1/6', pairs === 6 && close(pairs / 36, 1 / 6))
+
+  // Copied dice (second face = first face): the sum is always even, so P(sum = 7) = 0.
+  let copied = 0
+  for (let a = 1; a <= 6; a++) if (2 * a === 7) copied++
+  check('Ch3 copied dice: P(sum = 7) = 0', copied === 0)
+
+  // Binomial B(6, 0.44): exact PF sums to 1; rounded to two decimals, the table sums to 1.02.
+  const p = 0.44
+  const binom = (k) => {
+    let c = 1
+    for (let i = 1; i <= k; i++) c = (c * (6 - k + i)) / i
+    return c * p ** k * (1 - p) ** (6 - k)
+  }
+  const exact = [0, 1, 2, 3, 4, 5, 6].map(binom)
+  check('Ch3 binomial B(6, 0.44) PF sums to one', Math.abs(exact.reduce((s, v) => s + v, 0) - 1) < 1e-12)
+  const table = [0.03, 0.15, 0.29, 0.3, 0.18, 0.06, 0.01]
+  check(
+    'Ch3 binomial table values round from B(6, 0.44)',
+    exact.every((v, i) => Math.abs(v - table[i]) < 0.005),
+  )
+  check('Ch3 rounded binomial table sums to 1.02', Math.abs(table.reduce((s, v) => s + v, 0) - 1.02) < 1e-12)
+
+  // Mixed CDF: X = 0 w.p. 1/2, otherwise uniform on [0, 1]. F(0) = 1/2 and F(x) = 1/2 + x/2 on (0, 1].
+  const F = (x) => (x < 0 ? 0 : x < 1 ? 0.5 + x / 2 : 1)
+  check('Ch3 mixed CDF jumps to 1/2 at zero', close(F(0), 0.5) && close(F(-1e-9), 0))
+}
+
 if (failures > 0) {
   console.log(`\n${failures} check(s) failed.`)
   process.exit(1)

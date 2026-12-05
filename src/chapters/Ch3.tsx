@@ -52,8 +52,20 @@ export default function Ch3() {
         </p>
         <MathBlock math="P(X = 7) = \frac{6}{36} = \frac{1}{6}" />
         <p className="text-sm mt-2">
+          Notice what this calculation assumed. Giving each pair probability 1/36 needs two things:
+          each die is fair, <em>and</em> the dice are independent, so the joint probability of a pair
+          is the product of the two single-die probabilities. Fairness alone is not enough.
+        </p>
+        <p className="text-sm mt-2">
           This example is our own illustration, not from the lecture slides, but it shows the same
           idea: a function on outcomes, and probabilities for its values.
+        </p>
+        <p className="text-sm mt-2">
+          <strong>Dependence changes the answer.</strong> Suppose both dice are still fair, but the second
+          die always shows the same face as the first. Then every pair is (k, k), the sum is always
+          even, and <MathBlock inline math="P(X = 7) = 0" />, not 1/6. Two dice can each be fair and still give a
+          very different distribution for their sum. Fairness describes each variable on its own; the
+          joint distribution is a separate question.
         </p>
       </div>
 
@@ -149,7 +161,10 @@ export default function Ch3() {
       <h3>Example 2: Binomial (three-point shots)</h3>
 
       <p>
-        Let X be the number of three-point shots that a player makes in his next six shots. Using
+        Let X be the number of three-point shots that a player makes in his next six shots. Taking the
+        success probability to be p = 0.44 (the shooter from the Chapter 2 example, whose rate is not
+        printed on this slide and is inferred from the values below, which all match B(6, 0.44)).
+        Using
         the <ConceptLink conceptId="binomial-pmf-ch3">binomial distribution</ConceptLink> PF, the lecture gives the following values:
       </p>
 
@@ -301,6 +316,24 @@ export default function Ch3() {
         approaches 1 as x goes to plus infinity. It is also right-continuous. For continuous random
         variables the CDF is continuous everywhere, while for discrete random variables it has jumps,
         one at each possible value.
+      </p>
+
+      <p>
+        Two cautions for the careful reader. First, a continuous CDF does not guarantee a density. A
+        CDF can be continuous, even strictly increasing, and still have no density function (such
+        CDFs exist but are beyond this course). A density exists when the CDF is the integral of a
+        function. Second, a random variable can be <em>mixed</em>: part of its probability sits at
+        point masses and part is spread continuously. Its CDF then jumps at the point masses and is
+        continuous and increasing elsewhere. For example, if X = 0 with probability 1/2 and is
+        otherwise uniform on [0, 1], then F(0) = 1/2 and the CDF jumps at 0. Neither a PF nor a PDF
+        alone describes such a variable; the CDF does.
+      </p>
+
+      <p>
+        Finally, distinguish the <em>population</em> distribution, which is the true CDF
+        <MathBlock inline math="F" />, from the <em>empirical</em> distribution of a sample, which
+        puts mass 1/n on each observed value. The empirical CDF estimates F, and the next chapters
+        ask how good that estimate is.
       </p>
 
       <h3>Moving Between the CDF and the PDF</h3>

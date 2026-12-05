@@ -326,6 +326,15 @@ function check(name, ok, detail = '') {
   check('Ch10 Poisson(4): mean and variance both equal 4', Math.abs(m1 - mu) < 1e-9 && Math.abs(m2 - m1 * m1 - mu) < 1e-9)
 }
 
+// Chapters 11-22 (P2 modules): each scripts/checks/chN.mjs exports runChecks(check, close).
+// close(a, b, tol) returns true when |a - b| <= tol.
+const closeTol = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol
+for (let n = 11; n <= 22; n++) {
+  const mod = await import(`./checks/ch${n}.mjs`)
+  console.log(`--- Ch${n} module checks`)
+  mod.runChecks(check, closeTol)
+}
+
 if (failures > 0) {
   console.log(`\n${failures} check(s) failed.`)
   process.exit(1)

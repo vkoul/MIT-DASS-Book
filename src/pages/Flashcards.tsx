@@ -37,6 +37,12 @@ const chapters = [
   { id: 'ch5', label: 'Ch 5' }, { id: 'ch6', label: 'Ch 6' },
   { id: 'ch7', label: 'Ch 7' }, { id: 'ch8', label: 'Ch 8' },
   { id: 'ch9', label: 'Ch 9' }, { id: 'ch10', label: 'Ch 10' },
+  { id: 'ch11', label: 'Ch 11' }, { id: 'ch12', label: 'Ch 12' },
+  { id: 'ch13', label: 'Ch 13' }, { id: 'ch14', label: 'Ch 14' },
+  { id: 'ch15', label: 'Ch 15' }, { id: 'ch16', label: 'Ch 16' },
+  { id: 'ch17', label: 'Ch 17' }, { id: 'ch18', label: 'Ch 18' },
+  { id: 'ch19', label: 'Ch 19' }, { id: 'ch20', label: 'Ch 20' },
+  { id: 'ch21', label: 'Ch 21' }, { id: 'ch22', label: 'Ch 22' },
 ]
 
 const statusFilters = [

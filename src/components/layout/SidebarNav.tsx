@@ -11,6 +11,18 @@ const chapters = [
   { path: '/ch8', label: 'Ch 8: Transformations' },
   { path: '/ch9', label: 'Ch 9: Moments' },
   { path: '/ch10', label: 'Ch 10: Special Distributions' },
+  { path: '/ch11', label: 'Ch 11: Sampling & the CLT' },
+  { path: '/ch12', label: 'Ch 12: Estimation' },
+  { path: '/ch13', label: 'Ch 13: Tests & Power' },
+  { path: '/ch14', label: 'Ch 14: Randomized Experiments' },
+  { path: '/ch15', label: 'Ch 15: Nonparametric Regression' },
+  { path: '/ch16', label: 'Ch 16: The Linear Model' },
+  { path: '/ch17', label: 'Ch 17: Practical Regression & OVB' },
+  { path: '/ch18', label: 'Ch 18: Regression Discontinuity' },
+  { path: '/ch19', label: 'Ch 19: Instrumental Variables' },
+  { path: '/ch20', label: 'Ch 20: Experimental Design' },
+  { path: '/ch21', label: 'Ch 21: Visualization' },
+  { path: '/ch22', label: 'Ch 22: Machine Learning (independent)' },
 ]
 
 const resources = [

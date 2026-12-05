@@ -1,0 +1,269 @@
+import { ChapterLayout } from '../components/content/ChapterLayout'
+import { MathBlock } from '../components/content/MathBlock'
+import { ExpandableReading } from '../components/content/ExpandableReading'
+import { KeyTakeaways } from '../components/content/KeyTakeaways'
+import { DecisionScenario } from '../components/content/DecisionScenario'
+import { QuizSection } from '../components/content/QuizSection'
+import { ConceptLink } from '../components/tooltip/ConceptLink'
+
+export default function Ch15() {
+  return (
+    <ChapterLayout title="Nonparametric Regression" subtitle="Module 15">
+
+      {/* ── Independence notice ── */}
+      <div className="bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-500 p-4 rounded-r-lg text-sm">
+        <p className="text-amber-900 dark:text-amber-100">
+          Independently authored. Aligned to the official course topic Nonparametric comparisons and regressions (lecture 16). The lecture slides are not reproduced here.
+        </p>
+      </div>
+
+      {/* ── Learning Objectives ── */}
+      <div className="bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 p-4 rounded-r-lg mt-6">
+        <h3 className="font-semibold text-blue-800 dark:text-blue-200">Learning Objectives</h3>
+        <ul className="list-disc list-inside text-sm text-blue-700 dark:text-blue-300 mt-2 space-y-1">
+          <li>State the estimand of a regression function as a conditional mean, and say what it means for a function to be nonparametric</li>
+          <li>Compute a binning estimate of a conditional mean from a small dataset, showing each arithmetic step</li>
+          <li>Compute a Nadaraya-Watson kernel estimate at a point with an Epanechnikov kernel and a stated bandwidth</li>
+          <li>Compute a local linear fit at a boundary point and explain why it differs from the kernel average there</li>
+          <li>Explain the bandwidth bias-variance trade-off using the leading-order approximations, and state their assumptions</li>
+          <li>Recognize boundary bias and extrapolation as failure modes, and choose a diagnostic such as cross-validation to select a bandwidth</li>
+        </ul>
+      </div>
+
+      {/* ── Prerequisites ── */}
+      <h2>Prerequisites</h2>
+      <p>
+        This chapter assumes you can compute a mean, a weighted mean, and a sample variance (Chapters 1 to 5), that you know the idea of an expected value and a conditional distribution (Chapters 6 to 8), and that you have met regression as a way of summarizing how one variable varies with another. The most useful concept to have in hand is{' '}
+        <ConceptLink conceptId="np-conditional-mean">the conditional mean</ConceptLink>, which this chapter defines formally. For the general warning that an association is not a causal effect, revisit{' '}
+        <ConceptLink conceptId="correlation-vs-causation">correlation vs. causation</ConceptLink>.
+      </p>
+
+      {/* ── Research question and prediction ── */}
+      <h2>The Research Question</h2>
+      <p>
+        Suppose a team wants to know how a household's monthly energy use changes with the outdoor temperature. They have thousands of paired observations. A straight line is a convenient summary, but energy use may rise steeply in cold weather, flatten in mild weather, and rise again in heat. The question is: <em>what is the average energy use at each temperature, without forcing the curve to be a straight line?</em>
+      </p>
+
+      <ExpandableReading title="Prediction prompt (answer before reading on)">
+        <p>
+          Imagine you split the temperature range into two bins, below and above 15 degrees, and report the average energy use in each. Then you split it into ten narrower bins. Which summary do you expect to change more if you move the cutoff of one bin by a degree, and why? Write down your answer before continuing.
+        </p>
+      </ExpandableReading>
+
+      {/* ── Intuition ── */}
+      <h2>Intuition: Average Behavior at Each Point</h2>
+      <p>
+        A regression function describes the average of an outcome <em>Y</em> among units that share the same value of a regressor <em>X</em>. We do not need to assume that the average follows a line, a parabola, or any other fixed family. We only need the average to be a smooth function of <em>x</em>. Nonparametric regression means that the shape of this function is estimated from the data rather than chosen in advance.
+      </p>
+      <p>
+        The simplest version of the idea is to look at nearby points. If you want the average energy use at 10 degrees, take the households whose temperature is close to 10 degrees and average their energy use. The closer the neighbors, the more the average describes the point you care about. The tension is that closer neighbors also mean fewer observations.
+      </p>
+
+      {/* ── Estimand before estimator ── */}
+      <h2>Estimand Before Estimator</h2>
+      <p>
+        The estimand is the quantity we want to know. The estimator is the rule we apply to the data. The estimate is the number the rule produces from one particular sample. Keeping these separate prevents a common confusion: a bad estimate is not the same as a bad estimand.
+      </p>
+      <p>
+        Let <em>X</em> be a continuous regressor with density <em>f(x)</em>, and let <em>Y</em> be the outcome. The estimand is the regression function:
+      </p>
+      <MathBlock math="m(x) = E[Y \mid X = x]" />
+      <p>
+        The estimator is a function of the sample <MathBlock inline math="(X_1, Y_1), \ldots, (X_n, Y_n)" /> that is evaluated at a chosen point <MathBlock inline math="x_0" />. Two estimators are developed below: binning and kernel smoothing. Each produces an estimate <MathBlock inline math="\hat m(x_0)" /> for one sample.
+      </p>
+
+      {/* ── Binning ── */}
+      <h2>Binning Estimator</h2>
+      <p>
+        Choose a set of bins that partition the range of <em>x</em>. Within each bin, average the outcomes. The estimator is a step function that is constant across each bin:
+      </p>
+      <MathBlock math="\hat m_{\text{bin}}(x) = \frac{1}{n_b} \sum_{i:\, X_i \in B(x)} Y_i" />
+      <p>
+        Here <MathBlock inline math="B(x)" /> is the bin containing <MathBlock inline math="x" />, and <MathBlock inline math="n_b" /> is the number of observations in that bin. The rule is easy to explain to a non-specialist, which is its main strength. Its weakness is that the step function jumps at the bin edges, and the choice of edges changes the answer.
+      </p>
+
+      <h3>Worked example: binning</h3>
+      <p>
+        Take six synthetic points, chosen only to make arithmetic easy:
+      </p>
+      <MathBlock math="(x, y): \; (0.1, 1),\ (0.2, 2),\ (0.4, 2),\ (0.6, 4),\ (0.8, 5),\ (0.9, 6)" />
+      <p>Use two bins: <MathBlock inline math="[0, 0.5)" /> and <MathBlock inline math="[0.5, 1]" />.</p>
+      <ol>
+        <li>Bin 1 contains <MathBlock inline math="x = 0.1, 0.2, 0.4" />, with outcomes 1, 2, 2. Its sum is 5 and it has 3 observations, so <MathBlock inline math="\hat m_{\text{bin}} = 5/3 \approx 1.667" /> on that bin.</li>
+        <li>Bin 2 contains <MathBlock inline math="x = 0.6, 0.8, 0.9" />, with outcomes 4, 5, 6. Its sum is 15 and it has 3 observations, so <MathBlock inline math="\hat m_{\text{bin}} = 15/3 = 5" /> on that bin.</li>
+      </ol>
+      <p>
+        Now move the cutoff from 0.5 to 0.45. Bin 1 still contains 0.1, 0.2, 0.4, but bin 2 gains nothing new, so the answer is unchanged here. Move the cutoff to 0.7 instead, and the point 0.6 moves into bin 1: bin 1 has outcomes 1, 2, 2, 4 (mean 9/4 = 2.25), and bin 2 has 5, 6 (mean 5.5). The estimate at 0.6 jumped from 5 to 2.25 through a choice of edges, not through any change in the data. That sensitivity is the first warning sign of the method.
+      </p>
+
+      {/* ── Kernel smoothing ── */}
+      <h2>Kernel Smoothing: The Nadaraya-Watson Estimator</h2>
+      <p>
+        A kernel removes the arbitrary edges. Instead of a hard bin, each observation receives a weight that declines smoothly with its distance from <MathBlock inline math="x_0" />. The weight is a kernel function <MathBlock inline math="K" /> evaluated at a scaled distance, controlled by a bandwidth <MathBlock inline math="h > 0" />.
+      </p>
+      <MathBlock math="\hat m_h(x_0) = \frac{\sum_{i=1}^{n} K\!\left(\frac{X_i - x_0}{h}\right) Y_i}{\sum_{i=1}^{n} K\!\left(\frac{X_i - x_0}{h}\right)}" />
+      <p>
+        We use the Epanechnikov kernel <MathBlock inline math="K(u) = 0.75\,(1 - u^2)" /> for <MathBlock inline math="|u| \le 1" /> and zero otherwise. It is symmetric, nonnegative, integrates to one, and gives zero weight to points farther than <MathBlock inline math="h" /> away. The bandwidth <em>h</em> is the half-width of the window.
+      </p>
+
+      <h3>Worked example: kernel estimate at x0 = 0.4</h3>
+      <p>
+        Use the same six points and set <MathBlock inline math="h = 0.25" />. The scaled distances are <MathBlock inline math="u = (X_i - 0.4)/0.25" />:
+      </p>
+      <ol>
+        <li><MathBlock inline math="x = 0.1" />: <MathBlock inline math="u = -1.2" />, outside the window, so weight 0.</li>
+        <li><MathBlock inline math="x = 0.2" />: <MathBlock inline math="u = -0.8" />, weight <MathBlock inline math="0.75(1 - 0.64) = 0.27" />, outcome 2.</li>
+        <li><MathBlock inline math="x = 0.4" />: <MathBlock inline math="u = 0" />, weight <MathBlock inline math="0.75" />, outcome 2.</li>
+        <li><MathBlock inline math="x = 0.6" />: <MathBlock inline math="u = 0.8" />, weight <MathBlock inline math="0.27" />, outcome 4.</li>
+        <li><MathBlock inline math="x = 0.8" />: <MathBlock inline math="u = 1.6" />, outside the window, so weight 0.</li>
+      </ol>
+      <p>
+        The weights sum to <MathBlock inline math="0.27 + 0.75 + 0.27 = 1.29" />. The weighted sum of outcomes is <MathBlock inline math="0.27(2) + 0.75(2) + 0.27(4) = 0.54 + 1.50 + 1.08 = 3.12" />. Therefore
+      </p>
+      <MathBlock math="\hat m_{0.25}(0.4) = \frac{3.12}{1.29} = \frac{104}{43} \approx 2.419" />
+
+      {/* ── Local linear ── */}
+      <h2>Local Linear Regression</h2>
+      <p>
+        The kernel average implicitly fits a constant near <MathBlock inline math="x_0" />. If the regression function is sloped, a constant is wrong in a systematic way, and the error is largest where the window is lopsided, which happens at the edge of the data. The local linear estimator fits a straight line by weighted least squares near <MathBlock inline math="x_0" />, and reports the fitted value at that point:
+      </p>
+      <MathBlock math="(\hat a, \hat b) = \arg\min_{a,\, b} \sum_{i=1}^{n} K\!\left(\frac{X_i - x_0}{h}\right)\bigl(Y_i - a - b(X_i - x_0)\bigr)^2, \qquad \hat m_{\text{LL}}(x_0) = \hat a" />
+      <p>
+        Because the line is centered at <MathBlock inline math="x_0" />, the intercept <MathBlock inline math="\hat a" /> is the fitted value at <MathBlock inline math="x_0" />.
+      </p>
+
+      <h3>Worked example: local linear fit at the boundary x0 = 0.1</h3>
+      <p>
+        Keep <MathBlock inline math="h = 0.25" />. Now the window is <MathBlock inline math="[-0.15, 0.35]" />, which contains only two observations: <MathBlock inline math="(0.1, 1)" /> with <MathBlock inline math="u = 0" /> and weight 0.75, and <MathBlock inline math="(0.2, 2)" /> with <MathBlock inline math="u = 0.4" /> and weight <MathBlock inline math="0.75(1 - 0.16) = 0.63" />.
+      </p>
+      <ol>
+        <li>The kernel average gives <MathBlock inline math="\hat m_{0.25}(0.1) = \dfrac{0.75(1) + 0.63(2)}{0.75 + 0.63} = \dfrac{2.01}{1.38} = \dfrac{67}{46} \approx 1.457" />.</li>
+        <li>The local linear fit has two points to fit a line with two parameters. A line through two points is exact, so the weights do not matter. The slope is <MathBlock inline math="(2 - 1)/(0.2 - 0.1) = 10" /> and the fitted value at <MathBlock inline math="x_0 = 0.1" /> is <MathBlock inline math="1" />.</li>
+      </ol>
+      <p>
+        The kernel average says about 1.46 and the local linear fit says 1.00. The kernel average is pulled up by the point at 0.2, which lies on the side of the window where the data rise. The local linear fit uses the slope to correct for that pull. This is the boundary problem in miniature, and it is discussed in more detail below.
+      </p>
+
+      {/* ── Bias-variance ── */}
+      <h2>The Bandwidth Trade-off</h2>
+      <p>
+        The bandwidth controls the trade-off that defines this whole subject. A large <em>h</em> averages many observations, so the estimate is stable but may hide real curvature. A small <em>h</em> follows the data closely, so the estimate can track curvature but is noisy.
+      </p>
+      <p>
+        We make this precise under the following assumptions:
+      </p>
+      <ul>
+        <li>The regression function <MathBlock inline math="m" /> has a bounded second derivative near <MathBlock inline math="x_0" />, and <MathBlock inline math="f" /> is continuous and positive near <MathBlock inline math="x_0" />.</li>
+        <li>The errors have mean zero and constant variance <MathBlock inline math="\sigma^2" />, and the observations are independent.</li>
+        <li><MathBlock inline math="x_0" /> is an interior point, far enough from the edges of the support that the window does not leave the data range.</li>
+        <li><MathBlock inline math="h \to 0" /> and <MathBlock inline math="nh \to \infty" /> as <MathBlock inline math="n \to \infty" />.</li>
+      </ul>
+      <p>
+        For the Epanechnikov kernel, two constants matter: <MathBlock inline math="\kappa_2 = \int u^2 K(u)\,du = 0.2" /> and <MathBlock inline math="R(K) = \int K(u)^2\,du = 0.6" />. Under the assumptions, the leading-order approximations for the Nadaraya-Watson estimator at an interior point are:
+      </p>
+      <MathBlock math="\text{Bias}\bigl(\hat m_h(x_0)\bigr) \approx h^2 \kappa_2 \left[\tfrac{1}{2} m''(x_0) + \frac{m'(x_0) f'(x_0)}{f(x_0)}\right]" />
+      <MathBlock math="\text{Var}\bigl(\hat m_h(x_0)\bigr) \approx \frac{\sigma^2 R(K)}{n h f(x_0)}" />
+      <p>
+        The bias grows with <MathBlock inline math="h^2" />: a wider window smears real curvature. The variance falls with <MathBlock inline math="nh" />: more effective neighbors means less noise. Mean squared error is the sum of squared bias and variance, so the best bandwidth balances the two. In the simplest case, where the density is flat and the curvature is constant, the bias term is proportional to <MathBlock inline math="h^2 m''(x_0)" />, and the variance term is proportional to <MathBlock inline math="1/(nh)" />.
+      </p>
+
+      <h3>Worked example: the trade-off at one point</h3>
+      <p>
+        Suppose <MathBlock inline math="m(x) = x^2" />, so <MathBlock inline math="m''(x) = 2" />, the design is uniform on <MathBlock inline math="[0,1]" /> so <MathBlock inline math="f' = 0" />, <MathBlock inline math="\sigma = 0.5" />, and <MathBlock inline math="n = 200" />. At <MathBlock inline math="x_0 = 0.5" />, the bias approximation is <MathBlock inline math="0.2 h^2 \cdot 1 = 0.2 h^2" />, and the variance approximation is <MathBlock inline math="0.25 \cdot 0.6 / (200 \cdot h) = 0.00075 / h" />.
+      </p>
+      <ul>
+        <li>At <MathBlock inline math="h = 0.1" />: bias <MathBlock inline math="0.002" />, variance <MathBlock inline math="0.0075" />.</li>
+        <li>At <MathBlock inline math="h = 0.4" />: bias <MathBlock inline math="0.032" />, variance <MathBlock inline math="0.001875" />.</li>
+      </ul>
+      <p>
+        The mean squared error is squared bias plus variance. At <MathBlock inline math="h = 0.1" /> it is about <MathBlock inline math="0.000004 + 0.0075 = 0.0075" />, and at <MathBlock inline math="h = 0.4" /> it is about <MathBlock inline math="0.001024 + 0.001875 = 0.0029" />. In this setting the wider window has the smaller total error, because the variance dominates. The lesson is not that wide windows always win. The balance depends on the curvature, the noise, and the sample size, which is why the bandwidth should be chosen from the data. These are leading-order approximations, not exact values for finite samples.
+      </p>
+
+      <ExpandableReading title="Choosing the bandwidth in practice">
+        <p>
+          Leave-one-out cross-validation chooses <em>h</em> by predicting each observation from the others. For each candidate bandwidth, compute the squared error of each held-out prediction, average the errors, and pick the bandwidth with the smallest average. This targets prediction error directly and does not need the unknown curvature. It can still be unstable when the sample is small or when a few observations have high leverage.
+        </p>
+      </ExpandableReading>
+
+      {/* ── Boundary and extrapolation ── */}
+      <h2>Boundary Bias and Extrapolation</h2>
+      <p>
+        The bias approximation above requires <MathBlock inline math="x_0" /> to be interior. Near the edge of the data, the window is one-sided. A standard result is that the Nadaraya-Watson estimator then has bias of order <MathBlock inline math="h" /> rather than <MathBlock inline math="h^2" />, and the bias depends on the slope of <MathBlock inline math="m" /> rather than its curvature. The worked example above shows the effect: a sloped function is pulled toward the interior.
+      </p>
+      <p>
+        A further trap is extrapolation. A kernel estimate at <MathBlock inline math="x_0" /> uses only observations within <MathBlock inline math="h" /> of <MathBlock inline math="x_0" />. If no data lie in that window, the estimator is undefined or unstable. Software often hides this by returning a flat line, which looks like an answer but is only a default. Do not read a nonparametric curve past the range of the data.
+      </p>
+
+      <h3>Failure case: the wiggly and the flat estimate</h3>
+      <p>
+        A bandwidth that is too small produces a curve that follows every bump in the sample, including noise. The curve looks detailed, but the bumps will not reappear in a new sample. A bandwidth that is too large produces a nearly straight line that hides a real turning point. Both failures can look plausible to a reader who does not see the bandwidth.
+      </p>
+      <p>
+        <strong>Diagnosis.</strong> Plot the estimate for three bandwidths, one smaller and one larger than your choice. Compare residuals against <em>x</em> to see whether a pattern remains. Use cross-validation, and report an interval (for example, a bootstrap band) so the reader sees how much the curve could move. Check the number of observations inside each window, and mark regions where that number is small.
+      </p>
+
+      {/* ── Practice ── */}
+      <h2>Practice: The R Lab</h2>
+      <div className="bg-emerald-50 dark:bg-emerald-900/20 border-l-4 border-emerald-500 p-4 rounded-r-lg">
+        <p className="text-sm text-emerald-900 dark:text-emerald-100">
+          The base-R lab at <code>labs/ch15/ch15_lab.R</code> generates a synthetic dataset from a known regression function, so the true curve is known. It builds a binning estimator and a Nadaraya-Watson estimator with the Epanechnikov kernel, compares the two with the truth, selects a bandwidth by leave-one-out cross-validation, and shows a boundary failure. The assessment block asks you to reproduce the worked examples above, to vary the bandwidth, and to explain why the boundary estimate differs from the interior one. The data are synthetic and must not be read as evidence about any real population.
+        </p>
+      </div>
+
+      {/* ── Decision ── */}
+      <h2>Decision: Which Smoother to Report?</h2>
+      <DecisionScenario
+        scenario="A product team wants the average session length at each age from 18 to 80, with no assumption that the curve is linear. They have 40,000 observations, and many of the youngest and oldest users are sparse. Which approach should you report?"
+        options={[
+          {
+            label: 'Fit a straight line and report the slope',
+            feedback: 'A line answers a different question. It assumes the average is linear, which is exactly what the team did not want to assume. The slope may be a fair summary if the curve is nearly straight, but you cannot know that without looking at a nonparametric fit first.',
+            isCorrect: false,
+          },
+          {
+            label: 'Report a local linear smoother with a cross-validated bandwidth, plus an interval, and flag the sparse ages',
+            feedback: 'This matches the question. The local linear fit is less biased at the edges of the age range, where the sparse users sit. Cross-validation chooses the smoothness from the data. Reporting an interval and flagging thin regions tells the team where the curve is trustworthy.',
+            isCorrect: true,
+          },
+          {
+            label: 'Use the smallest possible bandwidth so the curve matches every point',
+            feedback: 'This is the most tempting mistake, and it is understandable: a curve through every point looks precise. But the curve will follow random noise, and the wiggles will not repeat in new data. Overfitting of this kind is the main hazard of nonparametric methods, so the bandwidth should be chosen to predict well, not to fit perfectly.',
+            isCorrect: false,
+          },
+        ]}
+      />
+
+      {/* ── Case studies ── */}
+      <h2>Illustrative Cases</h2>
+      <p>
+        The two cases below are hypothetical and are labelled as such. They use no real numbers and are included only to practice reading a nonparametric curve.
+      </p>
+      <ExpandableReading title="Hypothetical: energy use and temperature">
+        <p>
+          A utility records daily energy use and mean temperature for a city. The fitted curve is U-shaped, with the lowest use near mild temperatures. A straight line would miss the rise in both directions and would report a misleading near-zero slope. The takeaway: when a relationship can bend, a nonparametric fit reveals the shape, and the bandwidth decides how much of that shape is trusted.
+        </p>
+      </ExpandableReading>
+
+      {/* ── Key Takeaways ── */}
+      <h2>Key Takeaways</h2>
+      <KeyTakeaways items={[
+        'The estimand is the conditional mean m(x) = E[Y given X = x]; the estimator is the rule that averages nearby outcomes to estimate it at a point',
+        'Binning is simple but its estimates jump when bin edges move; kernel smoothing removes the arbitrary edges by weighting observations by distance',
+        'The bandwidth trades bias (which grows like h squared) against variance (which falls like one over nh); select it from the data by cross-validation, not by eye',
+        'Near the edge of the data the kernel average is biased toward the interior, and a local linear fit corrects for slope; never read a curve past the range where data exist',
+      ]} />
+
+      {/* ── Review Questions ── */}
+      <h2>Review Questions</h2>
+      <ol>
+        <li>Define the estimand <MathBlock inline math="m(x)" /> in words, and explain why the estimator is evaluated at a point.</li>
+        <li>Using the six points in the binning example, recompute the estimate at 0.6 if the cutoff is at 0.65 instead of 0.7.</li>
+        <li>Using the Epanechnikov kernel, compute the Nadaraya-Watson estimate at <MathBlock inline math="x_0 = 0.4" /> with <MathBlock inline math="h = 0.5" />, showing every weight.</li>
+        <li>Explain in your own words why the bias of the kernel estimate grows with <MathBlock inline math="h^2" /> at an interior point, and what changes at the boundary.</li>
+        <li>Describe one diagnostic you would run before reporting a nonparametric curve, and say what result would make you distrust the bandwidth you chose.</li>
+      </ol>
+
+      <QuizSection chapterId="ch15" />
+    </ChapterLayout>
+  )
+}

@@ -14,6 +14,18 @@ const chapters = [
   { path: '/ch8', num: 8, title: 'Probability — Transformations', desc: 'The probability integral transform and inverse transformations' },
   { path: '/ch9', num: 9, title: 'Probability — Moments of a Distribution', desc: 'Expectation, variance, and higher moments' },
   { path: '/ch10', num: 10, title: 'Special Distributions', desc: 'Standard distributions and where they show up in data' },
+  { path: '/ch11', num: 11, title: 'Sampling Distributions & the CLT', desc: 'Sample means, standard errors, and when the normal approximation works' },
+  { path: '/ch12', num: 12, title: 'Estimation', desc: 'Estimands, estimators, bias, variance, and mean squared error' },
+  { path: '/ch13', num: 13, title: 'Confidence Intervals, Tests & Power', desc: 'Interval coverage, hypothesis tests, errors, and power' },
+  { path: '/ch14', num: 14, title: 'Causality & Randomized Experiments', desc: 'Potential outcomes, random assignment, ITT, noncompliance, attrition' },
+  { path: '/ch15', num: 15, title: 'Nonparametric Regression', desc: 'Binning, kernel smoothing, bandwidth, and boundary problems' },
+  { path: '/ch16', num: 16, title: 'The Linear Model & Multiple Regression', desc: 'OLS, residuals, partial association, and interpretation' },
+  { path: '/ch17', num: 17, title: 'Practical Regression & Omitted Variables', desc: 'Covariates, fixed effects, robust errors, and omitted variable bias' },
+  { path: '/ch18', num: 18, title: 'Regression Discontinuity', desc: 'Local causal estimates at a cutoff, continuity, and manipulation' },
+  { path: '/ch19', num: 19, title: 'Endogeneity & Instrumental Variables', desc: 'Relevance, exclusion, 2SLS, and weak instruments' },
+  { path: '/ch20', num: 20, title: 'Experimental Design', desc: 'Power, minimum detectable effects, clustering, and analysis plans' },
+  { path: '/ch21', num: 21, title: 'Visualization & Communication', desc: 'Honest charts, uncertainty, scales, and accessibility' },
+  { path: '/ch22', num: 22, title: 'Machine Learning for Prediction', desc: 'Train/test, cross-validation, regularization, leakage (independently authored)' },
 ]
 
 const resources = [

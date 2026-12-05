@@ -277,6 +277,55 @@ function check(name, ok, detail = '') {
   check('Ch9 Pareto(1.5) truncated second moment grows: value at M = 1e4 exceeds 10x value at M = 1e2', trunc(1e4) > 10 * trunc(1e2), `(${trunc(1e2).toFixed(1)} -> ${trunc(1e4).toFixed(1)})`)
 }
 
+// Ch10 checks: negative binomial in trials and failures conventions, geometric mean, Poisson mean and variance.
+{
+  const r = 3
+  const p = 0.4
+  const q = 1 - p
+  const choose = (n, k) => {
+    let c = 1
+    for (let i = 1; i <= k; i++) c = (c * (n - k + i)) / i
+    return c
+  }
+  // Trials X >= r: P(X = x) = C(x-1, r-1) p^r q^(x-r).
+  let sumT = 0
+  let meanT = 0
+  for (let x = r; x <= 2000; x++) {
+    const pr = choose(x - 1, r - 1) * p ** r * q ** (x - r)
+    sumT += pr
+    meanT += x * pr
+  }
+  check('Ch10 negative binomial (trials) pmf sums to one', Math.abs(sumT - 1) < 1e-9)
+  check('Ch10 negative binomial (trials) mean is r/p, not rq/p', Math.abs(meanT - r / p) < 1e-6, `(${meanT.toFixed(6)} vs r/p = ${(r / p).toFixed(6)})`)
+  check('Ch10 negative binomial (trials) mean differs from rq/p', Math.abs(meanT - (r * q) / p) > 1)
+
+  // Failures Y = X - r: mean rq/p (the convention used by R's dnbinom).
+  let meanF = 0
+  for (let y = 0; y <= 2000; y++) meanF += y * choose(y + r - 1, y) * p ** r * q ** y
+  check('Ch10 negative binomial (failures) mean is rq/p', Math.abs(meanF - (r * q) / p) < 1e-6, `(${meanF.toFixed(6)})`)
+
+  // Geometric in failures: P(Y = y) = p q^y, mean q/p.
+  let meanG = 0
+  let sumG = 0
+  for (let y = 0; y <= 2000; y++) {
+    sumG += p * q ** y
+    meanG += y * p * q ** y
+  }
+  check('Ch10 geometric (failures) pmf sums to one with mean q/p', Math.abs(sumG - 1) < 1e-9 && Math.abs(meanG - q / p) < 1e-6)
+
+  // Poisson(mu): mean and variance both equal mu.
+  const mu = 4
+  let m1 = 0
+  let m2 = 0
+  let pk = Math.exp(-mu)
+  for (let k = 0; k <= 200; k++) {
+    if (k > 0) pk *= mu / k
+    m1 += k * pk
+    m2 += k * k * pk
+  }
+  check('Ch10 Poisson(4): mean and variance both equal 4', Math.abs(m1 - mu) < 1e-9 && Math.abs(m2 - m1 * m1 - mu) < 1e-9)
+}
+
 if (failures > 0) {
   console.log(`\n${failures} check(s) failed.`)
   process.exit(1)

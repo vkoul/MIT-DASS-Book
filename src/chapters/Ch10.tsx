@@ -167,22 +167,26 @@ export default function Ch10() {
         The factor <MathBlock inline math="p^{r-1} q^{x-r}" /> is the probability of any one sequence
         with <MathBlock inline math="r-1" /> successes and <MathBlock inline math="x-r" /> failures, and{' '}
         <MathBlock inline math="\binom{x-1}{r-1}" /> counts how many such sequences exist. The final trial
-        is a success with probability <MathBlock inline math="p" />. The mean and variance are:
+        is a success with probability <MathBlock inline math="p" />. For this count of <em>trials</em>, the mean and
+        variance are:
       </p>
 
-      <MathBlock math="E(X) = \frac{rq}{p}, \qquad \text{Var}(X) = \frac{rq}{p^{2}}" />
+      <MathBlock math="E(X) = \frac{r}{p}, \qquad \text{Var}(X) = \frac{rq}{p^{2}}" />
 
       <p>
-        Some textbooks define the negative binomial as the number of <em>failures</em> needed before{' '}
-        <MathBlock inline math="r" /> successes, so always check which convention a source uses.
+        Counting <em>failures</em> instead, <MathBlock inline math="Y = X - r" />, gives mean{' '}
+        <MathBlock inline math="E(Y) = \frac{rq}{p}" /> with the same variance. The two conventions differ by the
+        constant r, so the mean depends on which count a source uses. R's functions{' '}
+        <code>dnbinom</code> and <code>dgeom</code> count failures, not total trials. Always check the convention
+        before you use a formula or a software call.
       </p>
 
       <p>
-        The geometric distribution is the case <MathBlock inline math="r = 1" />. In the lecture&apos;s convention it counts the number of
-        failures before the first success:
+        The geometric distribution is the case <MathBlock inline math="r = 1" />. Using the failures convention that R
+        uses, it counts the number of failures before the first success:
       </p>
 
-      <MathBlock math="f(x; p) = p\, q^{x}, \qquad x = 0, 1, 2, \ldots" />
+      <MathBlock math="f(y; p) = p\, q^{y}, \qquad y = 0, 1, 2, \ldots, \qquad E(Y) = \frac{q}{p}" />
 
       <p>
         Two facts tie these together. The sum of <MathBlock inline math="r" /> independent geometric
@@ -274,6 +278,14 @@ export default function Ch10() {
         independently.
       </p>
 
+      <p>
+        Count data alone also cannot establish a homogeneous Poisson process. Two different processes can
+        produce the same counts. Checking that the counts look Poisson is a diagnostic, not a proof: test the
+        mean-variance relationship, look for overdispersion, and check the exposure. A count per unit of time
+        needs a common exposure length; if the observation windows differ, compare rates, not raw counts.
+        Structural zeros (units that can never have events) and clusters of arrivals also break the simple model.
+      </p>
+
       {/* ── 6. Exponential ── */}
       <h2>Waiting Times: The Exponential Distribution</h2>
 
@@ -359,9 +371,9 @@ export default function Ch10() {
           is our own derivation of the inversion, not a formula printed in the slides.
         </p>
         <p className="mt-2">
-          The lecture also points out that in practice you would usually call the built-in sampler in a
-          package such as R, because it uses a faster algorithm. For the normal distribution, inverting
-          the CDF exactly takes much longer than the built-in routine.
+          In practice you would usually call a built-in sampler in software such as R rather than invert a
+          CDF by hand. The normal has no closed-form CDF, so its inverse must be computed numerically. Software
+          routines handle that step.
         </p>
       </ExpandableReading>
 
@@ -379,6 +391,8 @@ export default function Ch10() {
       <p>
         We write <MathBlock inline math="X \sim N(\mu, \sigma^2)" />. The parameters are exactly the mean and
         variance: <MathBlock inline math="E(X) = \mu" /> and <MathBlock inline math="\text{Var}(X) = \sigma^2" />.
+        Parameter conventions matter in software: R's <code>dnorm</code>, <code>pnorm</code> and <code>rnorm</code> take
+        the <em>standard deviation</em> <MathBlock inline math="\sigma" />, not the variance, as the third argument.
       </p>
 
       <p>

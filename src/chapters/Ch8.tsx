@@ -100,6 +100,28 @@ export default function Ch8() {
         the same distribution.
       </p>
 
+      <ExpandableReading title="Quantile functions, endpoints, and numerical hazards">
+        <p>
+          The inverse of a CDF is not always a true inverse. For a discrete distribution, or any CDF
+          with flat stretches or jumps, we use the <strong>generalized quantile</strong>:
+        </p>
+        <MathBlock math="Q(u) = \inf\{\, x : F(x) \ge u \,\}, \qquad 0 < u < 1" />
+        <p className="mt-2">
+          This definition always returns a value, and when F is continuous and strictly increasing it reduces to{' '}
+          <MathBlock inline math="F^{-1}(u)" />. The transform <MathBlock inline math="Q(U)" /> then has distribution F, for any
+          distribution F.
+        </p>
+        <p className="mt-2">
+          The endpoints need care. Mathematically, <MathBlock inline math="U = 0" /> and <MathBlock inline math="U = 1" /> have
+          probability zero, so they do not change the distribution. In floating-point arithmetic they do matter:{' '}
+          <MathBlock inline math="-\log(0)" /> is infinite and <MathBlock inline math="\log(1-U)" /> loses precision when U is
+          very small. Two equivalent expressions for the exponential draw are{' '}
+          <MathBlock inline math="-\log(U)/\lambda" /> and <MathBlock inline math="-\log(1-U)/\lambda" />. The second form is
+          written as <MathBlock inline math="-\log1p(-U)/\lambda" /> in many libraries, which is more accurate for small U.
+          Use a library routine that handles the endpoints, and never draw U exactly at 0 or 1.
+        </p>
+      </ExpandableReading>
+
       <ExpandableReading title="Why is inverting the CDF useful?">
         <p>
           The general idea is that if you can invert a CDF, you can turn a uniform random number into a draw from
@@ -251,7 +273,7 @@ export default function Ch8() {
       <ExpandableReading title="Historical detail from the lecture">
         <p>
           The lecture mentions that auctions were also used to sell plunder, household effects, slaves, wives, and commodities.
-          The highest bidder in an auction is sometimes called the "emptor." These details are colorful, but the core point
+          These details are colorful, but the core point
           for the rest of the lecture is simpler: auctions are a way for a seller to let buyers reveal how much they value a
           good.
         </p>
@@ -265,6 +287,19 @@ export default function Ch8() {
         buyers of a good. Their valuations are independent and uniformly distributed on the unit interval
         <MathBlock inline math="[0,1]" />. The seller can offer the good, at no cost, either at a posted price or in an auction.
         The seller knows the distribution of valuations but does not know any individual buyer's valuation.
+      </p>
+
+      <p>
+        Every comparison below is a model, and its answers depend on its assumptions. The model assumes
+        a fixed number of bidders <MathBlock inline math="N" />, independent private values drawn from the same known
+        distribution, risk-neutral buyers, no reserve price, every buyer able to participate, and an
+        ascending (English) auction with no binding reserve. Changing any of these can change the ranking.
+      </p>
+
+      <p>
+        Two quantities must be kept apart. In the English auction, the winner has the highest valuation, but
+        the price paid is the <em>second</em>-highest valuation, because the last rival drops out at that
+        price. The winner's identity and the price paid answer different questions.
       </p>
 
       <h3>Option 1: A Posted Price</h3>
@@ -374,7 +409,9 @@ export default function Ch8() {
         eBay was founded in 1995 as an online auction site, exclusively. As recently as 2003, almost all of its sales were
         auctions. Today, the lecture reports, only about 15% of eBay's listings are auctions. The lecture presents a series of
         graphs, adapted from an NBER working paper by Einav, Farronato, Levin, and Sundaresan, that show this change over time,
-        along with Google Trends data on interest.
+        along with Google Trends data on interest. These figures are as reported in the 2023 lecture and
+        describe a platform that changes over time. Check the cited paper and current eBay data before
+        quoting any percentage.
       </p>
 
       <p>

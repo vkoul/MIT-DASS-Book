@@ -66,6 +66,16 @@ export const quiz: QuizQuestion[] = [
 
 export const flashcards: Flashcard[] = [
   {
+    front: 'What is the generalized quantile Q(u), and why do we need it?',
+    back: 'Q(u) = inf{x : F(x) >= u} for 0 < u < 1. A plain inverse does not exist when F has flat stretches or jumps, as for discrete distributions, but Q(U) still has distribution F.',
+    chapter: 'ch8',
+  },
+  {
+    front: 'In an English auction with private values, which valuation sets the price paid?',
+    back: 'The second-highest valuation. The winner has the highest valuation, but the last rival drops out at the second-highest value. This holds in the standard model with no binding reserve.',
+    chapter: 'ch8',
+  },
+  {
     front: 'If X ~ U[0,1] and Y = -log(X)/λ, what is the CDF of Y for y ≥ 0?',
     back: 'F_Y(y) = 1 - e^(-λy). It follows from P(-log(X)/λ ≤ y) = P(X ≥ e^(-λy)) = 1 - e^(-λy), using the fact that a uniform variable satisfies P(X ≥ c) = 1 - c.',
     chapter: 'ch8',

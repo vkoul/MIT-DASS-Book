@@ -208,6 +208,43 @@ function check(name, ok, detail = '') {
   check('Ch7 PIT: F(X) is uniform for a continuous X (max CDF error below 0.001)', worst < 0.001, `(${worst.toFixed(5)})`)
 }
 
+// Ch8 checks: generalized quantile, exponential-from-uniform, auction revenue and posted-price optimum.
+{
+  // Bernoulli(0.3): F(0) = 0.7, F(1) = 1. Q(u) = 0 for u <= 0.7 and 1 for u > 0.7.
+  const Q = (u) => (u <= 0.7 ? 0 : 1)
+  const N = 100000
+  let ones = 0
+  for (let i = 0; i < N; i++) ones += Q((i + 0.5) / N)
+  check('Ch8 generalized quantile of Bernoulli(0.3) gives P(Q(U) = 1) = 0.3', Math.abs(ones / N - 0.3) < 1e-4)
+
+  // Exponential by inversion: -log(U)/lambda has mean 1/lambda. Check the integral of -log(u) on (0,1) is 1.
+  let meanLog = 0
+  for (let i = 0; i < N; i++) meanLog += -Math.log((i + 0.5) / N) / N
+  check('Ch8 mean of -log(U) is 1 (so -log(U)/lambda has mean 1/lambda)', Math.abs(meanLog - 1) < 1e-4)
+
+  // Endpoint form: -log1p(-U) and -log(1-U) agree away from the endpoints.
+  check('Ch8 -log1p(-U) equals -log(1-U) at U = 0.3', close(-Math.log1p(-0.3), -Math.log(1 - 0.3)))
+
+  // English auction revenue (second-highest of N uniform valuations) = (N-1)/(N+1).
+  for (const n of [2, 3, 4]) {
+    let rev = 0
+    const M = 2000
+    for (let i = 0; i < M; i++) {
+      const x = (i + 0.5) / M
+      rev += n * (n - 1) * (1 - x) * x ** (n - 2) * x * (1 / M)
+    }
+    check(`Ch8 English auction revenue with N = ${n} is (N-1)/(N+1)`, Math.abs(rev - (n - 1) / (n + 1)) < 1e-4)
+  }
+
+  // Posted price: optimum p* = (N+1)^(-1/N), profit p*(1 - p*^N). N = 2: 0.577 * 2/3 ~ 0.385; N = 3: 0.630 * 3/4 ~ 0.472.
+  const profit = (n) => {
+    const p = (n + 1) ** (-1 / n)
+    return p * (1 - p ** n)
+  }
+  check('Ch8 posted-price profit at N = 2 is about 0.385', Math.abs(profit(2) - 0.385) < 5e-4, `(${profit(2).toFixed(4)})`)
+  check('Ch8 posted-price profit at N = 3 is about 0.472', Math.abs(profit(3) - 0.472) < 5e-4, `(${profit(3).toFixed(4)})`)
+}
+
 if (failures > 0) {
   console.log(`\n${failures} check(s) failed.`)
   process.exit(1)

@@ -22,7 +22,7 @@ export const searchIndex: SearchEntry[] = [
   { title: 'Ch 14: Causality & Randomized Experiments', path: '/ch14', type: 'chapter', keywords: ['causal', 'potential outcomes', 'ate', 'randomization', 'itt', 'noncompliance', 'attrition', 'spillover'] },
   { title: 'Ch 15: Nonparametric Regression', path: '/ch15', type: 'chapter', keywords: ['nonparametric', 'kernel', 'local linear', 'bandwidth', 'binning', 'smoother'] },
   { title: 'Ch 16: The Linear Model & Multiple Regression', path: '/ch16', type: 'chapter', keywords: ['ols', 'regression', 'multiple regression', 'residual', 'frisch waugh', 'partial association'] },
-  { title: 'Ch 17: Practical Regression Issues & Omitted Variable Bias', path: '/ch17', type: 'chapter', keywords: ['omitted variable', 'fixed effects', 'robust standard errors', 'clustered', 'bad control', 'functional form'] },
+  { title: 'Ch 17: Regression Inference, Practical Issues & Omitted Variable Bias', path: '/ch17', type: 'chapter', keywords: ['omitted variable', 'fixed effects', 'robust standard errors', 'clustered', 'bad control', 'functional form'] },
   { title: 'Ch 18: Regression Discontinuity', path: '/ch18', type: 'chapter', keywords: ['regression discontinuity', 'rd', 'running variable', 'cutoff', 'local estimate', 'bandwidth', 'manipulation'] },
   { title: 'Ch 19: Endogeneity & Instrumental Variables', path: '/ch19', type: 'chapter', keywords: ['endogeneity', 'instrument', 'iv', '2sls', 'weak instrument', 'exclusion restriction', 'late'] },
   { title: 'Ch 20: Experimental Design', path: '/ch20', type: 'chapter', keywords: ['experimental design', 'power', 'mde', 'clustering', 'icc', 'stratification', 'pre-analysis plan'] },

@@ -67,5 +67,8 @@ export function runChecks(check, close) {
   check('ch20-p7 main-effect SE 0.05, interaction SE 0.10', close(seMain, 0.05, 1e-12) && close(seInt, 0.1, 1e-12))
   check('ch20-p7 MDE main 0.140, interaction 0.280', close(K * seMain, 0.140, 0.001) && close(K * seInt, 0.280, 0.001))
   check('ch20 lecture design: 2^4 = 16 cells, 378/16 = 23.6 villages per cell', 2 ** 4 === 16 && close(378 / 16, 23.6, 0.05))
+  const pow2 = phi(2 / (10 * Math.sqrt(0.02)) - Z975)
+  check('ch20 intuition box: power for a true 2-point effect at 100 per arm is about 0.29', close(pow2, 0.293, 0.005), `power ${pow2.toFixed(4)}`)
+  check('ch20 intuition box: DE with m = 100, ICC 0.02 is 2.98', close(1 + 99 * 0.02, 2.98, 1e-12))
   check('ch20 lecture design: 235 offices in 47 groups of 5', 47 * 5 === 235)
 }

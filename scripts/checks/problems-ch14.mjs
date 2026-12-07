@@ -139,6 +139,22 @@ export function runChecks(check, close) {
   // The exact p-value is at least 2 / 2^30 (about 2e-9); 0 hits in 100,000 draws bounds it below about 3e-5 (95%).
   check('Running case: no re-randomization out of 100,000 reaches the observed difference', count === 0, String(count))
 
+  // Running case: baseline gap with schools as the unit
+  const bsm = { 1: [], 0: [] }
+  for (let s = 1; s <= 60; s++) {
+    const a = R.filter((r) => r.school === s)
+    bsm[a[0].treated].push(mean(a.map((r) => r.baseline)))
+  }
+  const v = (a) => { const m = mean(a); return a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1) }
+  const seB = Math.sqrt(v(bsm[1]) / 30 + v(bsm[0]) / 30)
+  check('Running case: school-level SE of the baseline gap is about 1.06', close(seB, 1.06, 0.005), seB.toFixed(4))
+  // Chapter text: honey example (values transcribed from the lecture's randomization table) gives 16/20 = 0.8
+  const honey = [-1, -3.67, -1, -1.67, -0.33, 2.33, 1.67, -0.33, -1, 1.67, -1.67, 1, 0.33, -1.67, -2.33, 0.33, 1.67, 1, 3.67, 1]
+  check('Text: honey example, 16 of 20 assignments with |stat| >= 1, p = 0.8', honey.filter((x) => Math.abs(x) >= 1).length === 16)
+  check('Text: Monte Carlo SE of p = 0.04 is 0.006 (B = 1,000) and 0.002 (B = 10,000)', close(Math.sqrt(0.04 * 0.96 / 1000), 0.006, 5e-4) && close(Math.sqrt(0.04 * 0.96 / 10000), 0.002, 5e-5))
+  check('Text: zero hits in 100,000 draws gives a 95% upper bound of about 3e-5', close(3 / 100000, 0.00003, 1e-12))
+  check('Text: lecture-style count of 6 comparisons among 4 potential outcomes', (4 * 3) / 2 === 6)
+
   // P5: table reading
   check('P5a interval [0.0206, 0.0794]', close(0.05 - 1.96 * 0.015, 0.0206, 5e-5) && close(0.05 + 1.96 * 0.015, 0.0794, 5e-5))
   check('P5b z = -1.33, |z| < 1.645', close(-0.4 / 0.3, -1.33, 0.005) && Math.abs(-0.4 / 0.3) < 1.645)

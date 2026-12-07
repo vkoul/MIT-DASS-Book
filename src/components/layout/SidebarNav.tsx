@@ -17,7 +17,7 @@ const chapters = [
   { path: '/ch14', label: 'Ch 14: Randomized Experiments' },
   { path: '/ch15', label: 'Ch 15: Nonparametric Regression' },
   { path: '/ch16', label: 'Ch 16: The Linear Model' },
-  { path: '/ch17', label: 'Ch 17: Practical Regression & OVB' },
+  { path: '/ch17', label: 'Ch 17: Regression Inference & OVB' },
   { path: '/ch18', label: 'Ch 18: Regression Discontinuity' },
   { path: '/ch19', label: 'Ch 19: Instrumental Variables' },
   { path: '/ch20', label: 'Ch 20: Experimental Design' },

@@ -9,6 +9,8 @@ import { ConceptLink } from '../components/tooltip/ConceptLink'
 import { ProblemSet } from '../components/content/ProblemSet'
 import { ChapterBridge } from '../components/content/ChapterBridge'
 import { CoverageWidget } from '../components/widgets/CoverageWidget'
+import { RunningCase } from '../components/content/RunningCase'
+import { datasetStats as S } from '../data/datasets/stats'
 
 function Intuition({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -205,6 +207,8 @@ export default function Ch13() {
       </p>
 
       {/* ── chi-square, t, F ── */}
+      <CoverageWidget />
+
       <h2>The Chi-Square, t and F Distributions</h2>
 
       <p>
@@ -356,6 +360,40 @@ export default function Ch13() {
         directly.
       </p>
 
+      <Intuition title="coverage belongs to the recipe, not to one interval">
+        <p>
+          Think of a ring-toss game in which the peg (the true mean) stays put and you throw rings (intervals) of a fixed recipe.
+          &ldquo;95%&rdquo; is your long-run hit rate. After a throw, the ring is either around the peg or not.
+        </p>
+        <p>
+          Why it works: the pivot <MathBlock inline math="(\bar X-\mu)/(s/\sqrt n)" /> lands between the critical values in 95% of
+          samples, and that event is algebraically the same as &ldquo;the interval contains <MathBlock inline math="\mu" />&rdquo;.
+        </p>
+        <p>
+          Common mistake: saying &ldquo;95% of the data lie in the interval&rdquo; or &ldquo;the mean is 95% likely to be in this
+          interval&rdquo;. The first confuses the spread of the data with the spread of the mean; the second puts the randomness on
+          the fixed parameter.
+        </p>
+      </Intuition>
+
+      <RunningCase dataset="household" title="An interval for mean monthly income in Riverton">
+        <p>
+          Of the {S.household.n.toLocaleString()} households, {S.household.n - S.household.missingIncome.count} report income.
+          Their mean is {S.household.missingIncome.meanObserved} with standard deviation 545.3, so the standard error is{' '}
+          <MathBlock inline math="545.3/\sqrt{1928} = 12.42" /> and the 95% interval is{' '}
+          <MathBlock inline math="832.2 \pm 1.96 \times 12.42 = [807.9,\ 856.5]" />. Income is strongly right-skewed (median{' '}
+          {S.household.income.median}), but with almost 2,000 observations the Central Limit Theorem makes the sample mean close to normal.
+        </p>
+        <p>
+          Two warnings this interval cannot see. First, households in a village resemble each other. Treating each of the 40 village
+          means as one observation (standard deviation 301.8) gives a standard error of 47.7, 3.8 times larger, and the interval{' '}
+          <MathBlock inline math="[738.8,\ 931.8]" /> (t with 39 degrees of freedom). Second, richer households refuse more often. The
+          synthetic design lets us see the true mean over all households, {S.household.missingIncome.meanAll}: the naive interval is
+          centred {(S.household.missingIncome.meanAll - S.household.missingIncome.meanObserved).toFixed(1)} too low. A wider interval
+          does not fix a biased centre (problem 4 works through both points).
+        </p>
+      </RunningCase>
+
       {/* ── Failure case: t versus z ── */}
       <h3>Failure case: using z when n is small</h3>
 
@@ -376,9 +414,41 @@ export default function Ch13() {
       <p>
         A test begins with two competing claims about the estimand. The <strong>null hypothesis</strong>{' '}
         <MathBlock inline math="H_0" /> is the claim we will test, here <MathBlock inline math="H_0: \mu = 10" />.
-        The <strong>alternative</strong> <MathBlock inline math="H_1" /> is what we would accept if the data
+        The <strong>alternative</strong> <MathBlock inline math="H_A" /> is what we would accept if the data
         contradict <MathBlock inline math="H_0" />. For a question with no direction, such as &ldquo;is the
-        time different from 10,&rdquo; the alternative is two-sided, <MathBlock inline math="H_1: \mu \ne 10" />.
+        time different from 10,&rdquo; the alternative is two-sided, <MathBlock inline math="H_A: \mu \ne 10" />.
+      </p>
+
+      <p>
+        The lecture frames the purpose as: given a random sample, is there enough evidence to contradict an assertion about the
+        population? (Its examples range from whether papal lifespans follow a lognormal to whether tax rates change hours
+        worked.) The vocabulary of a <ConceptLink conceptId="inf-hypothesis-test">hypothesis test</ConceptLink>:
+      </p>
+
+      <ul className="list-disc list-inside text-sm space-y-1 ml-2">
+        <li>A <strong>hypothesis</strong> is an assumption about the distribution of a random variable in the population.</li>
+        <li>A <strong>maintained hypothesis</strong> is not tested (for example, &ldquo;the data are i.i.d. normal with known variance&rdquo;); a <strong>testable hypothesis</strong> can be checked with the sample.</li>
+        <li>
+          In general, for a parameter <MathBlock inline math="\theta" />, <MathBlock inline math="H_0: \theta \in \Theta_0" /> and{' '}
+          <MathBlock inline math="H_A: \theta \in \Theta_A" /> with the two sets disjoint.
+        </li>
+        <li>
+          A <strong>simple</strong> hypothesis is a single point (<MathBlock inline math="\mu = 0" />); a <strong>composite</strong> one is
+          several values or a range (<MathBlock inline math="\mu \ne 0" />, two-sided; <MathBlock inline math="\mu > 0" />, one-sided). The
+          usual set-up is a simple null against a composite alternative.
+        </li>
+        <li>
+          The <strong>critical region</strong> <MathBlock inline math="C" /> is the set of samples for which we reject{' '}
+          <MathBlock inline math="H_0" />.
+        </li>
+      </ul>
+
+      <p>
+        Why base the test on the sample mean? The lecture starts with <MathBlock inline math="n = 2" /> and asks which pairs{' '}
+        <MathBlock inline math="(x_1, x_2)" /> would make you doubt <MathBlock inline math="\mu = 0" /> in favour of{' '}
+        <MathBlock inline math="\mu = 1" />: a critical region in the plane, the sum, or the mean all give the same procedure. With large{' '}
+        <MathBlock inline math="n" /> nobody wants to describe regions in <MathBlock inline math="n" /> dimensions, so the test uses one
+        statistic, <MathBlock inline math="T = \bar X" />, and rejects when it is large: <MathBlock inline math="C = \{\bar X > k\}" />.
       </p>
 
       <p>
@@ -409,6 +479,23 @@ export default function Ch13() {
         measure the size of an effect. And &ldquo;not significant&rdquo; does not mean &ldquo;no effect&rdquo;: it
         means the data do not rule out the null value, which is different from showing it holds.
       </p>
+
+      <Intuition title="a p-value measures surprise, assuming the null is true">
+        <p>
+          Imagine a friend claims a coin is fair and then gets 9 heads in 10 tosses. You ask: if the coin were fair, how often would
+          something this lopsided happen? About 2% of the time (9 or 10 heads, or 9 or 10 tails). That share is the p-value
+          (<ConceptLink conceptId="inf-p-value">definition</ConceptLink>).
+        </p>
+        <p>
+          Why it works: under <MathBlock inline math="H_0" /> we know the distribution of the statistic exactly, so we can compute how
+          far into its tails the observed value falls.
+        </p>
+        <p>
+          Common mistake: reading <MathBlock inline math="p = 0.02" /> as &ldquo;a 2% chance the coin is fair&rdquo;. A trick coin is
+          rare in real life; even after 9 heads the coin may well be fair. The p-value is a probability of data given the
+          hypothesis, not of the hypothesis given data (Bayes&apos; rule from Chapter 2 separates the two).
+        </p>
+      </Intuition>
 
       <h3>The duality between intervals and tests</h3>
 
@@ -442,6 +529,68 @@ export default function Ch13() {
         the probability of detecting an effect that really exists, at a given true value of the estimand.
       </p>
 
+      <table className="text-sm my-4 border-collapse">
+        <thead>
+          <tr><th className="border px-3 py-1"></th><th className="border px-3 py-1"><MathBlock inline math="H_0" /> true</th><th className="border px-3 py-1"><MathBlock inline math="H_0" /> false</th></tr>
+        </thead>
+        <tbody>
+          <tr><td className="border px-3 py-1">Accept <MathBlock inline math="H_0" /></td><td className="border px-3 py-1">No error</td><td className="border px-3 py-1">Type II error (prob. <MathBlock inline math="\beta" />)</td></tr>
+          <tr><td className="border px-3 py-1">Reject <MathBlock inline math="H_0" /></td><td className="border px-3 py-1">Type I error (prob. <MathBlock inline math="\alpha" />)</td><td className="border px-3 py-1">No error</td></tr>
+        </tbody>
+      </table>
+
+      <p>
+        The lecture&apos;s names: <MathBlock inline math="\alpha" /> is the <strong>significance level</strong>,{' '}
+        <MathBlock inline math="\beta" /> the <strong>operating characteristic</strong>, <MathBlock inline math="1-\alpha" /> the
+        confidence level and <MathBlock inline math="1-\beta" /> the <ConceptLink conceptId="inf-power">power</ConceptLink>. (&ldquo;Accept&rdquo;
+        is the lecture&apos;s shorthand for &ldquo;do not reject&rdquo;.)
+      </p>
+
+      <h3>The trade-off between the two errors</h3>
+
+      <p>
+        Take the lecture&apos;s set-up: i.i.d. normal data with <MathBlock inline math="\sigma^2 = 4" />, <MathBlock inline math="n = 25" />,{' '}
+        <MathBlock inline math="H_0: \mu = 0" /> against <MathBlock inline math="H_A: \mu = 1" />, reject when{' '}
+        <MathBlock inline math="\bar X > k" />. Then <MathBlock inline math="\bar X \sim N(0, 4/25)" /> under the null and{' '}
+        <MathBlock inline math="N(1, 4/25)" /> under the alternative (SE 0.4), so{' '}
+        <MathBlock inline math="\alpha = 1 - \Phi(k/0.4)" /> and <MathBlock inline math="\beta = \Phi((k-1)/0.4)" />. Three choices of{' '}
+        <MathBlock inline math="k" /> (our numbers):
+      </p>
+
+      <ul className="list-disc list-inside text-sm space-y-1 ml-2">
+        <li><MathBlock inline math="k = 0.4" />: <MathBlock inline math="\alpha = 0.159" />, <MathBlock inline math="\beta = 0.067" /></li>
+        <li><MathBlock inline math="k = 0.658" />: <MathBlock inline math="\alpha = 0.050" />, <MathBlock inline math="\beta = 0.196" /></li>
+        <li><MathBlock inline math="k = 0.8" />: <MathBlock inline math="\alpha = 0.023" />, <MathBlock inline math="\beta = 0.309" /></li>
+      </ul>
+
+      <p>
+        Fixing any one of <MathBlock inline math="\alpha" />, <MathBlock inline math="\beta" />, <MathBlock inline math="k" /> fixes the other two.
+        Plotting <MathBlock inline math="(\alpha, \beta)" /> for every <MathBlock inline math="k" /> traces a curve bowing toward the origin;
+        a larger <MathBlock inline math="n" /> tightens both distributions and pulls the whole curve in. Which hypothesis is the null is
+        our choice: we usually make the null the claim whose wrongful rejection (the Type I error) is the more serious mistake, then
+        hold <MathBlock inline math="\alpha" /> at 0.05 or 0.01. (With a huge <MathBlock inline math="n" /> and fixed{' '}
+        <MathBlock inline math="\alpha" />, <MathBlock inline math="\beta" /> may become tiny, which is not always the balance we want.) When
+        a hypothesis is composite, <MathBlock inline math="\alpha" /> and <MathBlock inline math="\beta" /> are no longer single numbers
+        but functions of the unknown parameter; that is why power is written as a function of the true effect below.
+      </p>
+
+      <Intuition title="every threshold trades false alarms for missed detections">
+        <p>
+          A smoke detector set to be very sensitive goes off when you make toast (Type I); set to be very tolerant, it may stay
+          quiet during a real fire (Type II). Moving the threshold <MathBlock inline math="k" /> slides between the two.
+        </p>
+        <p>
+          Why: the critical region is a cut through two overlapping bell curves. Moving the cut right removes area from the null&apos;s
+          tail (<MathBlock inline math="\alpha" />) and adds it to the alternative&apos;s left side (<MathBlock inline math="\beta" />).
+          Only narrower curves (more data, less noise) separate them.
+        </p>
+        <p>
+          Common mistake: thinking a test with <MathBlock inline math="\alpha = 0.05" /> is wrong only 5% of the time. It is wrong 5% of
+          the time <em>when the null is true</em>; when the null is false it can miss most of the time (here 19.6%, and in the power
+          example below about 48%).
+        </p>
+      </Intuition>
+
       <p>
         Power depends on four things: the significance level, the true effect size, the noise in the data,
         and the sample size. Power is a function of the true effect, so it is written{' '}
@@ -451,7 +600,7 @@ export default function Ch13() {
       <h3>Worked power calculation (z test, known sigma)</h3>
 
       <p>
-        Consider <MathBlock inline math="H_0: \mu = 0" /> against <MathBlock inline math="H_1: \mu \ne 0" /> with{' '}
+        Consider <MathBlock inline math="H_0: \mu = 0" /> against <MathBlock inline math="H_A: \mu \ne 0" /> with{' '}
         <MathBlock inline math="\sigma = 2" />, <MathBlock inline math="n = 16" />, and{' '}
         <MathBlock inline math="\alpha = 0.05" /> (this example is synthetic).
       </p>
@@ -507,6 +656,91 @@ export default function Ch13() {
         </p>
       </ExpandableReading>
 
+      <h3>Power calculations for a randomized experiment</h3>
+
+      <p>
+        The lecture closes with the question every experimenter faces: how many units? With <MathBlock inline math="N" /> units,{' '}
+        <MathBlock inline math="N_t" /> treated and <MathBlock inline math="N_c" /> controls, we test{' '}
+        <MathBlock inline math="H_0: E[Y_i(1) - Y_i(0)] = 0" /> against <MathBlock inline math="H_A: E[Y_i(1) - Y_i(0)] \ne 0" /> (potential
+        outcomes are defined in Chapter 14) using
+      </p>
+      <MathBlock math="T = \frac{\bar Y^{obs}_t - \bar Y^{obs}_c}{\sqrt{s_t^2/N_t + s_c^2/N_c}}," />
+      <p>
+        and reject when <MathBlock inline math="|T| > \Phi^{-1}(1-\alpha/2)" />. The ingredients are: <MathBlock inline math="\alpha" />{' '}
+        (kept low, following Fisher usually 0.05, because society does not want to conclude a treatment works when it does not); the
+        target power <MathBlock inline math="1-\beta" />; the effect <MathBlock inline math="\tau" /> we want to detect; the share treated{' '}
+        <MathBlock inline math="\gamma" />; and the outcome variance <MathBlock inline math="\sigma^2" />, assumed equal in both arms. By the
+        CLT, <MathBlock inline math="T" /> is approximately normal with mean <MathBlock inline math="\tau/\sqrt{\sigma^2/N_t + \sigma^2/N_c}" />{' '}
+        and variance 1. Ignoring the negligible opposite tail and setting power to <MathBlock inline math="1-\beta" /> gives
+      </p>
+      <MathBlock math="N = \frac{\big(\Phi^{-1}(1-\beta) + \Phi^{-1}(1-\alpha/2)\big)^2\,\sigma^2}{\tau^2\,\gamma(1-\gamma)}." />
+      <p>
+        Read the other way, the same relation gives the power for a given <MathBlock inline math="N" />. For example, with{' '}
+        <MathBlock inline math="\sigma = 10" />, <MathBlock inline math="\tau = 2" />, <MathBlock inline math="\gamma = 1/2" />, 5% and 80%:{' '}
+        <MathBlock inline math="N = 7.849 \times 100/(4 \times 0.25) \approx 785" /> (problems 6 and 7 practise and derive it). The hard part
+        is guesswork. <MathBlock inline math="\sigma" /> must come from earlier data on a similar outcome.{' '}
+        <MathBlock inline math="\tau" /> can come from a pilot or a previous study, or be the smallest effect that would make the programme
+        worth doing. Rejecting zero is not the same as &ldquo;accepting&rdquo; the point estimate, but the exercise is a useful reminder:
+        detecting small effects needs large samples, while an expensive programme that would only be adopted if its effect were large
+        can be tested with a smaller one.
+      </p>
+
+      <Intuition title="sample size grows with the square of the precision you ask for">
+        <p>
+          To detect an effect, the sampling distribution of the estimate under the alternative must sit about 2.8 standard errors
+          from zero (1.96 to clear the critical value, plus 0.84 to clear it 80% of the time).
+        </p>
+        <p>
+          Why: the standard error falls like <MathBlock inline math="1/\sqrt N" />, so halving the detectable effect requires four times
+          the sample. A 50/50 split maximises <MathBlock inline math="\gamma(1-\gamma)" /> and so minimises <MathBlock inline math="N" />.
+        </p>
+        <p>
+          Common mistake: plugging in an optimistic <MathBlock inline math="\tau" /> from a small, noisy pilot. If the true effect is half
+          that size, power is not 80% but about 29% (with the same <MathBlock inline math="N" />).
+        </p>
+      </Intuition>
+
+      <ExpandableReading title="Deep dive: stratified and clustered designs change the variance">
+        <p>
+          <strong>Stratified design.</strong> Randomize separately within groups (strata) <MathBlock inline math="g" />, estimate the
+          difference in means <MathBlock inline math="\hat\tau_g" /> in each, and combine with the stratum shares as weights:{' '}
+          <MathBlock inline math="\hat\tau = \sum_g (N_g/N)\hat\tau_g" />, with variance{' '}
+          <MathBlock inline math="\sum_g (N_g/N)^2 \hat V_g" />. This is unbiased for the average effect. If every stratum treats the same
+          share, the estimate equals the simple difference in means, but its variance is weakly lower, because chance imbalance across
+          strata is ruled out. Stratification therefore lowers the sample size needed for a given power.
+        </p>
+        <p className="mt-2">
+          <strong>Clustered design.</strong> When whole groups (classrooms, villages) are assigned together, outcomes inside a group are
+          correlated and the variance of the estimate is larger. The conservative analysis averages the outcome within each cluster
+          and treats the cluster means as the observations: the sample size is then the number of clusters, and a randomization with
+          two clusters cannot tell you much. With <MathBlock inline math="m" /> units per cluster and intraclass correlation{' '}
+          <MathBlock inline math="\rho" />, the variance is inflated by the design effect{' '}
+          <MathBlock inline math="1 + (m-1)\rho" /> from Chapter 11 (<ConceptLink conceptId="clt-design-effect">design effect</ConceptLink>);
+          Chapter 20 builds both adjustments into the power formula.
+        </p>
+      </ExpandableReading>
+
+      <RunningCase dataset="rct" title="Testing the tutoring offer: naive versus clustered standard errors">
+        <p>
+          In the Reading Boost Trial, students in schools offered tutoring score {S.rct.ittObserved} points higher at endline than
+          students in control schools. Treating the 2,400 students as independent gives a standard error of {S.rct.ittSeNaive} and the
+          interval [{(S.rct.ittObserved - 1.96 * S.rct.ittSeNaive).toFixed(3)}, {(S.rct.ittObserved + 1.96 * S.rct.ittSeNaive).toFixed(3)}]
+          (t = {(S.rct.ittObserved / S.rct.ittSeNaive).toFixed(2)}). But the offer was assigned to schools, and scores share a school
+          component (ICC {S.rct.trueDgp.icc}). Clustering by school gives {S.rct.ittSeCluster}, an interval of
+          [{(S.rct.ittObserved - 1.96 * S.rct.ittSeCluster).toFixed(3)}, {(S.rct.ittObserved + 1.96 * S.rct.ittSeCluster).toFixed(3)}] and
+          t = {(S.rct.ittObserved / S.rct.ittSeCluster).toFixed(2)}. The ratio of standard errors,{' '}
+          {(S.rct.ittSeCluster / S.rct.ittSeNaive).toFixed(2)}, matches <MathBlock inline math="\sqrt{1 + 39 \times 0.15} = 2.62" />. Averaging
+          to one number per school (60 observations) gives a similar answer: a difference of 3.59 with standard error 1.09.
+        </p>
+        <p>
+          What this shows: the zero-effect null is rejected under either standard error, but only the clustered one has honest
+          coverage. What it cannot show: whether the 3.68 is the right target. Weaker students left offer schools more often, so this
+          stayers-only comparison overstates the effect of the offer (with every student&apos;s true score, which only the synthetic
+          design reveals, it is {S.rct.ittNoAttrition}). Chapter 14 takes this apart, and Chapter 20 shows how baseline adjustment
+          cuts the clustered standard error to {S.rct.ittWithBaselineSeCluster}.
+        </p>
+      </RunningCase>
+
       {/* ── Practical vs statistical significance ── */}
       <h2>Statistical versus Practical Significance</h2>
 
@@ -522,8 +756,6 @@ export default function Ch13() {
       </p>
 
       {/* ── Failure case: optional stopping ── */}
-      <CoverageWidget />
-
       <h2>Failure Case: Peeking Until Something Looks Significant</h2>
 
       <p>

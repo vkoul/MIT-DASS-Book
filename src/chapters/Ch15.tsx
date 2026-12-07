@@ -92,6 +92,15 @@ export default function Ch15() {
         </p>
       </div>
 
+      <h3>Worked example: a KS statistic with seven points</h3>
+      <p>
+        Take <MathBlock inline math="X = \{2, 4, 5\}" /> (n = 3) and <MathBlock inline math="Y = \{1, 3, 6, 7\}" /> (m = 4). Evaluate both empirical CDFs at the pooled points:
+      </p>
+      <MathBlock math="\begin{array}{c|ccccccc} x & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\ \hline F_3(x) & 0 & 1/3 & 1/3 & 2/3 & 1 & 1 & 1 \\ G_4(x) & 0.25 & 0.25 & 0.5 & 0.5 & 0.5 & 0.75 & 1 \\ |F - G| & 0.25 & 0.083 & 0.167 & 0.167 & 0.5 & 0.25 & 0 \end{array}" />
+      <p>
+        The widest gap is at <MathBlock inline math="x = 5" />, where all of X but only half of Y lies at or below 5, so <MathBlock inline math="D_{34} = 0.5" />. The large-sample 5% cutoff would be <MathBlock inline math="1.36\sqrt{7/12} \approx 1.04" />, larger than any possible gap, which says that with seven points no difference could be declared significant by this approximation (exact small-sample tables are used in practice). The arithmetic, not the decision, is the point of the example.
+      </p>
+
       <h3>One-sided version: testing stochastic dominance</h3>
       <p>
         Sometimes the question is directional: does the treated distribution sit to the right of the control distribution? Recall from Chapter 5 that <MathBlock inline math="G" /> first-order{' '}
@@ -166,7 +175,7 @@ export default function Ch15() {
           <strong>Picture.</strong> Slice the scatter plot into thin vertical strips. Within each strip, mark the average of the y values. Join the marks: that curve is <MathBlock inline math="g" />. Every estimator in this chapter is a way of choosing how thick the strips are and how to weight points inside them.
         </p>
         <p className="text-sm text-sky-900 dark:text-sky-100 mt-1">
-          <strong>Why it is the right target.</strong> Among all functions of <em>x</em>, the conditional mean minimises the expected squared prediction error <MathBlock inline math="E[(Y - q(X))^2]" />, because any other function adds the term <MathBlock inline math="E[(g(X) - h(X))^2] \ge 0" />. So a smoother that tracks <MathBlock inline math="g" /> is also the best predictor in squared-error terms.
+          <strong>Why it is the right target.</strong> Among all functions of <em>x</em>, the conditional mean minimises the expected squared prediction error <MathBlock inline math="E[(Y - q(X))^2]" />, because any other function adds the term <MathBlock inline math="E[(g(X) - q(X))^2] \ge 0" />. So a smoother that tracks <MathBlock inline math="g" /> is also the best predictor in squared-error terms.
         </p>
         <p className="text-sm text-sky-900 dark:text-sky-100 mt-1">
           <strong>Common mistake.</strong> Treating <MathBlock inline math="g" /> as a causal response curve. Counterexample: across Riverton households, average consumption rises with reported income, but part of that rise reflects other differences between richer and poorer households (location, schooling). The curve answers &ldquo;what is typical at this income?&rdquo;, not &ldquo;what happens if income changes?&rdquo;.
@@ -206,6 +215,21 @@ export default function Ch15() {
       <p>
         We use the Epanechnikov kernel <MathBlock inline math="K(u) = 0.75\,(1 - u^2)" /> for <MathBlock inline math="|u| \le 1" /> and zero otherwise. It is symmetric, nonnegative, integrates to one, and gives zero weight to points farther than <MathBlock inline math="h" /> away. The bandwidth <em>h</em> is the half-width of the window.
       </p>
+      <p>
+        The lecture lists three common kernels, all densities on <MathBlock inline math="[-1, 1]" />: the <strong>histogram (uniform)</strong> kernel <MathBlock inline math="K(u) = 1/2" />, which gives a plain moving average; the <strong>Epanechnikov</strong> kernel above; and the <strong>quartic (biweight)</strong> kernel, proportional to <MathBlock inline math="(1 - u^2)^2" />, which falls off faster and puts more relative weight on the centre. With a normalising constant of <MathBlock inline math="15/16" /> the quartic kernel integrates to one; the constant cancels in the regression formula anyway, so only the shape matters. (The slide text we worked from prints the quartic constant in a garbled form, so we state the standard one.) In practice the choice of kernel changes little; the choice of bandwidth changes a lot.
+      </p>
+      <p>
+        To draw the curve, choose a grid of evaluation points (say 50 values of <em>x</em> across the data range) and compute <MathBlock inline math="\hat g" /> at each. Its large-sample behaviour is the lecture&apos;s &ldquo;promise&rdquo;: as <MathBlock inline math="h \to 0" /> the bias goes to zero, and as <MathBlock inline math="nh \to \infty" /> the variance goes to zero. So with more data you shrink the bandwidth, but slowly enough that each window still holds more and more observations.
+      </p>
+
+      <ExpandableReading title="Deep dive: where the kernel regression formula comes from">
+        <p>
+          By Bayes&apos; rule, <MathBlock inline math="g(x) = \int y f(y \mid x)\,dy = \int y f(x, y)\,dy \,/\, f(x)" />. Kernel regression replaces both densities with their kernel estimates from Chapter 5. The denominator is the kernel density estimate <MathBlock inline math="\hat f(x) = \frac{1}{Nh}\sum_i K\left(\frac{x - x_i}{h}\right)" />, a weighted share of observations within distance <em>h</em> of <em>x</em>. For the numerator, use a product kernel for the joint density and integrate over <em>y</em>: because the kernel in the <em>y</em> direction is a symmetric density, <MathBlock inline math="\int y\,\tfrac1h K\left(\tfrac{y - y_i}{h}\right)dy = y_i" />, so the numerator becomes <MathBlock inline math="\frac{1}{Nh}\sum_i y_i K\left(\frac{x - x_i}{h}\right)" />.
+        </p>
+        <p className="mt-2">
+          Dividing, the <MathBlock inline math="1/(Nh)" /> factors cancel and the formula above appears: a weighted average of the <MathBlock inline math="y_i" />, with weights that decline as <MathBlock inline math="x_i" /> moves away from <em>x</em>. Problem 7 below asks you to fill in each step.
+        </p>
+      </ExpandableReading>
 
       <h3>Worked example: kernel estimate at x0 = 0.4</h3>
       <p>
@@ -244,6 +268,9 @@ export default function Ch15() {
       <p>
         The kernel average says about 1.46 and the local linear fit says 1.00. The kernel average is pulled up by the point at 0.2, which lies on the side of the window where the data rise. The local linear fit uses the slope to correct for that pull. This is the boundary problem in miniature, and it is discussed in more detail below.
       </p>
+      <p>
+        <strong>Other nonparametric methods.</strong> The lecture closes with two alternatives. <em>Series estimation</em> approximates <em>g</em> by a polynomial in <em>x</em> whose degree grows with the sample size; <em>splines</em> join low-degree polynomials at chosen knots so that the curve can bend in different places. Local linear regression (often called loess or lowess in software) is the version you will meet most, and it reappears in Chapter 18 as the standard way to estimate a jump at a cutoff. Each method has a smoothing choice playing the role of <em>h</em>: the polynomial degree or the number of knots.
+      </p>
 
       {/* ── Bias-variance ── */}
       <h2>The Bandwidth Trade-off</h2>
@@ -280,9 +307,36 @@ export default function Ch15() {
         The mean squared error is squared bias plus variance. At <MathBlock inline math="h = 0.1" /> it is about <MathBlock inline math="0.000004 + 0.0075 = 0.0075" />, and at <MathBlock inline math="h = 0.4" /> it is about <MathBlock inline math="0.001024 + 0.001875 = 0.0029" />. In this setting the wider window has the smaller total error, because the variance dominates. The lesson is not that wide windows always win. The balance depends on the curvature, the noise, and the sample size, which is why the bandwidth should be chosen from the data. These are leading-order approximations, not exact values for finite samples.
       </p>
 
-      <ExpandableReading title="Choosing the bandwidth in practice">
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: the bandwidth decides how many neighbours vote, and how far away they may live.</p>
+        <p className="text-sm text-sky-900 dark:text-sky-100 mt-1">
+          <strong>Picture.</strong> A narrow window at income 1000 averages a few households with incomes near 1000: honest about the location, but jumpy. A wide window averages hundreds of households from 600 to 1400: smooth, but households far from 1000 drag the answer toward their own level.
+        </p>
+        <p className="text-sm text-sky-900 dark:text-sky-100 mt-1">
+          <strong>Why.</strong> The variance of an average of about <MathBlock inline math="nhf(x)" /> neighbours is about <MathBlock inline math="\sigma^2" /> over that number, so it falls like <MathBlock inline math="1/(nh)" />. Points at distance up to <em>h</em> differ from <MathBlock inline math="g(x)" /> by a slope term (which cancels on average in a symmetric window) plus a curvature term of size about <MathBlock inline math="h^2 g''" />, which does not cancel. Squared bias grows like <MathBlock inline math="h^4" />, variance falls like <MathBlock inline math="1/(nh)" />, and the best <em>h</em> shrinks like <MathBlock inline math="n^{-1/5}" /> (Problem 6).
+        </p>
+        <p className="text-sm text-sky-900 dark:text-sky-100 mt-1">
+          <strong>Common mistake.</strong> Picking the bandwidth that makes the fit to the sample best. Counterexample: with a window narrower than the gap between data points, each point is averaged only with itself, so every in-sample error is zero, yet the curve is pure noise. This is why cross-validation leaves the point out.
+        </p>
+      </div>
+
+      <ExpandableReading title="Deep dive: choosing the bandwidth by cross-validation">
         <p>
-          Leave-one-out cross-validation chooses <em>h</em> by predicting each observation from the others. For each candidate bandwidth, compute the squared error of each held-out prediction, average the errors, and pick the bandwidth with the smallest average. This targets prediction error directly and does not need the unknown curvature. It can still be unstable when the sample is small or when a few observations have high leverage.
+          For each observation define the in-sample prediction error <MathBlock inline math="e_i = y_i - \hat g(x_i)" /> and the leave-one-out error <MathBlock inline math="e_{i,-i} = y_i - \hat g_{-i}(x_i)" />, where <MathBlock inline math="\hat g_{-i}" /> is the kernel regression computed without observation <em>i</em>. The cross-validation criterion is
+        </p>
+        <MathBlock math="CV(h) = \frac{1}{N}\sum_{i=1}^{N} e_{i,-i}^2 \qquad \text{or, trimmed,} \qquad \frac{1}{N}\sum_{i=1}^{N} e_{i,-i}^2\, M(x_i)" />
+        <p className="mt-2">
+          Compute it over a grid of bandwidths and pick the minimiser. The trimming function <MathBlock inline math="M(x)" /> sets the weight to zero (or small) near the edges of the data, so that boundary points, where every kernel estimate is poor, do not dominate the choice. Cross-validation targets prediction error directly and does not need the unknown curvature, but it can be unstable in small samples or when a few observations have high leverage. The lecture&apos;s example uses it to choose the bandwidth for a kernel regression of yearly earnings on age for US men.
+        </p>
+      </ExpandableReading>
+
+      <ExpandableReading title="Deep dive: pointwise confidence bands">
+        <p>
+          The variance approximation above contains the error variance, which may itself change with <em>x</em>. Write <MathBlock inline math="y_i = g(x_i) + e_i" /> with <MathBlock inline math="E[e_i \mid x_i] = 0" />, and then <MathBlock inline math="e_i^2 = \sigma^2(x_i) + \eta_i" /> with <MathBlock inline math="E[\eta_i \mid x_i] = 0" />. So <MathBlock inline math="\sigma^2(x)" /> is the conditional mean of the squared error, and the same kernel regression estimates it:
+        </p>
+        <MathBlock math="\hat\sigma^2(x) = \frac{\sum_i \hat e_i^2\, K\!\left(\frac{x - x_i}{h}\right)}{\sum_i K\!\left(\frac{x - x_i}{h}\right)}" />
+        <p className="mt-2">
+          Plugging it into the variance formula gives <MathBlock inline math="\widehat{\text{Var}}(\hat g(x)) \approx \hat\sigma^2(x) R(K)/(nh\hat f(x))" />, and a pointwise 95% band is <MathBlock inline math="\hat g(x) \pm 1.96\sqrt{\widehat{\text{Var}}}" />. Two cautions. The band is pointwise: it covers <MathBlock inline math="g" /> at each <em>x</em> with probability about 0.95, not the whole curve at once. And it is centred on <MathBlock inline math="\hat g" />, so it ignores the smoothing bias; it widens where data are thin (at the edges of the age range in the lecture&apos;s earnings example) precisely because <MathBlock inline math="\hat f(x)" /> is small there.
         </p>
       </ExpandableReading>
 
@@ -294,6 +348,31 @@ export default function Ch15() {
       <p>
         A further trap is extrapolation. A kernel estimate at <MathBlock inline math="x_0" /> uses only observations within <MathBlock inline math="h" /> of <MathBlock inline math="x_0" />. If no data lie in that window, the estimator is undefined or unstable. Software often hides this by returning a flat line, which looks like an answer but is only a default. Do not read a nonparametric curve past the range of the data.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: at an edge, all the neighbours stand on one side.</p>
+        <p className="text-sm text-sky-900 dark:text-sky-100 mt-1">
+          <strong>Picture.</strong> At the lowest income in the data, every household in the window is richer than the point of interest. If consumption rises with income, their average is too high. A local linear fit draws a short line through the window and reads its height at the edge, so the slope no longer pushes the answer up.
+        </p>
+        <p className="text-sm text-sky-900 dark:text-sky-100 mt-1">
+          <strong>Why.</strong> In a symmetric window the slope term <MathBlock inline math="g'(x)(x_i - x)" /> averages to roughly zero; in a one-sided window it averages to something of order <MathBlock inline math="h\,g'(x)" />. Fitting a local slope removes exactly that term, and it also removes the <MathBlock inline math="g'f'/f" /> term in the interior when the density is uneven.
+        </p>
+        <p className="text-sm text-sky-900 dark:text-sky-100 mt-1">
+          <strong>Common mistake.</strong> Assuming boundary bias only matters at the literal edge. Counterexample: in the Riverton running case below, income 1000 is well inside the data, yet the income density falls steeply there, so the kernel average with a wide window is about 40 too low while the local linear fit is close to the truth.
+        </p>
+      </div>
+
+      <RunningCase dataset="household" title="Is consumption concave in income? Binning, kernel and local linear">
+        <p>
+          Using the 1,928 households that reported income, bin monthly income at 500, 1000, 1500 and 2000. Mean consumption in the five bins is 390.0, 628.9, 921.2, 1170.4 and 1622.6, at mean incomes 357.8, 721.6, 1211.5, 1671.4 and 2598.6 (562, 850, 319, 117 and 80 households). The slopes between neighbouring bins are 0.66, 0.60, 0.54 and 0.49: each extra unit of income goes with less extra consumption as income rises, a concave curve (in the generating process, the slope is <MathBlock inline math="0.7 - 0.0001x" />).
+        </p>
+        <p>
+          At income 1000 (true <MathBlock inline math="g(1000) = 800" />), the Epanechnikov kernel average is 797.5 with <MathBlock inline math="h = 100" /> (203 households in the window) but 759.9 with <MathBlock inline math="h = 400" /> (908 households). The wide window is biased down because the income density is falling at 1000, so most neighbours are poorer, exactly the <MathBlock inline math="g'f'/f" /> term. A local linear fit with <MathBlock inline math="h = 400" /> gives 796.4 and a local slope of 0.59. At income 3000, a window of 200 contains only 8 households, so any curve drawn there deserves a wide band or a warning.
+        </p>
+        <p>
+          <strong>What it cannot show.</strong> The curve describes average consumption across households with different incomes; it is not the effect of giving a household more income, and it uses reported incomes only. The data are synthetic.
+        </p>
+      </RunningCase>
 
       <h3>Failure case: the wiggly and the flat estimate</h3>
       <p>
@@ -348,6 +427,7 @@ export default function Ch15() {
       {/* ── Key Takeaways ── */}
       <h2>Key Takeaways</h2>
       <KeyTakeaways items={[
+        'The Kolmogorov-Smirnov statistic is the largest vertical gap between two empirical CDFs; it tests whether two whole distributions are equal, and its one-sided version tests first-order stochastic dominance',
         'The estimand is the conditional mean g(x) = E[Y given X = x]; the estimator is the rule that averages nearby outcomes to estimate it at a point',
         'Binning is simple but its estimates jump when bin edges move; kernel smoothing removes the arbitrary edges by weighting observations by distance',
         'The bandwidth trades bias (which grows like h squared) against variance (which falls like one over nh); select it from the data by cross-validation, not by eye',

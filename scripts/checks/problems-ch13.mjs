@@ -153,4 +153,16 @@ export function runChecks(check, close) {
   // Chapter text: lecture-style alpha-beta example, sigma^2 = 4, n = 25 is not used; our example uses 9 and 36.
   // Running-case CI using stats.ts mean of all incomes vs observed: share missing 72/2000.
   check('Running case: 72 of 2,000 incomes missing (3.6%)', 2000 - inc.length === 72)
+
+  // Chapter text: alpha-beta trade-off with sigma^2 = 4, n = 25 (SE 0.4)
+  const ab = (kk) => [1 - Phi(kk / 0.4), Phi((kk - 1) / 0.4)]
+  check('Text k = 0.4: alpha 0.159, beta 0.067', close(ab(0.4)[0], 0.159, 5e-4) && close(ab(0.4)[1], 0.067, 5e-4))
+  check('Text k = 0.658: alpha 0.050, beta 0.196', close(ab(0.658)[0], 0.05, 5e-4) && close(ab(0.658)[1], 0.196, 5e-4))
+  check('Text k = 0.8: alpha 0.023, beta 0.309', close(ab(0.8)[0], 0.023, 5e-4) && close(ab(0.8)[1], 0.309, 5e-4))
+  // Coin example: P(9 or more of one face in 10 fair tosses)
+  check('Text coin: two-sided p for 9 heads of 10 is about 2% (22/1024)', close(22 / 1024, 0.0215, 1e-4))
+  // Power with half the planned effect: lambda = 2.8016 / 2
+  const half = Phi(zz / 2 - 1.96)
+  check('Text: power falls to about 29% if the true effect is half the planned one', close(half, 0.29, 0.005), half.toFixed(4))
+  check('Text: power example misses about 48% (1 - 0.516)', close(1 - 0.516, 0.48, 0.005))
 }

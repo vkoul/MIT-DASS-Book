@@ -477,8 +477,115 @@ export default function Ch20() {
       <p>
         <strong>Diagnosis.</strong> Compare the number of independent units with the number of randomized units. Compute the ICC from pilot data or from a variance decomposition.
         Re-run the analysis at the cluster level, with one observation per floor, and check whether the standard error grows. If it does, the individual-level
-        analysis was too optimistic. Clustered standard errors, or a mixed model with a random effect for the cluster, are the usual fixes.
+        analysis was too optimistic. <ConceptLink conceptId="reg-clustered-se">Clustered standard errors</ConceptLink>, or a mixed
+        model with a random effect for the cluster, are the usual fixes.
       </p>
+
+      {/* ── Designs that answer specific questions: spillovers ── */}
+      <h2>Designing for Spillovers: Displacement and General Equilibrium</h2>
+      <p>
+        A standard experiment compares treated and control people in the same market. That comparison assumes{' '}
+        <ConceptLink conceptId="exp-sutva">SUTVA</ConceptLink>: a control person&apos;s outcome does not depend on who else is
+        treated. Job-search assistance is the lecture&apos;s example of where this fails. If counselling helps some job seekers
+        get to the front of the queue for a fixed number of vacancies, part of their gain is a loss for others (displacement, or
+        queue-jumping), and the treated-minus-control gap overstates what the program adds to the economy.
+      </p>
+      <p>
+        The lecture&apos;s design, from a large French program for young, long-term unemployed graduates in 2007, randomizes
+        in two steps. First, local employment offices are grouped into sets of five similar
+        offices, and within each set the offices are randomly given assignment rates of 0%, 25%, 50%, 75% and 100%. Second,
+        job seekers inside each office are randomly assigned to the program at that office&apos;s rate. Offices at 0% form a
+        <strong> super-control group</strong>, untouched by the program. Then:
+      </p>
+      <ul className="list-disc list-inside text-sm space-y-1">
+        <li>assigned job seekers versus the super-control group measures the effect on the treated;</li>
+        <li>non-assigned job seekers in program areas versus the super-control group measures displacement;</li>
+        <li>varying the rate shows whether displacement grows as more people are treated.</li>
+      </ul>
+      <p>
+        As described in the lecture, assignment raised stable employment, especially for men, but non-assigned men in program
+        areas did worse than the super control, so a large part of the gain for men was displacement and the net effect was much
+        smaller than the naive one. Problem 5 below works through the same arithmetic with invented numbers.
+      </p>
+
+      <Intuition title="randomize the dose across markets, not only the treatment within them">
+        <p>
+          <strong>Plain words.</strong> To see whether the treated gain at others&apos; expense, you need control people who live
+          where nobody was treated.
+        </p>
+        <p>
+          <strong>Picture.</strong> Within a 50% area, the treated get 26% employment and the untreated 18%; in 0% areas, 20%.
+          The within-area gap of 8 points mixes a 6-point gain with a 2-point loss imposed on the untreated.
+        </p>
+        <p>
+          <strong>Why it works.</strong> Randomizing the share treated across areas makes the areas comparable, so the outcomes
+          of the untreated can be compared across treatment intensities.
+        </p>
+        <p>
+          <strong>Common mistake.</strong> Scaling up a within-area estimate to the whole population. Net effects can be a
+          fraction of the individual effect, or zero.
+        </p>
+      </Intuition>
+
+      <ExpandableReading title="Deep dive: the regression behind a two-step design">
+        <p className="text-sm">
+          With individual <MathBlock inline math="i" /> in area <MathBlock inline math="c" />, let{' '}
+          <MathBlock inline math="Z_{ic}" /> be individual assignment and <MathBlock inline math="P_c" /> an indicator that the
+          area is a program area (rate above 0%). A regression of the form
+        </p>
+        <MathBlock math="y_{ic} = \alpha + \beta Z_{ic} + \gamma P_c + \delta_c + X_{ic}'\theta + \varepsilon_{ic}" />
+        <p className="text-sm">
+          (with <MathBlock inline math="\delta_c" /> fixed effects for the sets of similar offices and baseline controls{' '}
+          <MathBlock inline math="X_{ic}" />) has <MathBlock inline math="\gamma" /> = the displacement effect on the
+          non-assigned and <MathBlock inline math="\beta + \gamma" /> = the effect on the assigned relative to the super
+          control. The net effect of running the program in an area at rate <MathBlock inline math="r" /> is{' '}
+          <MathBlock inline math="r\beta + \gamma" />. Standard errors must be clustered by area, because the area-level rate is
+          the randomized unit for <MathBlock inline math="\gamma" />; with 235 offices in 47 sets of five, the number of
+          clusters, not the roughly ten thousand job seekers, limits the precision of the displacement estimate.
+        </p>
+      </ExpandableReading>
+
+      {/* ── Designs that answer specific questions: mechanisms ── */}
+      <h2>Designing to Unpack Mechanisms: Cross-Randomization</h2>
+      <p>
+        A second use of design is to learn <em>why</em> a program works. The lecture&apos;s example is a subsidized-rice program
+        in Indonesia (Banerjee, Hanna, Kyle, Olken and Sumarto) that entitles poor households to a monthly ration of rice at a
+        low copay. Few eligible households knew they were eligible, they overestimated the copay, and they received only about a
+        third of the intended subsidy, which suggested that local officials could use their information advantage when
+        distributing the rice.
+      </p>
+      <p>
+        In a randomized trial in 572 villages, 378 villages were chosen at random for identification cards that told eligible
+        households of their status and their entitlement. Within the card villages, four features were randomized
+        independently, giving <MathBlock inline math="2^4 = 16" /> combinations:
+      </p>
+      <ul className="list-disc list-inside text-sm space-y-1">
+        <li><strong>Public versus private information:</strong> extra posters and announcements, so that everyone knows that everyone knows (common knowledge may make collective complaints easier);</li>
+        <li><strong>Price on the card or not:</strong> a single added line with the copay, the cleanest test of whether information itself matters;</li>
+        <li><strong>Who received cards:</strong> all eligible households, or only the poorest tenth of households, while the full eligibility list was published everywhere, to test whether holding a physical card matters;</li>
+        <li><strong>Tear-off coupons or not:</strong> to test whether a hint that the government was checking changed officials&apos; behaviour.</li>
+      </ul>
+      <p>
+        As described in the lecture, the cards raised the subsidy eligible households received by about a quarter, even though
+        card receipt rose by only about 28 percentage points, and the gain was several times the cost of the cards. Public
+        information changed what people believed others knew, printing the price raised the amount purchased, and holding a card
+        mattered for the households who received one. The point for design: each cross-randomized feature is a separate
+        experiment run on the same villages, so one trial answers several &ldquo;why&rdquo; questions.
+      </p>
+
+      <ExpandableReading title="Deep dive: what cross-randomization costs in power">
+        <p className="text-sm">
+          In a 2 × 2 design with N units and outcome variance <MathBlock inline math="\sigma^2" />, the main effect of A compares
+          the N/2 units with A = 1 to the N/2 with A = 0, pooling over B. Its variance is{' '}
+          <MathBlock inline math="4\sigma^2/N" />, the same as a two-arm trial of N: main effects are nearly free. The interaction{' '}
+          <MathBlock inline math="(\bar Y_{11}-\bar Y_{10})-(\bar Y_{01}-\bar Y_{00})" /> combines four cell means of N/4 units,
+          so its variance is <MathBlock inline math="4 \times 4\sigma^2/N = 16\sigma^2/N" />: four times the main effect&apos;s,
+          double the standard error. With four features, 378 villages give only about 23.6 villages per cell, so the design is
+          powered for the four main effects, not for comparisons of individual cells. Two cautions: a main effect is an average
+          over the other features&apos; levels, so it depends on how they were set; and if interactions are large, main effects
+          from different factorial designs are not comparable (see problem 7).
+        </p>
+      </ExpandableReading>
 
       {/* ── Practice box ── */}
       <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-lg p-4 my-6">
@@ -536,6 +643,8 @@ export default function Ch20() {
         'The MDE equals the sum of two standard normal quantiles times the standard error; with sigma 10 and 100 per arm it is about 3.96',
         'Baseline adjustment reduces the variance by about 1 minus rho squared, so a correlation of 0.6 cuts the standard error by 20 percent',
         'Clustering inflates variance by the design effect 1 + (m - 1) ICC; ignoring it with 20 students per floor and ICC 0.05 gives a true false-positive rate near 16 percent',
+        'Phase-in, randomization around a cutoff and encouragement designs make randomization possible where a lottery is not; an encouragement design is analysed as IV and needs a sample that grows with one over the first stage squared',
+        'Randomizing the share treated across areas (with a super-control group) measures displacement; cross-randomizing features of a program tests mechanisms, cheaply for main effects but expensively for interactions',
       ]} />
 
       <h2>Review Questions</h2>

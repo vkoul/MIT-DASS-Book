@@ -358,14 +358,31 @@ export default function Ch12() {
       {/* ── Constructing estimators ── */}
       <h2>Constructing Estimators</h2>
 
+      <p>
+        The criteria tell us whether an estimator is good once we have one. Where do candidates come from? The lecture
+        names two main frameworks, the method of moments and maximum likelihood (we have already met examples of
+        both), and a third: think of something clever. The sample maximum for U[0, θ] and the bufflehead population
+        guess from earlier lectures are examples of the third kind.
+      </p>
+
       <h3>Method of moments</h3>
+
+      <p>
+        The method of moments goes back to Karl Pearson in 1894. The population moments about the origin are{' '}
+        <MathBlock inline math="E(X), E(X^2), E(X^3), \ldots" />; the matching sample moments are{' '}
+        <MathBlock inline math="\frac1n\sum X_i, \frac1n\sum X_i^2, \frac1n\sum X_i^3, \ldots" />. To estimate one
+        parameter, equate the first population moment (a function of the parameter) to the first sample moment, put a
+        hat on the parameter, and solve.
+      </p>
 
       <p>
         Intuition: a population moment such as the mean is a function of the parameters, so invert that function
         and replace the population moment with its sample counterpart. Suppose <MathBlock inline math="X" /> is uniform on
         the interval <MathBlock inline math="[0, \theta]" />, with unknown <MathBlock inline math="\theta > 0" />.
-        Then <MathBlock inline math="E[X] = \theta/2" />. Setting <MathBlock inline math="\theta/2 = \bar X" /> gives the
-        method-of-moments estimator <MathBlock inline math="\hat\theta_{MM} = 2\bar X" />.
+        Then <MathBlock inline math="E[X] = \theta/2" />. Setting <MathBlock inline math="\hat\theta/2 = \frac1n\sum X_i" /> gives the
+        method-of-moments estimator <MathBlock inline math="\hat\theta_{MM} = \frac2n\sum X_i = 2\bar X" />, the estimator
+        from Chapter 11. With k parameters, use the first k moments: each equation is a <em>moment condition</em>, and
+        you solve k equations in k unknowns.
       </p>
 
       <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-lg p-4 my-4">
@@ -373,28 +390,137 @@ export default function Ch12() {
         <p className="text-sm">
           Observe <MathBlock inline math="0.2, 0.5, 0.9, 0.4" />. The sum is 2.0, so <MathBlock inline math="\bar X = 0.5" />
           and the estimate is <MathBlock inline math="\hat\theta_{MM} = 2 \times 0.5 = 1.0" />. Because{' '}
-          <MathBlock inline math="E[\hat\theta_{MM}] = 2 \cdot \theta/2 = \theta" />, this estimator is unbiased.
+          <MathBlock inline math="E[\hat\theta_{MM}] = 2 \cdot \theta/2 = \theta" />, this estimator is unbiased. Here the
+          estimate 1.0 is above the observed maximum 0.9, so it is at least a possible value; in other samples 2X̄ can
+          fall below the maximum, an impossible value (Chapter 11, Problem 5).
         </p>
       </div>
 
-      <h3>Maximum likelihood (brief)</h3>
+      <ExpandableReading title="Deep dive: method of moments with two parameters">
+        <p>
+          For an i.i.d. sample from a normal distribution with unknown μ and σ², the first two moment conditions are
+        </p>
+        <MathBlock math="E(X) = \mu = \frac1n\sum X_i, \qquad E(X^2) = \sigma^2 + \mu^2 = \frac1n \sum X_i^2 ." />
+        <p>
+          Solving gives <MathBlock inline math="\hat\mu = \bar X" /> and{' '}
+          <MathBlock inline math="\hat\sigma^2 = \frac1n\sum X_i^2 - \bar X^2 = \frac1n\sum (X_i - \bar X)^2" />. The
+          variance estimator divides by n, so it is biased by the factor (n − 1)/n, as the worked example above showed;
+          it is still consistent. Method-of-moments estimators are easy to compute and consistent under mild conditions,
+          but they are not always efficient and can produce impossible values.
+        </p>
+      </ExpandableReading>
+
+      <h3>Maximum likelihood</h3>
 
       <p>
-        Intuition: choose the parameter value that makes the observed data most probable. If the data have density or
-        mass function <MathBlock inline math="f(x; \theta)" />, the likelihood is{' '}
-        <MathBlock inline math="L(\theta) = \prod_i f(x_i;\theta)" /> and the maximum likelihood estimator (MLE) maximizes
-        it, usually by maximizing the log-likelihood. Assume the data are i.i.d. and the usual regularity conditions hold.
+        The idea of maximum likelihood has a long history (it is often credited to Lagrange around 1770, with the
+        analytics developed by R. A. Fisher in the early twentieth century). The maximum likelihood estimator of θ is the
+        value of the parameter that would most likely have generated the observed sample. The lecture&apos;s picture: draw
+        a histogram of the data (the empirical counterpart of a PDF), then overlay several candidate PDFs from an
+        assumed family, each with a different parameter value. The parameter of the best-fitting curve is the maximum
+        likelihood estimate.
       </p>
+
+      <p>
+        Operationally, reinterpret the{' '}
+        <ConceptLink conceptId="joint-pdf">joint PDF</ConceptLink> of the sample as a function of the parameter, for the
+        data we actually observed. For an{' '}
+        <ConceptLink conceptId="iid-random-sample">i.i.d. sample</ConceptLink> the joint PDF is the product of the n
+        individual densities, so the <strong>likelihood function</strong> is
+      </p>
+      <MathBlock math="L(\theta \mid x) = \prod_{i=1}^n f(x_i \mid \theta)," />
+      <p>
+        and the MLE maximizes it over θ in Θ. Any increasing transformation of L has the same maximizer, so we usually
+        maximize the log-likelihood <MathBlock inline math="\ell(\theta) = \sum_i \log f(x_i \mid \theta)" />, which turns
+        the product into a sum. The routine is: write the joint PDF, take logs, differentiate with respect to θ, set the
+        derivative to zero, and solve (checking that it is a maximum).
+      </p>
+
+      <div className={box}>
+        <p className={boxTitle}>Intuition: run the model backwards and ask which parameter makes these data least surprising.</p>
+        <p className="mt-2"><strong>Picture.</strong> Seven heads in ten tosses: a coin with p = 0.1 would almost never do that, p = 0.5 sometimes would, p = 0.7 does it most often. The likelihood curve over p peaks at 0.7.</p>
+        <p className="mt-1"><strong>Why it works.</strong> The likelihood is just the probability (or density) of the observed sample, read as a function of θ; by independence it factors into a product, which the log turns into a sum we can differentiate.</p>
+        <p className="mt-1"><strong>Common mistake.</strong> Reading L(θ | x) as the probability that θ is true. It is not a distribution over θ (it need not integrate to one in θ); it ranks parameter values by how well they explain the data.</p>
+      </div>
 
       <p>
         For a Bernoulli sample with <MathBlock inline math="k" /> successes in <MathBlock inline math="n" /> trials,
         the log-likelihood is <MathBlock inline math="\ell(p) = k\log p + (n-k)\log(1-p)" />. Setting the derivative to zero,
         <MathBlock inline math="\ell'(p) = \frac{k}{p} - \frac{n-k}{1-p} = 0" />, which gives <MathBlock inline math="\hat p = k/n" />.
-        With <MathBlock inline math="k = 7" /> and <MathBlock inline math="n = 10" />, the estimate is 0.7. MLEs are not
-        automatically unbiased. For the uniform on <MathBlock inline math="[0,\theta]" />, the likelihood is maximized at the
-        sample maximum <MathBlock inline math="X_{(n)}" />, and since <MathBlock inline math="E[X_{(n)}] = \tfrac{n}{n+1}\theta" />,
-        it is biased downward. Multiplying by <MathBlock inline math="(n+1)/n" /> removes the bias.
+        With <MathBlock inline math="k = 7" /> and <MathBlock inline math="n = 10" />, the estimate is 0.7. For a{' '}
+        <ConceptLink conceptId="poisson-distribution">Poisson</ConceptLink> sample the same steps give{' '}
+        <MathBlock inline math="\hat\lambda = \bar X_n" /> (Problem 5).
       </p>
+
+      <h3>The lecture&apos;s two uniform examples: maximum likelihood by reasoning</h3>
+
+      <p>
+        The lecture also finds MLEs without calculus. <strong>Example 1:</strong>{' '}
+        <MathBlock inline math="X_i" /> i.i.d. U[0, θ], with <MathBlock inline math="f(x \mid \theta) = 1/\theta" /> for{' '}
+        <MathBlock inline math="0 \le x \le \theta" />. No value of θ below the largest observation can be the MLE, since
+        it would make that observation impossible (probability zero). The likelihood is the product of n factors 1/θ when
+        every observation lies in [0, θ], which is the same as saying <MathBlock inline math="X_{(n)} \le \theta" />:
+      </p>
+      <MathBlock math="L(\theta) = \begin{cases} (1/\theta)^n & \text{if } X_{(n)} \le \theta \\ 0 & \text{otherwise.} \end{cases}" />
+      <p>
+        Graphically, L is zero up to the n-th order statistic, then jumps up and decays like <MathBlock inline math="(1/\theta)^n" />.
+        It reaches its maximum at the jump, so <MathBlock inline math="\hat\theta_{MLE} = X_{(n)}" />. MLEs are not
+        automatically unbiased: since <MathBlock inline math="E[X_{(n)}] = \tfrac{n}{n+1}\theta" />, this one is biased
+        downward. Multiplying by <MathBlock inline math="(n+1)/n" /> removes the bias.
+      </p>
+
+      <p>
+        <strong>Example 2:</strong> <MathBlock inline math="X_i" /> i.i.d. uniform on{' '}
+        <MathBlock inline math="[\theta - \tfrac12, \theta + \tfrac12]" />, density 1 on that interval. The likelihood is 1
+        if every observation lies in the interval and 0 otherwise. In order-statistic form, θ can be at most ½ above the
+        smallest observation and must be at least the largest observation minus ½:
+      </p>
+      <MathBlock math="L(\theta) = \begin{cases} 1 & \text{if } X_{(n)} - \tfrac12 \le \theta \le X_{(1)} + \tfrac12 \\ 0 & \text{otherwise.} \end{cases}" />
+      <p>
+        Picture a window of length 1 centred at θ that must cover all the data: it can slide left or right as long as it
+        still covers everything from <MathBlock inline math="X_{(1)}" /> to <MathBlock inline math="X_{(n)}" />, and every
+        such position has the same likelihood. So <em>every</em> θ in{' '}
+        <MathBlock inline math="[X_{(n)} - \tfrac12,\ X_{(1)} + \tfrac12]" /> is a maximum likelihood estimate: the MLE
+        need not be unique (Problem 6).
+      </p>
+
+      <h3>Strengths and weaknesses of maximum likelihood</h3>
+      <p>
+        Favourable properties, as the lecture lists them: (1) if there is an efficient estimator in a class of consistent
+        estimators, maximum likelihood will produce it; (2) under regularity conditions, MLEs are asymptotically normal,
+        a CLT for MLEs. But it is not always the right thing to do: MLEs can be biased (the uniform maximum), they can be
+        hard to compute, and they can be more sensitive than other estimators to a wrong assumption about the underlying
+        distribution.
+      </p>
+
+      <ExpandableReading title="Deep dive: when maximum likelihood misleads">
+        <p>
+          Maximum likelihood answers the question &quot;which member of <em>this family</em> fits best?&quot; If the family
+          is wrong, the best member can still be a poor description. In the synthetic Riverton survey, clinic visits have
+          mean {S.household.clinicVisits.mean} and variance {S.household.clinicVisits.variance}. A Poisson model forces the
+          variance to equal the mean; its MLE <MathBlock inline math={`\\hat\\lambda = ${S.household.clinicVisits.mean}`} />{' '}
+          predicts a share of zero visits of <MathBlock inline math={`e^{-${S.household.clinicVisits.mean}} \\approx 0.18`} />,
+          while the observed share is {S.household.clinicVisits.shareZero}. The mean is right (it is the sample mean), but
+          the shape is wrong. A family that allows overdispersion, such as the negative binomial, would fit better. The
+          sample mean itself, a method-of-moments estimator, needs no distributional assumption to be unbiased for the
+          mean; that is the robustness trade-off in practice.
+        </p>
+      </ExpandableReading>
+
+      <RunningCase dataset="household" title="Model-based versus model-free estimates of typical income">
+        <p>
+          Suppose we assume reported incomes are lognormal, so log income is normal with parameters μ and σ². The MLEs
+          are the mean of log income and the average squared deviation (dividing by n). From the 1,928 reported incomes
+          in the CSV: <MathBlock inline math="\hat\mu = 6.545" /> and <MathBlock inline math="\hat\sigma^2 = 0.357" />. By
+          the invariance of MLEs, the estimated median is <MathBlock inline math="e^{\hat\mu} \approx 695.6" /> and the
+          estimated mean is <MathBlock inline math="e^{\hat\mu + \hat\sigma^2/2} \approx 831.6" />.
+        </p>
+        <p>
+          The model-free sample median (694.0) and sample mean (832.2) agree closely, a sign the lognormal family fits
+          these synthetic incomes well. What this cannot show: either approach fixes the refusal bias from the earlier
+          case, because both use only the reporters. A good model of the outcome is not a model of who answers.
+        </p>
+      </RunningCase>
 
       {/* ── Unequal probability sampling ── */}
       <h2>Weighted Means Under Unequal Probability Sampling</h2>
@@ -509,7 +635,19 @@ export default function Ch12() {
         'Consistency follows when MSE goes to zero, through Chebyshev\'s inequality; the sample mean is consistent for the population mean',
         'Method of moments matches sample moments to population moments; maximum likelihood maximizes the likelihood and can be biased in small samples',
         'Under unequal selection probabilities, the Horvitz-Thompson estimator sums y divided by inclusion probability and is unbiased, but its variance can be large when probabilities are small',
+        'Efficiency compares unbiased estimators by variance at a given n; for U[0, θ] the corrected maximum beats 2X̄, and even the biased maximum has lower MSE',
+        'For U[0, θ] the MLE is the sample maximum; for U[θ − ½, θ + ½] every θ in [X₍ₙ₎ − ½, X₍₁₎ + ½] maximizes the likelihood, so MLEs need not be unique',
       ]} />
+
+      <h2>Where the Course Stands</h2>
+      <p>
+        The lecture closes the probability-and-estimation block with a recap, which also maps this book so far:
+        probability basics (sample spaces, independence, conditional probability, Bayes&apos; rule; Chapter 2), random
+        variables and their PF, PDF and CDF (Chapter 3), functions of random variables (Chapters 7 and 8), moments
+        (Chapter 9), the special distributions (Chapter 10), and estimation: the CLT and the sample mean (Chapter 11),
+        then criteria for assessing estimators and frameworks for deriving them (this chapter). Chapter 13 turns
+        estimators into inference.
+      </p>
 
       <h2>Review Questions</h2>
 
@@ -528,6 +666,12 @@ export default function Ch12() {
         </li>
         <li>
           Explain why an estimator can be consistent but biased in a finite sample, and describe one simulation you would run to check the bias of the maximum-based estimator for the uniform distribution.
+        </li>
+        <li>
+          Write the likelihood for an i.i.d. U[0, θ] sample in terms of an order statistic and explain, with a sketch, why it is maximized at the sample maximum.
+        </li>
+        <li>
+          Give two favourable properties and three weaknesses of maximum likelihood estimators.
         </li>
       </ol>
 

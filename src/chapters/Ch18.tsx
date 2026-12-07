@@ -8,6 +8,8 @@ import { ConceptLink } from '../components/tooltip/ConceptLink'
 import { ProblemSet } from '../components/content/ProblemSet'
 import { ChapterBridge } from '../components/content/ChapterBridge'
 import { RDBandwidthWidget } from '../components/widgets/RDBandwidthWidget'
+import { RunningCase } from '../components/content/RunningCase'
+import { datasetStats as S } from '../data/datasets/stats'
 
 export default function Ch18() {
   return (
@@ -58,9 +60,19 @@ export default function Ch18() {
       <p>
         This chapter uses ideas from the probability chapters (Chapters 1 to 10), especially the{' '}
         <ConceptLink conceptId="normal-distribution">normal distribution</ConceptLink>, and the least-squares
-        idea of fitting a line to data, which Modules 16 and 17 develop in full. Where a new idea appears, it is
-        defined here. The key new notation is the running variable <MathBlock inline math="X" />, the cutoff{' '}
-        <MathBlock inline math="c" />, and the treatment indicator <MathBlock inline math="D" />.
+        idea of fitting a line to data, which Modules 16 and 17 develop in full. The estimator is the{' '}
+        <ConceptLink conceptId="np-local-linear">local linear regression</ConceptLink> of Chapter 15, used at the edge of
+        each side of a cutoff, where its advantage over a local mean (less{' '}
+        <ConceptLink conceptId="np-boundary-bias">boundary bias</ConceptLink>) matters most. The causal language is the{' '}
+        <ConceptLink conceptId="exp-potential-outcomes">potential outcomes</ConceptLink> framework of Chapter 14, and the
+        reason a naive comparison fails is the{' '}
+        <ConceptLink conceptId="reg-omitted-variable-bias">omitted variable bias</ConceptLink> of Chapter 17. The key
+        new notation is the running variable <MathBlock inline math="X" />, the cutoff{' '}
+        <MathBlock inline math="c" />, and the treatment indicator <MathBlock inline math="D" />. The lecture writes the
+        running variable as <MathBlock inline math="a" /> (age in its example), the cutoff as <MathBlock inline math="a_0" />,
+        and the dummy as <MathBlock inline math="D_a = \mathbf{1}\{a \ge a_0\}" />; most RD texts use{' '}
+        <MathBlock inline math="X" />, <MathBlock inline math="c" /> and <MathBlock inline math="D" />, as this chapter does after the
+        next section.
       </p>
 
       {/* ── 1. Research Question ── */}
@@ -89,6 +101,63 @@ export default function Ch18() {
         line is a way to estimate the effect of the award, and this is the core idea of a regression
         discontinuity design.
       </p>
+
+      {/* ── 1b. Lecture's model ── */}
+      <h2>The Lecture&apos;s Starting Point: a Dummy That Shifts the Intercept</h2>
+      <p>
+        RD fits any situation where a treatment switches on when a running variable crosses a threshold: a scholarship
+        for everyone with at least a given number of points, an election won with more than 50% of the vote, or a legal
+        right that starts at an age. The outcome may change smoothly with the running variable; the assumption is that it
+        would <em>not</em> change abruptly at the threshold <MathBlock inline math="a_0" /> if the treatment did not change there.
+        The simplest analysis uses the cutoff dummy to shift the intercept (Chapter 17):
+      </p>
+      <MathBlock math="Y_i = \beta_0 + \beta_1 D_{ai} + \beta_2 a_i + E_i, \qquad D_{ai} = \mathbf{1}\{a_i \ge a_0\}" />
+      <p>
+        and <MathBlock inline math="\hat\beta_1" /> is the estimated jump. The lecture&apos;s example is the minimum legal
+        drinking age of 21 in the United States, from Carpenter and Dobkin&apos;s study as presented in Angrist and
+        Pischke&apos;s <em>Mastering &rsquo;Metrics</em> (chapter 4): death rates by month of age jump visibly at 21, and the
+        regression above, with Y the death rate and a age in months, measures that jump.
+      </p>
+      <p>
+        The simple model can get it wrong, because a nonlinearity can disguise itself as a discontinuity. If the true curve
+        bends steeply near the cutoff, a straight line on each side misses it, and the gap between the lines at the cutoff
+        picks up the bend. The lecture gives two remedies:
+      </p>
+      <ol className="list-decimal list-inside text-sm space-y-1">
+        <li>
+          <strong>More flexible control on each side:</strong> add a quadratic (or higher) term in age and interact it with the
+          over-21 dummy, so each side has its own curve:{' '}
+          <MathBlock inline math="Y = \beta_0 + \beta_1 D + \beta_2 (a - a_0) + \beta_3 (a - a_0)^2 + \beta_4 D(a - a_0) + \beta_5 D(a - a_0)^2 + E" />.
+        </li>
+        <li>
+          <strong>Narrow the window:</strong> use only observations within a bandwidth of the cutoff. If the bandwidth shrinks as the
+          sample grows, this is a nonparametric RD, with the usual bias-variance trade-off.
+        </li>
+      </ol>
+      <p>
+        In the drinking-age study, as reported by Angrist and Pischke, the all-cause estimate is about 7.7 more deaths per
+        100,000 with linear age controls on ages 19&ndash;22, and between about 9.5 and 9.8 with the interacted quadratic, the
+        narrower 20&ndash;21 window, or both. Estimates that hold up across specifications and windows are what make an RD
+        result credible.
+      </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: the cutoff dummy is the only thing allowed to jump</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> draw the outcome against the running variable. Smooth curves on both sides, and a vertical
+          step exactly at the threshold. The step is the effect; the slopes are background.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it works:</strong> everything else that affects Y, observed or not, varies smoothly with the running variable,
+          so near the cutoff it is (almost) the same on both sides. That is how RD avoids omitted variable bias without
+          measuring the omitted variables.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> forcing one common slope, or one straight line, when the curve bends. With hypothetical
+          data whose left side follows <MathBlock inline math="Y = 13 + X" /> and right side <MathBlock inline math="Y = 16 + 2X" />, the
+          common-slope model reports a jump of 2.5 instead of 3 (Problem 3 below).
+        </p>
+      </div>
 
       {/* ── 2. Setup ── */}
       <h2>Setup and Notation</h2>
@@ -186,6 +255,24 @@ export default function Ch18() {
         about unobservables, so it cannot be tested directly. We check it indirectly, as described later.
       </p>
 
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: continuity turns a jump into a causal effect</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> imagine the untreated curve <MathBlock inline math="m_0" /> drawn across the whole range, even
+          above the cutoff where we never see it. Continuity says this invisible curve has no step at the cutoff, so the observed
+          step must come from switching to <MathBlock inline math="m_1" />.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it works:</strong> just below the cutoff we see <MathBlock inline math="m_0(0)" />, just above we see{' '}
+          <MathBlock inline math="m_1(0)" />; their difference is the effect at the cutoff, because both are evaluated at the same{' '}
+          <MathBlock inline math="X" />.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> generalizing the estimate. A scholarship effect at a score of 70 says nothing direct about
+          students who scored 40, for whom the effect could be larger, smaller or zero.
+        </p>
+      </div>
+
       {/* ── 4. Estimator ── */}
       <h2>From Estimand to Estimator: Local Linear Regression</h2>
 
@@ -214,6 +301,41 @@ export default function Ch18() {
         <MathBlock inline math="S_k = \sum w_i X_i^k" /> and <MathBlock inline math="T_k = \sum w_i X_i^k Y_i" />.
         This is the calculation the R lab and the check script use.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: extrapolate each side to the line, then compare</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> no observation sits exactly at the cutoff from the left. A line through the nearby left points,
+          extended to zero, says where the left curve would arrive; the same from the right. The RD estimate is the vertical gap
+          between the two arrival points.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it works:</strong> a local mean (kernel regression of Chapter 15) averages points that all lie on one side of
+          the boundary, so on a sloped curve it is pulled away from the limit by about half the window times the slope. A line
+          follows the slope, so its intercept removes that first-order bias.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> comparing raw means within the window. In the six-point table below, the right mean (16.33)
+          minus the left mean (8.33) is 8, more than twice the local linear estimate of 3.33, because both sides slope upward.
+        </p>
+      </div>
+
+      <ExpandableReading title="Deep dive: the interacted regression is the local linear estimator">
+        <p>
+          Fitting separate lines on each side is the same as one regression on the observations inside the window:
+        </p>
+        <MathBlock math="Y_i = \beta_0 + \beta_1 D_i + \beta_2 X_i + \beta_3 D_i X_i + E_i, \qquad |X_i| \le h" />
+        <p>
+          With <MathBlock inline math="X" /> centred at the cutoff, <MathBlock inline math="\beta_0" /> is the left intercept,{' '}
+          <MathBlock inline math="\beta_0 + \beta_1" /> the right intercept, and <MathBlock inline math="\beta_3" /> the change in slope, so{' '}
+          <MathBlock inline math="\hat\beta_1 = \hat a_+ - \hat a_-" /> exactly (uniform kernel; weighted least squares for other
+          kernels). This links the lecture&apos;s dummy-shift model to local linear regression: the lecture&apos;s first model is
+          this regression with <MathBlock inline math="\beta_3 = 0" /> imposed and no bandwidth, and its two remedies are to free the
+          slopes (and curvature) on each side and to shrink <MathBlock inline math="h" />. Centring matters: with an uncentred running
+          variable, <MathBlock inline math="\beta_1" /> would be the gap between the lines at <MathBlock inline math="X = 0" />, far from the
+          cutoff. Robust standard errors from this regression are the usual reported uncertainty.
+        </p>
+      </ExpandableReading>
 
       {/* ── 5. Worked example ── */}
       <h2>A Worked Numerical Example</h2>
@@ -280,6 +402,49 @@ export default function Ch18() {
         consequences, and it should be shown, not hidden.
       </p>
 
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: a narrow window buys honesty with noise</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> zoom in on the cutoff. Close up, any smooth curve looks straight, so a line fits well; but only a
+          handful of points remain in view.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it works:</strong> the curvature bias of a line grows with the window (like <MathBlock inline math="h^2" /> for a
+          quadratic bend, <MathBlock inline math="h^3" /> in the cubic example below), while the variance falls roughly like{' '}
+          <MathBlock inline math="1/(nh)" /> as more points enter. The best bandwidth balances the two and shrinks slowly as the
+          sample grows.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> picking the bandwidth whose estimate you like, or reading the movement between bandwidths as
+          bias when it is within sampling noise. The running case below shows estimates of 0.07, 0.14 and 0.12 that are all
+          compatible with a true effect of 0.10.
+        </p>
+      </div>
+
+      <RunningCase dataset="labor" title="The scholarship at a test score of 70, three bandwidths">
+        <p>
+          In the synthetic Labor Market Study every worker with a test score of {S.labor.trueDgp.cutoff} or more received a
+          scholarship. We estimate the jump in log wage at the cutoff with the interacted regression above (uniform kernel,
+          robust standard errors):
+        </p>
+        <ul className="list-disc list-inside">
+          <li>h = 5: jump {S.labor.rd.h5.jump} (SE {S.labor.rd.h5.se}), n = {S.labor.rd.h5.n}; 95% CI about [&minus;0.068, 0.213]</li>
+          <li>h = 10: jump {S.labor.rd.h10.jump} (SE {S.labor.rd.h10.se}), n = {S.labor.rd.h10.n}; 95% CI about [0.039, 0.250]</li>
+          <li>h = 20: jump {S.labor.rd.h20.jump} (SE {S.labor.rd.h20.se}), n = {S.labor.rd.h20.n}; 95% CI about [0.036, 0.199]</li>
+        </ul>
+        <p>
+          The true total effect built into the data is {S.labor.trueDgp.scholarshipTotalEffect}: one extra year of schooling worth{' '}
+          {S.labor.trueDgp.returnToSchooling} plus a direct effect of {S.labor.trueDgp.scholarshipDirectEffect}. All three intervals
+          contain it. The standard error falls by a factor of about 1.7 from h = 5 to h = 20 as the sample more than triples.
+        </p>
+        <p>
+          What it shows: a positive effect of roughly 0.1 log points at the cutoff, robust in sign across windows, with the
+          narrow window too noisy to say much. What it cannot show: the effect for workers far from 70, or how much of the jump
+          runs through schooling. The RD jump is the total effect of the scholarship, not the return to a year of schooling
+          (Problem 7 below).
+        </p>
+      </RunningCase>
+
       {/* ── 7. Failure cases ── */}
       <RDBandwidthWidget />
 
@@ -325,6 +490,24 @@ export default function Ch18() {
         that something is wrong.
       </p>
 
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: if people can choose their side, the sides stop being comparable</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> a histogram of scores with a dip just below 70 and a heap just above it, as if students who would
+          have scored 68 or 69 found a way to reach 70.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it works:</strong> the local-lottery argument needs the side a unit lands on to be close to chance near the
+          cutoff. Sorting makes it a choice, and those who choose differ (in motivation, resources, connections), which brings back
+          exactly the omitted variable bias RD was meant to avoid.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> calling any drop in counts at the cutoff manipulation. If the running variable has a
+          bell-shaped distribution, counts fall smoothly on its upper tail; the test asks whether the density is continuous at the
+          cutoff, not whether it is flat (Problem 5 below).
+        </p>
+      </div>
+
       <h3>Failure 3: Predetermined covariates jump at the cutoff</h3>
 
       <p>
@@ -333,6 +516,29 @@ export default function Ch18() {
         second check is a <em>placebo cutoff</em>: run the same estimator at a point where no treatment changes. The
         estimate there should be close to zero. The lab demonstrates both.
       </p>
+
+      <RunningCase dataset="labor" title="Checking the scholarship design">
+        <p>
+          <strong>Density.</strong> Counts of workers by test score are 566 (60&ndash;65), 488 (65&ndash;70), 257 (70&ndash;75) and 126
+          (75&ndash;80). Test scores in the data-generating process are Normal with mean 60 and sd 10, which predicts about 574, 450,
+          276 and 132: the fall at 70 is the bell curve&apos;s tail, not sorting.
+        </p>
+        <p>
+          <strong>Covariates.</strong> With the same local linear estimator at h = 10, the female share jumps by &minus;0.048 (SE 0.054)
+          and distance to college by 0.22 km (SE 1.28): no sign of imbalance. Schooling, which the scholarship should change, jumps by
+          0.96 years (SE 0.19), close to the one extra year built in.
+        </p>
+        <p>
+          <strong>Placebo cutoffs.</strong> At h = 5, fake cutoffs at 50, 55, 60 and 65 give jumps of &minus;0.042, 0.077, 0.116 and
+          &minus;0.012 (SEs 0.071, 0.054, 0.053, 0.059). The one at 60 is about two standard errors from zero even though nothing
+          happens there: with several placebo tests at 5%, one rejection by chance is not unusual, and it is a reminder of how noisy
+          narrow windows are.
+        </p>
+        <p>
+          What it shows: the design passes the standard checks. What it cannot show: continuity of unobservables itself; these checks
+          can only fail to find a problem.
+        </p>
+      </RunningCase>
 
       <h3>Failure 4: One global polynomial across the cutoff</h3>
 
@@ -344,6 +550,22 @@ export default function Ch18() {
         using high-order global polynomials in RD designs. The local linear approach above is the usual safer
         default.
       </p>
+
+      <ExpandableReading title="Deep dive: polynomials on each side versus one global polynomial">
+        <p>
+          The lecture&apos;s first remedy, a quadratic in age interacted with the over-21 dummy, is not the global polynomial
+          criticised here: the interaction gives each side its own curve, and the drinking-age application uses only ages 19
+          to 22 (or 20 to 21), so the fit is local. The danger lies in a single curve of high degree over the whole range: points
+          far from the cutoff, which carry no information about the jump, can bend the curve near it, and high-degree fits
+          oscillate at the edges of the data, which is exactly where the cutoff sits for each side.
+        </p>
+        <p>
+          A flexible fit can also err the other way. In Problem 6 a smooth cubic with no jump is fitted with one line per side over
+          the full range and shows a fake jump of &minus;0.4; one quadratic per side cuts it to +0.10; halving the window cuts the
+          linear error to &minus;0.05. Narrowing the window is the more reliable lever, which is why local linear regression with a
+          bandwidth sensitivity check is the default, and polynomial terms are a robustness check.
+        </p>
+      </ExpandableReading>
 
       {/* ── 8. Practice ── */}
       <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-300 dark:border-emerald-700 rounded-lg p-4 my-6">
@@ -393,8 +615,12 @@ export default function Ch18() {
           it. Then the jump in <MathBlock inline math="E[Y \mid X]" /> is diluted by the jump in{' '}
           <MathBlock inline math="E[D \mid X]" />, and the natural estimator is a ratio of two local linear jumps, the
           same logic as an instrumental variable estimate with the cutoff indicator as the instrument. Its estimand
-          is local to units whose treatment status actually changes at the cutoff. The details belong to the
-          instrumental variables chapter, so only the structure is noted here.
+          is local to units whose treatment status actually changes at the cutoff, a{' '}
+          <ConceptLink conceptId="iv-late">local average treatment effect</ConceptLink>. Lecture 21 opens the instrumental
+          variables topic by listing RD among the control strategies that may not be enough, and the same ratio logic (a
+          reduced form over a first stage) is its Wald estimator. The ratio is only valid if crossing the cutoff affects the
+          outcome solely through the treatment: in the running case the scholarship also has a direct effect, so the wage jump
+          divided by the schooling jump is not the return to schooling (Problem 7). The details belong to Chapter 19.
         </p>
       </ExpandableReading>
 
@@ -410,6 +636,7 @@ export default function Ch18() {
       </p>
 
       <KeyTakeaways items={[
+        'The lecture’s basic RD regression is Y = b0 + b1 D + b2 a + E with D = 1{a >= a0}; letting the slope (or a quadratic) differ on each side and narrowing the window guard against curvature posing as a jump',
         'The sharp RD estimand is the jump in the conditional mean at the cutoff, which equals the effect for units exactly at the cutoff under continuity',
         'The local linear estimator takes the difference of two weighted intercepts, one fitted on each side within a bandwidth h',
         'Narrow bandwidths reduce bias but raise variance; always report a bandwidth sensitivity analysis',

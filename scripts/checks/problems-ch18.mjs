@@ -80,6 +80,9 @@ export function runChecks(check, close) {
   const inter = ols(pts.map(([x]) => { const D = x >= 0 ? 1 : 0; return [1, D, x, D * x] }), pts.map((p) => p[1]))
   check('ch18-p3 interacted model jump 3 and slope change 1', close(inter.b[1], 3, 1e-9) && close(inter.b[3], 1, 1e-9))
 
+  // chapter intuition box: raw-mean comparison on the six-point worked table
+  check('ch18 text: right mean 49/3 minus left mean 25/3 = 8', close((15 + 16 + 18) / 3 - (6 + 9 + 10) / 3, 8, 1e-12))
+
   // ---- P4: running dataset bandwidths (stats.ts values) ----
   const rd = { h5: [0.0724, 0.0717], h10: [0.1446, 0.0537], h20: [0.1175, 0.0414] }
   const ci = (j, s) => [j - 1.96 * s, j + 1.96 * s]

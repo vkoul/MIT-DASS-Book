@@ -233,6 +233,27 @@ export const concepts: ConceptDefinition[] = [
     chapterOrigin: 'ch16',
     category: 'regression',
   },
+  {
+    id: 'lin-f-test',
+    displayName: 'F-test of Linear Restrictions',
+    shortDefinition: 'Tests H0: R beta = c by comparing the residual sum of squares of the model with and without the restrictions imposed.',
+    content: (
+      <div className="space-y-2">
+        <p>
+          Write the null as r linear restrictions on the coefficients, R beta = c. Estimate the unrestricted model and the
+          model with the restrictions imposed, and compare their fits. If imposing the null barely raises the sum of
+          squared residuals, the data are consistent with it; if it raises it a lot, reject.
+        </p>
+        <MathBlock math="T = \frac{(\text{SSR}_R - \text{SSR}_U)/r}{\text{SSR}_U/(n - (k+1))} \sim F_{r,\,n-(k+1)} \text{ under } H_0" />
+        <p>
+          With one restriction the F statistic is the square of the t statistic. The F framework cannot test one-sided hypotheses.
+        </p>
+      </div>
+    ),
+    prerequisites: ['lin-classical-inference', 'lin-r-squared'],
+    chapterOrigin: 'ch16',
+    category: 'inference',
+  },
 ]
 
 export const formulas: FormulaEntry[] = [

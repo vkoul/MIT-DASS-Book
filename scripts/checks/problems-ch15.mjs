@@ -57,6 +57,10 @@ export function runChecks(check, close) {
   check('ch15-p1 max |F-G| over Y side = 0', close(ksTwo(Y, X).Dplus, 0, 1e-12))
   check('ch15-p1 ECDFs at x = 2', close(ecdf(X, 2), 0.5, 1e-12) && close(ecdf(Y, 2), 0, 1e-12))
 
+  // chapter worked example: X = {2,4,5}, Y = {1,3,6,7}
+  const wk = ksTwo([2, 4, 5], [1, 3, 6, 7])
+  check('ch15 text KS example D = 0.5 at x = 5', close(wk.D, 0.5, 1e-12) && wk.at === 5)
+  check('ch15 text KS example large-sample cutoff 1.04', close(1.36 * Math.sqrt(7 / 12), 1.04, 5e-3))
   // p2 and p3 data
   const xs = [1, 2, 3, 4, 6], ys = [2, 3, 7, 6, 10]
   check('ch15-p2 uniform kernel at 3, h = 1.5: 16/3', close(nw(unif, xs, ys, 3, 1.5), 16 / 3, 1e-12))

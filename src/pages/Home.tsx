@@ -20,7 +20,7 @@ const chapters = [
   { path: '/ch14', num: 14, title: 'Causality & Randomized Experiments', desc: 'Potential outcomes, random assignment, ITT, noncompliance, attrition' },
   { path: '/ch15', num: 15, title: 'Nonparametric Regression', desc: 'Binning, kernel smoothing, bandwidth, and boundary problems' },
   { path: '/ch16', num: 16, title: 'The Linear Model & Multiple Regression', desc: 'OLS, residuals, partial association, and interpretation' },
-  { path: '/ch17', num: 17, title: 'Practical Regression & Omitted Variables', desc: 'Covariates, fixed effects, robust errors, and omitted variable bias' },
+  { path: '/ch17', num: 17, title: 'Regression Inference, Practical Issues & OVB', desc: 'Inference in the linear model, covariates, fixed effects, robust errors, omitted variable bias' },
   { path: '/ch18', num: 18, title: 'Regression Discontinuity', desc: 'Local causal estimates at a cutoff, continuity, and manipulation' },
   { path: '/ch19', num: 19, title: 'Endogeneity & Instrumental Variables', desc: 'Relevance, exclusion, 2SLS, and weak instruments' },
   { path: '/ch20', num: 20, title: 'Experimental Design', desc: 'Power, minimum detectable effects, clustering, and analysis plans' },

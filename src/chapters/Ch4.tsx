@@ -5,6 +5,10 @@ import { KeyTakeaways } from '../components/content/KeyTakeaways'
 import { DecisionScenario } from '../components/content/DecisionScenario'
 import { QuizSection } from '../components/content/QuizSection'
 import { ConceptLink } from '../components/tooltip/ConceptLink'
+import { ProblemSet } from '../components/content/ProblemSet'
+import { ChapterBridge } from '../components/content/ChapterBridge'
+import { RunningCase } from '../components/content/RunningCase'
+import { datasetStats as S } from '../data/datasets/stats'
 
 export default function Ch4() {
   return (
@@ -22,6 +26,17 @@ export default function Ch4() {
           <li>Explain why research with people is regulated, and what informed consent and review boards are for</li>
         </ul>
       </div>
+
+      <ChapterBridge
+        builtOn={[
+          { to: '/ch1', label: 'Ch 1: Introduction', why: 'The questions we ask, descriptive or causal, decide which data are worth finding or collecting.' },
+        ]}
+        leadsTo={[
+          { to: '/ch11', label: 'Ch 11: Sampling distributions', why: 'How households are sampled (clusters, strata) sets how precise a mean from the data can be.' },
+          { to: '/ch12', label: 'Ch 12: Estimators', why: 'A biased frame or nonresponse shows up later as a biased estimator.' },
+          { to: '/ch14', label: 'Ch 14: Experiments', why: 'Attrition in a trial is nonresponse with a treatment attached, and it can bias the estimated effect.' },
+        ]}
+      />
 
       {/* ── 1. Where Can We Find Data? ── */}
       <h2>Where Can We Find Data?</h2>
@@ -156,7 +171,8 @@ export default function Ch4() {
       <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-lg p-4 my-4">
         <p className="font-semibold text-indigo-800 dark:text-indigo-200 mb-3">Worked Example: Estimating the Query Bill (illustrative)</p>
         <p className="text-sm">
-          The numbers below are hypothetical and are not the lecture&apos;s actual usage. Suppose a
+          The lecture describes the Delhi study as querying 93 routes every 20 minutes; the bill below
+          is our own calculation from that design and the 2023 prices, not a figure from the lecture. Suppose a
           team queries 93 routes once every 20 minutes, around the clock. A day has 1,440 minutes,
           so each route is queried <MathBlock inline math="1440 / 20 = 72" /> times per day. The
           total is <MathBlock inline math="93 \times 72 = 6{,}696" /> queries per day.
@@ -166,6 +182,23 @@ export default function Ch4() {
           billable queries. At the lecture&apos;s rate, that is{' '}
           <MathBlock inline math="4196 / 2000 \approx 2.10" /> USD per day. Notice that a
           modest-looking research design can add up when it runs every day for months.
+        </p>
+      </div>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: the design sets the bill, and the free tier makes the bill kinked</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> queries per day = routes &times; (1,440 / minutes between queries). Plot the daily cost
+          against queries: it is flat at zero up to 2,500, then rises in a straight line.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it matters:</strong> because the first 2,500 are free, cost is not proportional to effort. Querying the
+          93 routes every 40 minutes instead of every 20 halves the queries (6,696 to 3,348) but cuts the bill by about
+          80 percent (2.10 to 0.42 USD a day).
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> scaling cost linearly from a small pilot. A pilot with 1,000 queries a day costs
+          nothing, which says nothing about a full design at 6,696. Always compute the full design with the kink.
         </p>
       </div>
 
@@ -268,6 +301,23 @@ export default function Ch4() {
         </p>
       </ExpandableReading>
 
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: harvested data is a survey of web pages, with its own sampling and missing data</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> a scraper that visits 400 book pages every week is an enumerator knocking on 400 doors
+          every week. The title-date-price table is the questionnaire.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it matters:</strong> the same questions apply as for a survey. Which titles are in the list (the frame)?
+          How often are they visited (timing)? Which visits fail, and are failures related to the price? A listing that
+          vanishes because a cheap copy just sold makes the recorded prices too high.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> assuming that because the data were collected by a program, they are complete
+          and representative. A program reproduces whatever selection the website, the list of URLs or the API applies.
+        </p>
+      </div>
+
       {/* ── 4. Collecting Your Own Data ── */}
       <h2>Collecting Your Own Data</h2>
 
@@ -306,6 +356,78 @@ export default function Ch4() {
         formality. It reflects the fact that the people whose information you collect have
         interests that the study must respect.
       </p>
+
+      {/* ── 4b. Who is in your data ── */}
+      <h2>Who Is in Your Data? Frames and Missing Answers</h2>
+
+      <p>
+        The lecture&apos;s steps take you to the point of implementation. Two questions decide whether the data you then
+        collect can answer your question, and they apply equally to a survey team, an online panel, or a scraper. This
+        section is our own addition, to connect the lecture to the estimation chapters ahead.
+      </p>
+
+      <p>
+        The <strong>sampling frame</strong> is the list you draw from: a household register, a phone directory, a set of
+        URLs. Units not on the list can never be sampled, so the frame defines the population you actually estimate.
+        <strong> Nonresponse</strong> is the second filter: of the units you sample, some refuse or cannot be reached. If
+        who drops out is related to the variable you measure, the respondents no longer represent the sample. In a
+        randomized trial the same problem is called attrition, and Chapter 14 shows how it can bias an estimated effect.
+      </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: bias comes from who is missing, not from how many</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> a town of 90 households earning 600 and 10 earning 3,000 (true mean 840). If 2 percent
+          of the poorer households and 20 percent of the richer ones refuse, only 3.8 percent of answers are missing, yet
+          the mean of the answers is about 800.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it works:</strong> the respondent mean is a weighted average of the group means, with weights equal to
+          each group&apos;s share <em>among respondents</em>. Unequal refusal shifts those weights toward the poorer group.
+          In general the gap equals the covariance between the response probability and the outcome, divided by the
+          average response rate (Problem 7 below derives it).
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> &ldquo;only a few percent are missing, so the mean is fine&rdquo;. A 30 percent
+          missing rate that is unrelated to income causes no bias at all; a 3.8 percent rate concentrated among the rich does.
+          And a bigger sample never fixes a bad frame: it only estimates the wrong population more precisely.
+        </p>
+      </div>
+
+      <RunningCase dataset="household" title="Missing incomes that are not missing at random">
+        <p>
+          In the Riverton survey, {S.household.missingIncome.count} of {S.household.n.toLocaleString()} households refused the
+          income question ({(S.household.missingIncome.share * 100).toFixed(1)} percent). The mean of the reported incomes is{' '}
+          {S.household.missingIncome.meanObserved}. Because the data are synthetic, we know every household&apos;s true income, and
+          the true mean is {S.household.missingIncome.meanAll}. The observed mean is too low by{' '}
+          {(S.household.missingIncome.meanAll - S.household.missingIncome.meanObserved).toFixed(1)}, about 2 percent.
+        </p>
+        <p>
+          The cause is built into the generating process: households above the 90th percentile refuse 20 percent of the
+          time, everyone else 2 percent. The traces are visible in the data too: 39 of 800 urban households refused
+          (4.9 percent) against 33 of 1,200 rural ones (2.75 percent), and urban incomes are higher.
+        </p>
+        <p>
+          What this shows: a small, income-related missing share biases the mean downward. What it cannot show: with
+          real data we would not see the true incomes, so the size of the bias could only be bounded or modelled, never read off.
+          Chapter 12 treats this as the bias of an estimator.
+        </p>
+      </RunningCase>
+
+      <RunningCase dataset="household" title="A frame that only lists town households">
+        <p>
+          Suppose a team could only obtain a register of urban households. The survey&apos;s urban mean income is{' '}
+          {S.household.incomeUrban.mean} and the rural mean is {S.household.incomeRural.mean}; with 800 urban and 1,200 rural
+          households, the overall mean is 0.4 &times; {S.household.incomeUrban.mean} + 0.6 &times; {S.household.incomeRural.mean}{' '}
+          &asymp; {S.household.income.mean}. An urban-only frame would report about {S.household.incomeUrban.mean}, overstating
+          average income by roughly 360, however many households it interviewed.
+        </p>
+        <p>
+          What this shows: the frame fixes the target before any sampling. What it cannot show: the urban-rural gap is a
+          descriptive difference, not the effect of living in a town (Chapter 1). And because Riverton villages are
+          clusters, how precise any frame&apos;s estimate is depends on how the villages are sampled, which is Chapter 11&apos;s topic.
+        </p>
+      </RunningCase>
 
       {/* ── 5. Protecting Human Subjects ── */}
       <h2>Protecting Human Subjects</h2>
@@ -359,6 +481,24 @@ export default function Ch4() {
         about whom an investigator obtains either data through intervention or interaction with
         that individual, or identifiable private information.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: two tests, both must hold</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> ask two yes-or-no questions. Is this a systematic investigation meant to produce
+          generalizable knowledge? Does it get data from living people, by interacting with them or through identifiable
+          private information? Review applies when both answers are yes.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it works:</strong> the rules protect people from the risks of research. Scraping used-book prices
+          involves no person, so it fails the second test; a survey of riders&apos; incomes with names passes both.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> thinking that removing names makes a study exempt automatically. Identifiability
+          can survive without names (age, zip code and job can single someone out), and exempt status is itself decided by
+          the review board, not by the researcher.
+        </p>
+      </div>
 
       <p>
         The lecture makes a pointed observation about the first definition. A company like Facebook
@@ -467,6 +607,8 @@ export default function Ch4() {
         <li>Using the lecture&apos;s pricing, how would you compute the daily cost of a given number of queries?</li>
         <li>What are the three Belmont principles, and how do they show up in the requirements for a study with human subjects?</li>
       </ol>
+
+      <ProblemSet chapterId="ch4" />
 
       <QuizSection chapterId="ch4" />
 

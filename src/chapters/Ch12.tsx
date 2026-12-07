@@ -5,6 +5,13 @@ import { KeyTakeaways } from '../components/content/KeyTakeaways'
 import { DecisionScenario } from '../components/content/DecisionScenario'
 import { QuizSection } from '../components/content/QuizSection'
 import { ConceptLink } from '../components/tooltip/ConceptLink'
+import { ProblemSet } from '../components/content/ProblemSet'
+import { ChapterBridge } from '../components/content/ChapterBridge'
+import { RunningCase } from '../components/content/RunningCase'
+import { datasetStats as S } from '../data/datasets/stats'
+
+const box = 'bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4 text-sm'
+const boxTitle = 'font-semibold text-sky-900 dark:text-sky-100'
 
 export default function Ch12() {
   return (
@@ -13,10 +20,11 @@ export default function Ch12() {
       {/* ── Independence notice ── */}
       <div className="bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-500 p-4 rounded-r-lg text-sm">
         <p className="text-amber-900 dark:text-amber-100">
-          <strong>Independently authored. Aligned to the official course topic Assessing and deriving estimators (lecture 12).
-          The lecture slides are not reproduced here.</strong> Everything in this chapter is written from standard
-          statistical knowledge. Any numbers are either exact arithmetic on small made-up examples or results from a
-          simulation with a stated seed; none is a real empirical finding.
+          <strong>Independently authored.</strong> This chapter follows the topics and notation of the official
+          course&apos;s lecture 12 (<em>criteria for assessing estimators and frameworks for deriving them</em>), written in
+          our own words; the lecture slides are not reproduced here, and this book is not endorsed by MIT. Any numbers are
+          exact arithmetic on small made-up examples, results from a simulation with a stated seed, or values from the
+          book&apos;s synthetic running datasets; none is a real empirical finding.
         </p>
       </div>
 
@@ -28,21 +36,46 @@ export default function Ch12() {
           <li>Compute the bias, variance and mean squared error of a small estimator by listing every possible sample</li>
           <li>Show that the mean squared error equals variance plus squared bias</li>
           <li>Explain consistency and use Chebyshev&apos;s inequality to connect mean squared error to consistency</li>
-          <li>Construct a method-of-moments estimator and a maximum likelihood estimator for a simple model</li>
+          <li>Derive the bias of the sample maximum for a uniform distribution directly from its PDF</li>
+          <li>Construct a method-of-moments estimator and a maximum likelihood estimator for a simple model, including one whose likelihood is flat on an interval</li>
           <li>Compare two unbiased estimators by their variances and state what efficiency means</li>
+          <li>List the strengths and weaknesses of maximum likelihood estimators</li>
           <li>Compute a Horvitz-Thompson estimate of a population total under unequal selection probabilities</li>
         </ul>
       </div>
+
+      <ChapterBridge
+        builtOn={[
+          { to: '/ch9', label: 'Ch 9: Moments', why: 'Bias, variance and MSE are all expectations, and the consistency argument uses Chebyshev’s inequality.' },
+          { to: '/ch11', label: 'Ch 11: Sample mean and CLT', why: 'Chapter 11 introduced estimators, unbiasedness and the uniform example that this chapter finishes.' },
+        ]}
+        leadsTo={[
+          { to: '/ch13', label: 'Ch 13: Inference', why: 'Once an estimator is chosen, its sampling distribution turns into confidence intervals and tests.' },
+          { to: '/ch16', label: 'Ch 16: The linear model', why: 'OLS is an estimator like any other, judged by the same criteria of bias, variance and consistency.' },
+        ]}
+      />
 
       {/* ── Prerequisites ── */}
       <h2>Prerequisites</h2>
 
       <p>
-        This chapter relies on expectation and variance rules, the binomial model from Chapter 10 (you may
-        recall the <ConceptLink conceptId="bernoulli-distribution">Bernoulli</ConceptLink> distribution), and
-        basic facts about the normal distribution. Chapter 11 on sampling distributions is the natural
-        companion: it tells you what the distribution of an estimator looks like, and this chapter tells you
-        how to judge it.
+        This chapter relies on expectation and <ConceptLink conceptId="moment-variance">variance</ConceptLink> rules,
+        the binomial model from Chapter 10 (you may recall the{' '}
+        <ConceptLink conceptId="bernoulli-distribution">Bernoulli</ConceptLink> distribution), and
+        basic facts about the normal distribution. Chapter 11 is the natural companion: it showed that an estimator
+        has a <ConceptLink conceptId="clt-sampling-distribution">sampling distribution</ConceptLink>, and this chapter
+        tells you how to judge an estimator by that distribution. You will also use the{' '}
+        <ConceptLink conceptId="order-statistic">order statistics</ConceptLink> <MathBlock inline math="X_{(1)}" />{' '}
+        (the smallest value) and <MathBlock inline math="X_{(n)}" /> (the largest).
+      </p>
+
+      <h3>Notation</h3>
+      <p>
+        As in the lecture, θ is a parameter, Θ is the set of values it can take, and{' '}
+        <MathBlock inline math="\hat\theta" /> is an estimator (and also its value on the data). The random sample is{' '}
+        <MathBlock inline math="X_1, \ldots, X_n" />, with realizations <MathBlock inline math="x = (x_1, \ldots, x_n)" />,
+        and <MathBlock inline math="f(x \mid \theta)" /> is the density or probability function of one observation. Some
+        books write <MathBlock inline math="f(x; \theta)" /> or <MathBlock inline math="f_\theta(x)" /> for the same thing.
       </p>
 
       {/* ── Research question ── */}
@@ -97,8 +130,63 @@ export default function Ch12() {
       <p>
         Intuition: a good estimator should be right on average (small bias) and should not swing wildly from
         sample to sample (small variance). Formally, the bias of <MathBlock inline math="\hat\theta" /> is{' '}
-        <MathBlock inline math="\text{Bias}(\hat\theta) = E[\hat\theta] - \theta" />. The estimator is unbiased if
-        this is zero. The variance is <MathBlock inline math="\text{Var}(\hat\theta) = E[(\hat\theta - E\hat\theta)^2]" />.
+        <MathBlock inline math="\text{Bias}(\hat\theta) = E[\hat\theta] - \theta" />. The estimator is{' '}
+        <strong>unbiased</strong> for θ if <MathBlock inline math="E(\hat\theta) = \theta" /> for all θ in Θ, so the bias
+        is zero whatever the true value is. The variance is{' '}
+        <MathBlock inline math="\text{Var}(\hat\theta) = E[(\hat\theta - E\hat\theta)^2]" />.
+      </p>
+
+      <div className={box}>
+        <p className={boxTitle}>Intuition: bias is where you aim; variance is how much your shots scatter.</p>
+        <p className="mt-2"><strong>Picture.</strong> Think of many survey teams each computing the estimator on their own sample. Unbiased means the cloud of their answers is centred on the truth; biased means the whole cloud is shifted to one side.</p>
+        <p className="mt-1"><strong>Why it matters.</strong> Bias is a property of the estimator&apos;s distribution, computed with E over all possible samples, so it can be checked by a derivation or a simulation from a known θ, never from one data set.</p>
+        <p className="mt-1"><strong>Common mistake.</strong> Treating &quot;unbiased&quot; as &quot;close&quot;. Counterexample: the estimator X₁ (use only the first observation) is unbiased for μ, but its variance σ² never shrinks with n.</p>
+      </div>
+
+      <h3>The lecture&apos;s uniform example, finished</h3>
+      <p>
+        Chapter 11 left two estimators of θ for an i.i.d. sample from{' '}
+        <ConceptLink conceptId="uniform-distribution-ab">U[0, θ]</ConceptLink>. For{' '}
+        <MathBlock inline math="\hat\theta = 2\bar X_n" />, the properties of expectation do all the work:{' '}
+        <MathBlock inline math="E(2\bar X_n) = 2 \cdot \theta/2 = \theta" />, so it is unbiased. For{' '}
+        <MathBlock inline math="\hat\theta = X_{(n)}" />, the maximum is not a linear function of the X&apos;s, so the
+        lecture computes the expectation directly from the PDF of the maximum. The result is
+      </p>
+      <MathBlock math="E[X_{(n)}] = \frac{n}{n+1}\,\theta, \qquad \text{Bias}[X_{(n)}] = -\frac{\theta}{n+1}," />
+      <p>
+        so the maximum is biased downward. That is not surprising: the estimator is always at most θ and equals it with
+        probability zero. The deep dive below gives the derivation.
+      </p>
+
+      <ExpandableReading title="Deep dive: the PDF and expectation of the sample maximum">
+        <p>
+          The maximum is at most x exactly when every observation is at most x. By independence,
+        </p>
+        <MathBlock math="F_{(n)}(x) = P(X_{(n)} \le x) = \prod_{i=1}^n P(X_i \le x) = \Big(\frac{x}{\theta}\Big)^n, \quad 0 \le x \le \theta ." />
+        <p>Differentiate to get the PDF, then integrate:</p>
+        <MathBlock math="f_{(n)}(x) = \frac{n\,x^{n-1}}{\theta^n}, \qquad E[X_{(n)}] = \int_0^\theta x\,\frac{n\,x^{n-1}}{\theta^n}\,dx = \frac{n}{n+1}\theta ." />
+        <p>
+          The same route gives <MathBlock inline math="E[X_{(n)}^2] = \frac{n}{n+2}\theta^2" /> and hence{' '}
+          <MathBlock inline math="\mathrm{Var}[X_{(n)}] = \frac{n\theta^2}{(n+1)^2(n+2)}" />. The corrected estimator{' '}
+          <MathBlock inline math="\frac{n+1}{n}X_{(n)}" /> is unbiased with variance{' '}
+          <MathBlock inline math="\frac{\theta^2}{n(n+2)}" />, which falls like 1/n², much faster than the{' '}
+          <MathBlock inline math="\theta^2/(3n)" /> of <MathBlock inline math="2\bar X_n" />. Problem 3 below uses these
+          formulas.
+        </p>
+      </ExpandableReading>
+
+      <h3>Two unbiasedness theorems</h3>
+      <p>
+        <strong>Theorem 1.</strong> For an i.i.d. sample, the sample mean is unbiased for the population mean. The proof
+        is the calculation of <MathBlock inline math="E(\bar X_n)" /> in Chapter 11, which used only linearity.
+      </p>
+      <p>
+        <strong>Theorem 2.</strong> For an i.i.d. sample, the sample variance
+      </p>
+      <MathBlock math="S^2 = \frac{1}{n-1}\sum_{i=1}^n (X_i - \bar X_n)^2" />
+      <p>
+        is unbiased for the population variance σ². The divisor n − 1, not n, is what makes this true; the worked example
+        below shows the failure of dividing by n on a tiny population, and Problem 7 gives the general proof.
       </p>
 
       <p>
@@ -111,7 +199,17 @@ export default function Ch12() {
       <p>
         The cross term vanishes because <MathBlock inline math="E[\hat\theta - E\hat\theta] = 0" />, and the last term
         is a constant, so its expectation is itself. The assumption used here is only that the expectations exist.
+        For an unbiased estimator the squared-bias term is zero and the MSE is just the variance. The lecture&apos;s point
+        is that choosing the estimator with the smallest MSE is an explicit way to trade bias against variance: we may
+        accept a little bias for a much lower variance. It is not the only way, but it is a sensible one.
       </p>
+
+      <div className={box}>
+        <p className={boxTitle}>Intuition: MSE is the average squared miss, and misses come from both aim and scatter.</p>
+        <p className="mt-2"><strong>Picture.</strong> A tight cloud of answers slightly off-centre can sit closer to the truth, on average, than a wide cloud centred exactly on it.</p>
+        <p className="mt-1"><strong>Why it works.</strong> Splitting each miss into &quot;distance from the estimator&apos;s own mean&quot; plus &quot;distance from that mean to θ&quot; makes the cross term average to zero, leaving variance plus squared bias.</p>
+        <p className="mt-1"><strong>Common mistake.</strong> Always preferring the unbiased estimator. Counterexample: for U[0, θ] with n = 5, the biased maximum has MSE 0.048θ², below the 0.067θ² of the unbiased 2X̄ (Problem 3).</p>
+      </div>
 
       <h3>Worked example: dividing by n versus n minus 1</h3>
 
@@ -161,8 +259,20 @@ export default function Ch12() {
         Intuition: as the sample grows, a consistent estimator gets arbitrarily close to the estimand. Formally,{' '}
         <MathBlock inline math="\hat\theta_n" /> is consistent for <MathBlock inline math="\theta" /> if, for every{' '}
         <MathBlock inline math="\varepsilon > 0" />, <MathBlock inline math="\Pr(|\hat\theta_n - \theta| > \varepsilon) \to 0" />
-        as <MathBlock inline math="n \to \infty" />.
+        as <MathBlock inline math="n \to \infty" />. This is often written{' '}
+        <MathBlock inline math="\operatorname{plim}_{n\to\infty} \hat\theta_n = \theta" /> or{' '}
+        <MathBlock inline math="\hat\theta_n \xrightarrow{p} \theta" />. Roughly, the estimator&apos;s whole distribution
+        collapses onto the single point θ as n grows. The{' '}
+        <ConceptLink conceptId="clt-law-of-large-numbers">Law of Large Numbers</ConceptLink> is exactly the statement
+        that the sample mean is consistent for μ.
       </p>
+
+      <div className={box}>
+        <p className={boxTitle}>Intuition: with enough data, a consistent estimator cannot stay wrong.</p>
+        <p className="mt-2"><strong>Picture.</strong> Plot the sampling distribution for n = 10, 100, 1,000: for the sample maximum of a U[0, θ], the histogram squeezes against θ from below, ever narrower.</p>
+        <p className="mt-1"><strong>Why it works.</strong> If both the bias and the variance go to zero, Chebyshev&apos;s inequality (below) forces the probability of any fixed-size miss to zero.</p>
+        <p className="mt-1"><strong>Common mistake.</strong> Confusing consistency with unbiasedness. Counterexample: X₁ alone is unbiased but not consistent; the maximum is biased for every n but consistent.</p>
+      </div>
 
       <p>
         A sufficient condition links consistency to the mean squared error. For any <MathBlock inline math="\varepsilon > 0" />,
@@ -178,6 +288,72 @@ export default function Ch12() {
         numbers in disguise. The converse does not hold: an estimator can be consistent while having a bias that
         disappears only slowly, and MSE can be infinite while consistency still holds.
       </p>
+
+      {/* ── Efficiency ── */}
+      <h2>Comparing Unbiased Estimators: Efficiency</h2>
+
+      <p>
+        The lecture&apos;s definition: given two unbiased estimators <MathBlock inline math="\hat\theta_1" /> and{' '}
+        <MathBlock inline math="\hat\theta_2" />, <MathBlock inline math="\hat\theta_1" /> is <strong>more efficient</strong>{' '}
+        than <MathBlock inline math="\hat\theta_2" /> if, for a given sample size,{' '}
+        <MathBlock inline math="\mathrm{Var}(\hat\theta_1) < \mathrm{Var}(\hat\theta_2)" />. Picture two sampling
+        distributions centred on the same θ, one tall and narrow (efficient), one low and wide (inefficient). The
+        definition is stated only for unbiased estimators; efficiency can be extended to broader classes, usually by
+        comparing MSEs, but we do not need a formal version. In the uniform example, the corrected maximum{' '}
+        <MathBlock inline math="\frac{n+1}{n}X_{(n)}" /> is more efficient than <MathBlock inline math="2\bar X_n" /> for
+        every n &gt; 1, because <MathBlock inline math="\frac{1}{n(n+2)} < \frac{1}{3n}" />.
+      </p>
+
+      <p>
+        Another example: for a normal population
+        with known variance, the sample mean and the sample median are both unbiased for the centre of symmetry, but
+        the mean has smaller variance. The asymptotic relative efficiency of the median relative to the mean is{' '}
+        <MathBlock inline math="\tfrac{2}{\pi} \approx 0.637" />, so the median needs roughly 1.57 times as many observations
+        to match the mean. This is a standard result; a simulation with a fixed seed in the chapter&apos;s check script reproduces it.
+      </p>
+
+      <p>
+        The Cramér-Rao bound sets a floor: under regularity conditions, any unbiased estimator of{' '}
+        <MathBlock inline math="\theta" /> from <MathBlock inline math="n" /> i.i.d. draws has variance at least{' '}
+        <MathBlock inline math="1/(n\,I(\theta))" />, where <MathBlock inline math="I(\theta)" /> is the Fisher information of one
+        observation. We state the bound and do not derive it here.
+      </p>
+
+      <h3>Other criteria: cost and robustness</h3>
+      <p>
+        Bias, efficiency, MSE and consistency are the main reasons to prefer one estimator to another, but the lecture
+        adds practical ones: how easy the estimator is to compute, and how robust it is to the assumptions we made, that
+        is, whether it still does a decent job if we assumed the wrong distribution. For instance, the lecture notes
+        that if the model has the middle of the distribution right but misstates the tail probabilities, twice the
+        sample median has less bias than twice the sample mean: the median depends only on where the middle of the data
+        sits, while the mean is pulled by every value in the tails. The running case below shows the same robustness of
+        the median to missing high incomes.
+      </p>
+
+      <RunningCase dataset="household" title="Estimating typical income when the richest households refuse">
+        <p>
+          In the synthetic Riverton survey, {S.household.missingIncome.count} of {S.household.n} households{' '}
+          ({(S.household.missingIncome.share * 100).toFixed(1)}%) did not report income, and refusals are concentrated in the top 10%.
+          Because the data are synthetic we also know the full truth. Two estimands, two estimators:
+        </p>
+        <ul className="list-disc list-inside ml-2">
+          <li>
+            Mean income: true {S.household.missingIncome.meanAll}; the mean of reported incomes is{' '}
+            {S.household.missingIncome.meanObserved}, a bias of about &minus;17.6 (&minus;2.1%).
+          </li>
+          <li>
+            Median income: true {S.household.income.median}; the median of reported incomes (computed from the CSV) is
+            694.0, a bias of about &minus;4.2 (&minus;0.6%).
+          </li>
+        </ul>
+        <p>
+          What this shows: the sample mean&apos;s unbiasedness theorem assumes an i.i.d. sample from the population of
+          interest, and non-random refusal breaks that assumption. The median, which only cares about the middle, is
+          hurt much less (0.6% versus 2.1%). A bigger survey would not help: the observed mean is
+          consistent for the mean of <em>reporters</em>, the wrong target. What it cannot show: the size of refusal
+          bias in any real survey, which depends on who refuses and why.
+        </p>
+      </RunningCase>
 
       {/* ── Constructing estimators ── */}
       <h2>Constructing Estimators</h2>
@@ -218,24 +394,6 @@ export default function Ch12() {
         automatically unbiased. For the uniform on <MathBlock inline math="[0,\theta]" />, the likelihood is maximized at the
         sample maximum <MathBlock inline math="X_{(n)}" />, and since <MathBlock inline math="E[X_{(n)}] = \tfrac{n}{n+1}\theta" />,
         it is biased downward. Multiplying by <MathBlock inline math="(n+1)/n" /> removes the bias.
-      </p>
-
-      {/* ── Efficiency ── */}
-      <h2>Comparing Unbiased Estimators: Efficiency</h2>
-
-      <p>
-        If two estimators are both unbiased, the one with smaller variance is more efficient. For a normal population
-        with known variance, the sample mean and the sample median are both unbiased for the centre of symmetry, but
-        the mean has smaller variance. The asymptotic relative efficiency of the median relative to the mean is{' '}
-        <MathBlock inline math="\tfrac{2}{\pi} \approx 0.637" />, so the median needs roughly 1.57 times as many observations
-        to match the mean. This is a standard result; a simulation with a fixed seed in the chapter&apos;s check script reproduces it.
-      </p>
-
-      <p>
-        The Cramér-Rao bound sets a floor: under regularity conditions, any unbiased estimator of{' '}
-        <MathBlock inline math="\theta" /> from <MathBlock inline math="n" /> i.i.d. draws has variance at least{' '}
-        <MathBlock inline math="1/(n\,I(\theta))" />, where <MathBlock inline math="I(\theta)" /> is the Fisher information of one
-        observation. We state the bound and do not derive it here.
       </p>
 
       {/* ── Unequal probability sampling ── */}
@@ -372,6 +530,8 @@ export default function Ch12() {
           Explain why an estimator can be consistent but biased in a finite sample, and describe one simulation you would run to check the bias of the maximum-based estimator for the uniform distribution.
         </li>
       </ol>
+
+      <ProblemSet chapterId="ch12" />
 
       <QuizSection chapterId="ch12" />
     </ChapterLayout>

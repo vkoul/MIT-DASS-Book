@@ -34,6 +34,8 @@ const resources = [
   { path: '/flashcards', label: 'Flashcards', desc: 'Flip-animated review cards by chapter' },
   { path: '/case-studies', label: 'Case Studies', desc: 'Real examples from the lectures' },
   { path: '/map', label: 'Concept Map', desc: 'Prerequisite graph across all concepts' },
+  { path: '/datasets', label: 'Running Datasets', desc: 'Three synthetic datasets that run through the book' },
+  { path: '/mock-exam', label: 'Mock Final Exams', desc: 'Two cumulative practice exams with full solutions' },
 ]
 
 export default function Home() {
@@ -146,6 +148,8 @@ export default function Home() {
           {[
             ['Concept Tooltips', 'Hover any linked term to see its definition, with nested prerequisite chains'],
             ['Interactive Quizzes', 'Multiple-choice questions with instant feedback and explanations'],
+            ['Exam-Style Problems', 'Seven worked problems per chapter, plus two mock finals'],
+            ['Interactive Widgets', 'Predict first, then test it: CLT, coverage, omitted variable bias and more'],
             ['Decision Scenarios', 'Real-world dilemmas that test your research-design intuition'],
             ['KaTeX Math', 'Beautiful typeset equations — display and inline — throughout every chapter'],
             ['Dark Mode', 'System-aware with manual toggle, persisted across sessions'],

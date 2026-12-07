@@ -5,6 +5,10 @@ import { KeyTakeaways } from '../components/content/KeyTakeaways'
 import { DecisionScenario } from '../components/content/DecisionScenario'
 import { QuizSection } from '../components/content/QuizSection'
 import { ConceptLink } from '../components/tooltip/ConceptLink'
+import { ProblemSet } from '../components/content/ProblemSet'
+import { ChapterBridge } from '../components/content/ChapterBridge'
+import { RunningCase } from '../components/content/RunningCase'
+import { datasetStats as S } from '../data/datasets/stats'
 
 export default function Ch10() {
   return (
@@ -22,6 +26,18 @@ export default function Ch10() {
           <li>Standardize a normal variable and read probabilities from a standard normal table</li>
         </ul>
       </div>
+
+      <ChapterBridge
+        builtOn={[
+          { to: '/ch3', label: 'Ch 3: Random variables and distributions', why: 'Each special distribution is a probability function or density of the kind defined there, with a few parameters.' },
+          { to: '/ch9', label: 'Ch 9: Moments', why: 'The means and variances quoted here follow from linearity, the variance of independent sums and the law of total variance.' },
+        ]}
+        leadsTo={[
+          { to: '/ch11', label: 'Ch 11: Sampling distributions and the CLT', why: 'The standardized binomial is the first case of the central limit theorem, which makes the normal the default approximation.' },
+          { to: '/ch12', label: 'Ch 12: Estimators', why: 'Choosing a family (Poisson, binomial, normal) is the first step of maximum likelihood estimation of its parameters.' },
+          { to: '/ch13', label: 'Ch 13: Hypothesis tests', why: 'Test statistics are compared with normal and related reference distributions.' },
+        ]}
+      />
 
       {/* ── 1. What Makes a Distribution Special? ── */}
       <h2>What Makes a Distribution Special?</h2>
@@ -85,6 +101,24 @@ export default function Ch10() {
       </p>
 
       <MathBlock math="E(X) = np, \qquad \text{Var}(X) = npq" />
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: a binomial is a tally of n independent yes/no answers</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> ask 10 randomly drawn households whether they have a savings account, each saying
+          yes with probability 0.34. The number of yes answers is B(10, 0.34).
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it works:</strong> write X = X₁ + … + Xₙ with each Xᵢ Bernoulli(p). Linearity gives E(X) = np,
+          and because the answers are independent the variances add (Chapter 9), giving n · pq. The binomial
+          coefficient counts the orders in which the x successes can appear; each order has probability pˣqⁿ⁻ˣ.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> using the binomial when trials are not independent or p changes. Ask 10
+          members of the <em>same</em> family and their answers are correlated: the count is far more spread out than
+          npq predicts (all yes or all no becomes common).
+        </p>
+      </div>
 
       <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-lg p-4 my-4">
         <p className="font-semibold text-indigo-800 dark:text-indigo-200 mb-2">Worked Example (illustrative, hypothetical numbers)</p>
@@ -150,6 +184,24 @@ export default function Ch10() {
         is a good approximation to the hypergeometric.
       </p>
 
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: without replacement, each draw changes the odds of the next</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> a village of 50 households, 20 with savings accounts; visit 5 different ones.
+          If the first two have accounts, only 18 of the remaining 48 do, so the next is less likely to.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why the variance is smaller:</strong> this self-correction makes runs of all savers or no savers
+          rarer, so the spread shrinks by the factor (N − n)/(N − 1) = 45/49. The mean stays n · A/N = 2, because by
+          symmetry each draw is equally likely to be any household.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> using the binomial for small populations. Here B(5, 0.4) gives
+          P(X = 2) = 0.346 against the correct 0.364. With 5,000 households the correction is 0.999 and the
+          difference vanishes (Problem 4 below).
+        </p>
+      </div>
+
       {/* ── 4. Negative Binomial and Geometric ── */}
       <h2>Waiting for Successes: Negative Binomial and Geometric</h2>
 
@@ -196,6 +248,24 @@ export default function Ch10() {
         <MathBlock inline math="(\sum r_i, p)" />. The geometric also has a striking property, the{' '}
         <ConceptLink conceptId="memorylessness">memoryless</ConceptLink> property, which we explore below.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: waiting for a success takes about 1/p tries</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> a survey team reaches a willing household on one call in four (p = 0.25). On
+          average it makes 4 calls per interview, so 12 calls for 3 interviews.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it works:</strong> the waiting time for r successes is the sum of r independent geometric waits,
+          one per success, so the means and (independent) variances add: r/p and r · q/p².
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> mixing the two conventions. &ldquo;Trials until the first success&rdquo;
+          has mean 1/p = 4; &ldquo;failures before the first success&rdquo; has mean q/p = 3. R&apos;s{' '}
+          <code>dgeom(2, 0.25)</code> = 0.1406 is the probability of 2 failures, which is the same event as
+          &ldquo;first success on call 3.&rdquo;
+        </p>
+      </div>
 
       {/* ── 5. Poisson ── */}
       <h2>Counting Events Over Time: The Poisson Distribution</h2>
@@ -245,6 +315,24 @@ export default function Ch10() {
         <MathBlock inline math="\lambda t" /> increases.
       </p>
 
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: many tiny independent chances, each rarely firing</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> chop a year into 365 days. On each day a household has a small, equal chance of
+          a clinic visit, independent of other days. The yearly count is binomial with huge n and tiny p, which is
+          Poisson with μ = np.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why mean = variance:</strong> the binomial variance is np(1 − p). When p is tiny, 1 − p ≈ 1, so the
+          variance is ≈ np, the mean. That single fact is what makes the Poisson easy to test.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> calling any count Poisson. If some households are frail and visit often
+          while others never go, each household may be Poisson, but the pooled counts are not: their variance
+          exceeds their mean. The running case below shows exactly this.
+        </p>
+      </div>
+
       <ExpandableReading title="Deep dive: the Poisson as a limit of the binomial">
         <p>
           Why does the Poisson formula look like the binomial? Divide the interval{' '}
@@ -285,6 +373,37 @@ export default function Ch10() {
         needs a common exposure length; if the observation windows differ, compare rates, not raw counts.
         Structural zeros (units that can never have events) and clusters of arrivals also break the simple model.
       </p>
+
+      <RunningCase dataset="household" title="Are clinic visits Poisson? A mean-variance check">
+        <p>
+          Across the 2,000 Riverton households, yearly clinic visits have mean {S.household.clinicVisits.mean} and
+          variance {S.household.clinicVisits.variance}. A Poisson would need these to be equal; the ratio is about{' '}
+          {(S.household.clinicVisits.variance / S.household.clinicVisits.mean).toFixed(2)}. Comparing shares with a
+          Poisson of the same mean (computed from the CSV):
+        </p>
+        <table className="text-sm my-2">
+          <thead>
+            <tr><th className="pr-4 text-left">Visits</th><th className="pr-4">0</th><th className="pr-4">1</th><th className="pr-4">2</th><th className="pr-4">5 or more</th></tr>
+          </thead>
+          <tbody>
+            <tr><td className="pr-4">Data</td><td className="pr-4">{(100 * S.household.clinicVisits.shareZero).toFixed(1)}%</td><td className="pr-4">28.2%</td><td className="pr-4">20.9%</td><td className="pr-4">6.7%</td></tr>
+            <tr><td className="pr-4">Poisson(1.73)</td><td className="pr-4">17.7%</td><td className="pr-4">30.7%</td><td className="pr-4">26.5%</td><td className="pr-4">3.2%</td></tr>
+          </tbody>
+        </table>
+        <p>
+          The data have too many zeros and too many heavy users, the classic signature of overdispersion. One
+          explanation uses the law of total variance from Chapter 9: if each household has its own rate λ and visits
+          are Poisson given λ, then Var(X) = E(λ) + Var(λ), so heterogeneity in λ of about 2.82 − 1.73 ≈ 1.09 would
+          produce this pattern. Urban and rural households have almost the same mean (about 1.72 and 1.74 visits), so
+          the heterogeneity is not explained by location. A negative binomial would be a better first model.
+        </p>
+        <p>
+          <strong>What it cannot show:</strong> mixing rates and dependent visits (one illness causing several trips)
+          can both create overdispersion, and counts alone cannot tell them apart. The data are synthetic: the
+          generator deliberately drew a different rate for each household, so this is a check of method, not a
+          finding about real clinics.
+        </p>
+      </RunningCase>
 
       {/* ── 6. Exponential ── */}
       <h2>Waiting Times: The Exponential Distribution</h2>
@@ -403,6 +522,22 @@ export default function Ch10() {
         normal, this transformation preserves normality.
       </p>
 
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: a z-score measures distance from the mean in standard deviations</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> reading scores with mean 50 and SD 10. A score of 65 is 1.5 SDs above the mean,
+          and every normal puts the same share, about 6.7%, beyond 1.5 SDs.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it works:</strong> P(X ≤ x) = P(μ + σZ ≤ x) = P(Z ≤ (x − μ)/σ), because σ &gt; 0 keeps the
+          inequality in the same direction. One table for Z therefore serves every normal.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> dividing by the variance. In N(50, 100) the second number is σ² = 100, so
+          σ = 10; using 100 gives z = 0.15 and a share of about 44% above 65 instead of 6.7%.
+        </p>
+      </div>
+
       <p>
         The normal also has a very useful property about sums. If <MathBlock inline math="X_1, \ldots, X_n" />{' '}
         are independent with <MathBlock inline math="X_i \sim N(\mu_i, \sigma_i^2)" />, then their sum is normal
@@ -425,7 +560,8 @@ export default function Ch10() {
         The standardized binomial keeps mean zero and variance one, and as <MathBlock inline math="n" /> grows
         its distribution approaches the standard normal. The lecture illustrates this with binomial
         histograms for <MathBlock inline math="p = 0.5" /> that widen as <MathBlock inline math="n" /> grows
-        and then, after standardizing, line up on a common scale.
+        and then, after standardizing, line up on a common scale. Chapter 11 shows that the same thing happens to
+        standardized sums and averages of almost any i.i.d. variables: this is the central limit theorem.
       </p>
 
       <ExpandableReading title="Deep dive: reading the standardized binomial">
@@ -554,6 +690,8 @@ export default function Ch10() {
           standardized variable approaches as <MathBlock inline math="n" /> grows.
         </li>
       </ol>
+
+      <ProblemSet chapterId="ch10" />
 
       <QuizSection chapterId="ch10" />
 

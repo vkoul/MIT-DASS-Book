@@ -5,6 +5,10 @@ import { KeyTakeaways } from '../components/content/KeyTakeaways'
 import { DecisionScenario } from '../components/content/DecisionScenario'
 import { QuizSection } from '../components/content/QuizSection'
 import { ConceptLink } from '../components/tooltip/ConceptLink'
+import { ChapterBridge } from '../components/content/ChapterBridge'
+import { RunningCase } from '../components/content/RunningCase'
+import { ProblemSet } from '../components/content/ProblemSet'
+import { datasetStats as S } from '../data/datasets/stats'
 
 export default function Ch1() {
   return (
@@ -22,6 +26,14 @@ export default function Ch1() {
           <li>Map the skills this course will teach, from probability to experiment design to clear communication</li>
         </ul>
       </div>
+
+      <ChapterBridge
+        leadsTo={[
+          { to: '/ch4', label: 'Ch 4: Data sources', why: 'Where data comes from decides which questions it can answer, so sources and collection come next.' },
+          { to: '/ch5', label: 'Ch 5: Exploratory data analysis', why: 'Describing data honestly is the first step, before any causal claim.' },
+          { to: '/ch14', label: 'Ch 14: Causality and experiments', why: 'Potential outcomes and random assignment turn this chapter’s warning into a method that answers causal questions.' },
+        ]}
+      />
 
       {/* ── 1. Why This Course, and Why Now ── */}
       <h2>Why Data Matters: Plentiful, Beautiful, Insightful, Powerful</h2>
@@ -41,7 +53,8 @@ export default function Ch1() {
         organizations such as the World Health Organization, media and streaming services, and
         data-driven journalism outlets. The message is simple. Data about people, markets,
         health, and the environment is no longer scarce. The hard part is knowing which data
-        answers your question and how far you can trust it.
+        answers your question and how far you can trust it. Chapter 4 looks at where data comes from
+        and how the way it was collected limits what it can tell you.
       </p>
 
       {/* ── 2. Data Is Beautiful ── */}
@@ -129,9 +142,21 @@ export default function Ch1() {
         <p className="mt-2">
           Wide intervals signal imprecision. The interval for the PM10 change is wide relative to
           the estimate, while the life expectancy interval is narrower. Both are informative, and
-          both are worth reporting alongside the point estimate.
+          both are worth reporting alongside the point estimate. Chapter 13 shows how such intervals are
+          built (<ConceptLink conceptId="inf-confidence-interval">confidence intervals</ConceptLink> and
+          their <ConceptLink conceptId="inf-coverage">coverage</ConceptLink>).
         </p>
       </ExpandableReading>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: an interval is an estimate with its error bars attached</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> Imagine running the Huai River study 100 times on fresh data. Each run gives a slightly different estimate and its own interval; about 95 of those 100 intervals would cover the true change.</li>
+          <li><strong>Why it works.</strong> Most intervals are &ldquo;estimate ± about 2 standard errors.&rdquo; The standard error measures how much the estimate would move from sample to sample, so ±2 of them catches the truth most of the time.</li>
+          <li><strong>Reading it.</strong> If the interval excludes 0, the data rule out &ldquo;no effect&rdquo; at that level. The width tells you how precise the study is: the PM10 interval (11.6 to 71.6) has a half-width of 30, so its standard error is about 30/1.96 ≈ 15.</li>
+          <li><strong>Common mistake.</strong> &ldquo;There is a 95% chance the truth lies in −5.0 to −1.3.&rdquo; The 95% belongs to the procedure, not to this one interval. A second mistake: treating &ldquo;significant&rdquo; as &ldquo;large.&rdquo; An effect of 0.1 years with a tiny interval is significant but small.</li>
+        </ul>
+      </div>
 
       {/* ── 4. Data Is Powerful ── */}
       <h2>Data Is Powerful: Changing Regulation in India</h2>
@@ -218,6 +243,16 @@ export default function Ch1() {
         you intervened.
       </p>
 
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: predicting is not the same as intervening</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>In one sentence.</strong> A prediction answers &ldquo;what will I see next?&rdquo;; a causal effect answers &ldquo;what would change if I acted?&rdquo;</li>
+          <li><strong>Picture.</strong> Carrying an umbrella predicts rain very well. Handing everyone an umbrella would not make it rain.</li>
+          <li><strong>Why they differ.</strong> A predictive pattern can ride on any of the explanations of a correlation, including a third factor. As long as the world stays the same, the pattern keeps predicting. An intervention changes the world, which can break the pattern.</li>
+          <li><strong>Common mistake.</strong> Using a good predictor as a policy lever. In the Riverton survey, having a savings account predicts higher income (909 versus 792 on average), but within urban or within rural households the gap nearly vanishes (Problem 6). Chapter 22 returns to prediction.</li>
+        </ul>
+      </div>
+
       <ExpandableReading title="Why do correlations appear without causes?">
         <p>
           Two series can rise together by chance, especially when both trend over time. The lecture's
@@ -232,6 +267,38 @@ export default function Ch1() {
           data would change your mind.
         </p>
       </ExpandableReading>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: a correlation has (at least) four possible explanations</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>In one sentence.</strong> Two things moving together tells you they are linked somehow, not that changing one would change the other.</li>
+          <li><strong>Picture.</strong> Ice cream sales and drownings rise together every summer. Hot weather drives both; banning ice cream would save no one.</li>
+          <li><strong>Why it fails as proof.</strong> The same pattern is produced by (1) X causing Y, (2) Y causing X, (3) a third factor causing both, or (4) chance, especially when both series trend over time, as in the arcade example. The data alone usually cannot tell these apart.</li>
+          <li><strong>Common mistake.</strong> Checking that the story is plausible and stopping there. &ldquo;Heavy app users score higher, so the app works&rdquo; is plausible, but motivated students both use the app more and score higher; Problem 4 below shows a true effect of 3 points appearing as a gap of almost 9.</li>
+        </ul>
+      </div>
+
+      <RunningCase dataset="household" title="Town versus village: describing a gap is not measuring an effect">
+        <p>
+          In the Riverton survey the median monthly income is {S.household.incomeUrban.median} in urban
+          households and {S.household.incomeRural.median} in rural ones, so urban medians are about 1.9 times
+          rural medians. That is a true <em>description</em> of the synthetic population, and a descriptive
+          question (&ldquo;how much more do urban households earn?&rdquo;) is fully answered by it.
+        </p>
+        <p>
+          It is not the effect of living in a town. Urban household heads have more schooling (9.8 versus 6.1
+          years on average in the file), and schooling goes with higher income. Comparing only heads with 8 years
+          of schooling, the ratio of medians falls to about 1.6 (949 versus 600). Because these data are synthetic,
+          we know the recipe: the generator adds 0.4 to log income for urban households and 0.06 per year of
+          schooling, so about 0.4 + 0.06 × 3.7 ≈ 0.62 of the raw log gap (about 0.65) comes from those two pieces.
+        </p>
+        <p>
+          What the survey cannot show: what would happen to a rural family that moved. Real urban and rural
+          families differ in many ways no survey records, and no household in the data is observed both ways.
+          Even in this synthetic world, the 0.4 is a rule of the generator, not something you could recover from the
+          file without assumptions. Answering the causal question needs a design, the subject of Chapter 14.
+        </p>
+      </RunningCase>
 
       {/* ── 7. Worked Example: A Hypothetical Experiment ── */}
       <h2>From Pattern to Evidence: A Hypothetical Experiment</h2>
@@ -260,6 +327,17 @@ export default function Ch1() {
           motivated, and some of the gap would then reflect motivation rather than the program. The
           random assignment is what makes the comparison interpretable.
         </p>
+      </div>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: random assignment builds two groups that differ only by the treatment</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> Shuffle 200 students and deal them into two piles. Motivation, family support, and every trait you never measured end up split roughly evenly between the piles.</li>
+          <li><strong>Why it works.</strong> A coin flip cannot depend on anything about the student. So on average the two groups would have had the same scores without the program, and any remaining gap is the program plus chance. Chapter 14 writes this with{' '}
+            <ConceptLink conceptId="exp-potential-outcomes">potential outcomes</ConceptLink> and shows that{' '}
+            <ConceptLink conceptId="exp-random-assignment">random assignment</ConceptLink> sets the selection term to zero (Problem 7 below previews the algebra).</li>
+          <li><strong>Common mistake.</strong> Thinking randomization makes the groups identical in every sample. With small groups chance imbalance is real; that is why studies report a confidence interval and check balance on baseline traits.</li>
+        </ul>
       </div>
 
       {/* ── 8. The Roadmap ── */}
@@ -357,6 +435,8 @@ export default function Ch1() {
         <li>Why is the arcade revenue and computer science doctorates example a spurious correlation rather than evidence of a causal link?</li>
         <li>Why does random assignment make an experimental comparison more trustworthy than a comparison between people who chose a program on their own?</li>
       </ol>
+
+      <ProblemSet chapterId="ch1" />
 
       <QuizSection chapterId="ch1" />
 

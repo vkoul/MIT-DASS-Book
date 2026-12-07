@@ -4,7 +4,7 @@ import { MathBlock } from '../../components/content/MathBlock'
 export const quiz: QuizQuestion[] = [
   {
     id: 'ch15-q1',
-    question: 'In nonparametric regression, the estimand m(x) = E[Y | X = x] is best described as:',
+    question: 'In nonparametric regression, the estimand g(x) = E[Y | X = x] is best described as:',
     options: [
       { id: 'a', text: 'The slope of the best-fitting straight line through the data' },
       { id: 'b', text: 'The average outcome among units whose regressor equals x' },
@@ -67,7 +67,7 @@ export const quiz: QuizQuestion[] = [
 export const flashcards: Flashcard[] = [
   {
     front: 'What is the estimand in nonparametric regression?',
-    back: 'The regression function m(x) = E[Y | X = x], the average outcome among units with regressor value x.',
+    back: 'The regression function g(x) = E[Y | X = x], the average outcome among units with regressor value x.',
     chapter: 'ch15',
   },
   {
@@ -121,7 +121,7 @@ export const concepts: ConceptDefinition[] = [
   {
     id: 'np-conditional-mean',
     displayName: 'Conditional Mean',
-    shortDefinition: 'The regression function m(x) = E[Y | X = x], the average outcome among units that share the regressor value x.',
+    shortDefinition: 'The regression function g(x) = E[Y | X = x], the average outcome among units that share the regressor value x.',
     content: (
       <div className="space-y-2">
         <p>
@@ -130,7 +130,7 @@ export const concepts: ConceptDefinition[] = [
         <p>
           The conditional mean is a property of the population, not of a sample. Any estimator is a rule that approximates it from data, so an estimate can be wrong for reasons unrelated to the quality of the estimand.
         </p>
-        <MathBlock math="m(x) = E[Y \mid X = x]" />
+        <MathBlock math="g(x) = E[Y \mid X = x]" />
       </div>
     ),
     prerequisites: [],
@@ -227,12 +227,40 @@ export const concepts: ConceptDefinition[] = [
     chapterOrigin: 'ch15',
     category: 'regression',
   },
+  {
+    id: 'np-ks-test',
+    displayName: 'Kolmogorov-Smirnov Test',
+    shortDefinition: 'A test that two samples come from the same distribution, using the largest vertical gap between their empirical CDFs.',
+    content: (
+      <div className="space-y-2">
+        <p>
+          The two-sample statistic is the largest absolute gap between the two empirical CDFs. Under the null of equal
+          distributions, the scaled statistic has a known distribution that does not depend on the unknown CDF, so one
+          table of critical values works for every continuous distribution. The one-sided version drops the absolute
+          value and is used to test for first-order stochastic dominance.
+        </p>
+        <MathBlock math="D_{nm} = \max_x |F_n(x) - G_m(x)|, \qquad \text{reject at 5\% if } D_{nm} > 1.36\sqrt{\tfrac{n+m}{nm}}" />
+        <p>
+          It compares whole distributions, not only means, so it can detect a change in spread that leaves the mean unchanged.
+        </p>
+      </div>
+    ),
+    prerequisites: ['empirical-cdf', 'stochastic-dominance'],
+    chapterOrigin: 'ch15',
+    category: 'inference',
+  },
 ]
 
 export const formulas: FormulaEntry[] = [
   {
+    name: 'Two-sample Kolmogorov-Smirnov statistic',
+    tex: 'D_{nm} = \\max_x |F_n(x) - G_m(x)|, \\qquad \\text{reject if } \\sqrt{\\tfrac{nm}{n+m}}\\,D_{nm} > c(\\alpha)',
+    chapter: 'Ch 15',
+    note: 'c(0.05) is about 1.36 and c(0.01) about 1.63. The one-sided statistic drops the absolute value.',
+  },
+  {
     name: 'Nadaraya-Watson kernel estimator',
-    tex: '\\hat m_h(x_0) = \\frac{\\sum_{i=1}^{n} K\\!\\left(\\frac{X_i - x_0}{h}\\right) Y_i}{\\sum_{i=1}^{n} K\\!\\left(\\frac{X_i - x_0}{h}\\right)}',
+    tex: '\\hat g_h(x_0) = \\frac{\\sum_{i=1}^{n} K\\!\\left(\\frac{X_i - x_0}{h}\\right) Y_i}{\\sum_{i=1}^{n} K\\!\\left(\\frac{X_i - x_0}{h}\\right)}',
     chapter: 'Ch 15',
     note: 'A kernel-weighted average of outcomes. The bandwidth h sets the window width.',
   },
@@ -244,7 +272,7 @@ export const formulas: FormulaEntry[] = [
   },
   {
     name: 'Leading-order bias and variance of the kernel estimate (interior point)',
-    tex: '\\text{Bias} \\approx h^2 \\kappa_2 \\left[\\tfrac{1}{2} m\'\'(x_0) + \\frac{m\'(x_0) f\'(x_0)}{f(x_0)}\\right], \\qquad \\text{Var} \\approx \\frac{\\sigma^2 R(K)}{n h f(x_0)}',
+    tex: '\\text{Bias} \\approx h^2 \\kappa_2 \\left[\\tfrac{1}{2} g\'\'(x_0) + \\frac{g\'(x_0) f\'(x_0)}{f(x_0)}\\right], \\qquad \\text{Var} \\approx \\frac{\\sigma^2 R(K)}{n h f(x_0)}',
     chapter: 'Ch 15',
     note: 'Leading-order approximations under smoothness, interior-point, and nh going to infinity conditions. Not exact for finite samples.',
   },

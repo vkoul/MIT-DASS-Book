@@ -5,6 +5,7 @@ import { KeyTakeaways } from '../components/content/KeyTakeaways'
 import { DecisionScenario } from '../components/content/DecisionScenario'
 import { QuizSection } from '../components/content/QuizSection'
 import { ConceptLink } from '../components/tooltip/ConceptLink'
+import { ProblemSet } from '../components/content/ProblemSet'
 
 export default function Ch16() {
   return (
@@ -541,6 +542,8 @@ export default function Ch16() {
         <li>Explain the Frisch-Waugh-Lovell result in words, and use it to say why the coefficient on one regressor can differ from its simple slope.</li>
         <li>Why is a high R-squared not evidence that a regression coefficient is causal? Give a reason that does not depend on the sample size.</li>
       </ol>
+
+      <ProblemSet chapterId="ch16" />
 
       <QuizSection chapterId="ch16" />
 

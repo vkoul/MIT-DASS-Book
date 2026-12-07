@@ -5,6 +5,11 @@ import { KeyTakeaways } from '../components/content/KeyTakeaways'
 import { DecisionScenario } from '../components/content/DecisionScenario'
 import { QuizSection } from '../components/content/QuizSection'
 import { ConceptLink } from '../components/tooltip/ConceptLink'
+import { ProblemSet } from '../components/content/ProblemSet'
+import { ChapterBridge } from '../components/content/ChapterBridge'
+import { RunningCase } from '../components/content/RunningCase'
+import { datasetStats as S } from '../data/datasets/stats'
+import { JointSupportWidget } from '../components/widgets/JointSupportWidget'
 
 export default function Ch6() {
   return (
@@ -22,6 +27,16 @@ export default function Ch6() {
           <li>Test <ConceptLink conceptId="joint-independence-factorization">independence</ConceptLink> and see why a non-rectangular support rules it out</li>
         </ul>
       </div>
+
+      <ChapterBridge
+        builtOn={[
+          { to: '/ch3', label: 'Ch 3: Random Variables and Joint Distributions', why: 'Joint PDFs were defined there; this chapter learns to integrate them, slice them and test them for independence.' },
+        ]}
+        leadsTo={[
+          { to: '/ch9', label: 'Ch 9: Moments of a Distribution', why: 'The mean of a conditional distribution is the conditional expectation, the central object of the rest of the course.' },
+          { to: '/ch16', label: 'Ch 16: The Linear Model', why: 'Regression models how the conditional distribution of an outcome, and especially its mean, shifts with a regressor.' },
+        ]}
+      />
 
       {/* ── 1. Picking Up Where We Left Off ── */}
       <h2>Picking Up Where We Left Off</h2>
@@ -64,6 +79,15 @@ export default function Ch6() {
         Notice that the support is <em>not</em> a rectangle. Its edges depend on <MathBlock inline math="x" />.
         That detail will matter when we come to independence.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: the support is the map, and the limits of integration are read off the map.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> Draw the bowl-shaped region between the parabola <MathBlock inline math="y = x^2" /> and the line <MathBlock inline math="y = 1" />. Every integral in this chapter is a sum of density over some part of that bowl.</li>
+          <li><strong>Why it works.</strong> Outside the support the density is zero, so the region you integrate over is (your event) intersected with (the support). Slicing that region with vertical lines gives the inner limits in <MathBlock inline math="y" /> as functions of <MathBlock inline math="x" />: here <MathBlock inline math="x^2" /> to 1.</li>
+          <li><strong>Common mistake.</strong> Using constant limits out of habit. Integrating <MathBlock inline math="c\,x^2 y" /> over the square <MathBlock inline math="[-1,1]\times[0,1]" /> gives <MathBlock inline math="c/3" /> and the wrong constant <MathBlock inline math="c = 3" />, instead of <MathBlock inline math="21/4" />.</li>
+        </ul>
+      </div>
 
       {/* ── 3. Finding c ── */}
       <h2>Finding the Constant c</h2>
@@ -172,6 +196,15 @@ export default function Ch6() {
         about, leaving a function of the one you do.
       </p>
 
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: a marginal is the shadow of the joint on one axis.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> In a table, the marginal of the row variable is the column of row totals written in the margin, which is where the name comes from. For a density, squash the surface flat onto the x-axis: the height of the squashed pile at <MathBlock inline math="x" /> is <MathBlock inline math="f_X(x)" />.</li>
+          <li><strong>Why it works.</strong> The event <MathBlock inline math="X = x" /> (or <MathBlock inline math="X \in [x, x + dx]" />) is the union of the disjoint pieces <MathBlock inline math="\{X = x, Y = y\}" /> over all <MathBlock inline math="y" />, and probabilities of disjoint pieces add (the addition rule of Chapter 2).</li>
+          <li><strong>Common mistake.</strong> Integrating over the full range of <MathBlock inline math="y" /> instead of the slice inside the support. For the running density, <MathBlock inline math="\int_0^1 \tfrac{21}{4}x^2 y\,dy = \tfrac{21}{8}x^2" /> is wrong; the correct limits <MathBlock inline math="x^2" /> to 1 give <MathBlock inline math="\tfrac{21}{8}x^2(1 - x^4)" />.</li>
+        </ul>
+      </div>
+
       {/* ── 6. Discrete example ── */}
       <h2>A Discrete Example: Tennis Errors</h2>
 
@@ -257,6 +290,15 @@ export default function Ch6() {
         <MathBlock inline math="f_X(x)" />.
       </p>
 
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: condition = slice, then rescale so the slice is a distribution.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> Cut the density surface with a knife along the line <MathBlock inline math="X = x" />. The cut edge is a curve in <MathBlock inline math="y" /> with the right shape but the wrong area. Stretch it vertically until its area is 1.</li>
+          <li><strong>Why it works.</strong> It is <MathBlock inline math="P(A \mid B) = P(A \cap B)/P(B)" /> from Chapter 2, one slice at a time. The area of the cut edge is <MathBlock inline math="\int f_{XY}(x,y)\,dy = f_X(x)" />, so dividing by the marginal is exactly the stretch that makes the area 1.</li>
+          <li><strong>Common mistake.</strong> Using the raw slice as the conditional. At <MathBlock inline math="x = \tfrac12" /> the slice <MathBlock inline math="\tfrac{21}{4}\cdot\tfrac14\,y" /> on <MathBlock inline math="[\tfrac14, 1]" /> has area <MathBlock inline math="\tfrac{315}{512} \approx 0.62" />, not 1; dividing by it gives <MathBlock inline math="\tfrac{32}{15}y" />, the conditional below. Forgetting that the slice&apos;s range (here <MathBlock inline math="[\tfrac14, 1]" />) changes with <MathBlock inline math="x" /> is the other half of this mistake.</li>
+        </ul>
+      </div>
+
       <p>
         In the tennis example, the lecture takes the slice at <MathBlock inline math="Y = 2" />. That slice
         has total mass <MathBlock inline math="P(Y = 2) = 5/32" />, so we scale it up by that factor. The
@@ -289,6 +331,15 @@ export default function Ch6() {
         <MathBlock inline math="x = \tfrac{1}{2}" /> gives <MathBlock inline math="f_{Y|X}(y \mid \tfrac{1}{2}) = \tfrac{32}{15}\,y" />{' '}
         for <MathBlock inline math="\tfrac{1}{4} \le y \le 1" />, which integrates to 1 over that interval.
       </p>
+
+      <p>
+        Try it below: move the slice position <MathBlock inline math="x_0" /> and watch the range of{' '}
+        <MathBlock inline math="y" /> shrink toward 1 as <MathBlock inline math="|x_0|" /> grows, while the
+        rescaled slice always keeps area 1. The mean of this conditional distribution is the conditional
+        expectation <MathBlock inline math="E[Y \mid X = x]" /> of Chapter 9.
+      </p>
+
+      <JointSupportWidget />
 
       <ExpandableReading title="Why divide by the marginal and not by something else?">
         <p>
@@ -343,6 +394,15 @@ export default function Ch6() {
         the variables are dependent even though the support is a rectangle.
       </p>
 
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: independent means every slice has the same shape.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> Slice the joint at many values of <MathBlock inline math="x" /> and rescale each slice. If all the rescaled slices are the same curve, knowing <MathBlock inline math="X" /> tells you nothing about <MathBlock inline math="Y" />: that is independence.</li>
+          <li><strong>Why it works.</strong> If <MathBlock inline math="f_{XY} = g(x)h(y)" /> on a rectangle, the slice at <MathBlock inline math="x" /> is <MathBlock inline math="g(x)" /> times the fixed curve <MathBlock inline math="h(y)" />, so after rescaling every conditional equals <MathBlock inline math="f_Y" />. A support that depends on <MathBlock inline math="x" /> changes each slice&apos;s range, so the slices cannot all be the same.</li>
+          <li><strong>Common mistake.</strong> Judging from the formula alone. <MathBlock inline math="8xy" /> on the triangle <MathBlock inline math="0 \le x \le y \le 1" /> looks like a product, but at (0.5, 0.25) the joint is 0 while <MathBlock inline math="f_X(0.5) f_Y(0.25) = 0.094" />. Write the support as an indicator, <MathBlock inline math="\mathbf 1\{x \le y\}" />, and the failure to factor is plain.</li>
+        </ul>
+      </div>
+
       <p>
         For discrete variables with a joint PMF table, there is an equivalent visual test. The two
         variables are independent if and only if the rows of the table are proportional to one another,
@@ -351,6 +411,29 @@ export default function Ch6() {
         the ratio of the two corresponding marginal probabilities. In the tennis table, you can easily
         find a pair of rows that are not proportional, so those errors are not independent.
       </p>
+
+      <RunningCase dataset="household" title="Are urban residence and savings accounts independent?">
+        <p>
+          Cross-tabulating the 2,000 Riverton households (computed from the CSV): 378 urban households have a
+          savings account and 422 do not; 302 rural households have one and 898 do not. Dividing by 2,000 gives
+          the empirical joint PMF 0.189, 0.211, 0.151, 0.449. The margins are{' '}
+          <MathBlock inline math="P(U = 1) = 0.4" /> and <MathBlock inline math="P(S = 1) = 0.34" /> (matching the
+          savings share of {S.household.savingsShare} in the codebook).
+        </p>
+        <p>
+          Slice and rescale: <MathBlock inline math="P(S = 1 \mid U = 1) = 378/800 = 0.4725" /> but{' '}
+          <MathBlock inline math="P(S = 1 \mid U = 0) = 302/1200 \approx 0.252" />. The rows are not proportional,
+          and under independence we would expect <MathBlock inline math="0.4 \times 0.34 \times 2000 = 272" /> urban
+          savers, not 378. So in these data the two variables are dependent.
+        </p>
+        <p>
+          What it cannot show: why. Urban households also have more schooled heads and higher incomes, so the
+          table alone cannot say whether place, income or schooling drives saving. Conditional means of an
+          outcome given several variables are the job of regression (Chapter 16). The data are synthetic: the
+          generating process sets the savings probability to 0.45 in urban and 0.25 in rural villages, and the
+          sample conditionals land close to those values.
+        </p>
+      </RunningCase>
 
       <ExpandableReading title="Why does proportional rows mean independence?">
         <p>
@@ -445,7 +528,9 @@ export default function Ch6() {
 
       <p>
         Throughout these steps the distribution keeps the properties of a PDF. In particular, it still
-        integrates to 1 at the end.
+        integrates to 1 at the end. Working through the CDF gives the exact answer: with{' '}
+        <MathBlock inline math="t = (y - 3)/2" />, <MathBlock inline math="P(Y \le y) = P(|X| \le t) = 2t - t^2" />,
+        so <MathBlock inline math="f_Y(y) = (5 - y)/2" /> on [3, 5]. Chapter 7 develops this CDF method in general.
       </p>
 
       <p>
@@ -510,6 +595,8 @@ export default function Ch6() {
         <li>For a discrete joint table, state the test for independence in terms of rows and columns.</li>
         <li>Using <MathBlock inline math="Y = |2X| + 3" /> as a model, describe the steps that transform the density of X into the density of Y.</li>
       </ol>
+
+      <ProblemSet chapterId="ch6" />
 
       <QuizSection chapterId="ch6" />
 

@@ -5,6 +5,10 @@ import { KeyTakeaways } from '../components/content/KeyTakeaways'
 import { DecisionScenario } from '../components/content/DecisionScenario'
 import { QuizSection } from '../components/content/QuizSection'
 import { ConceptLink } from '../components/tooltip/ConceptLink'
+import { ProblemSet } from '../components/content/ProblemSet'
+import { ChapterBridge } from '../components/content/ChapterBridge'
+import { RunningCase } from '../components/content/RunningCase'
+import { datasetStats as S } from '../data/datasets/stats'
 
 export default function Ch3() {
   return (
@@ -22,6 +26,17 @@ export default function Ch3() {
           <li>Compute probabilities for two random variables at once using a joint PDF</li>
         </ul>
       </div>
+
+      <ChapterBridge
+        builtOn={[
+          { to: '/ch2', label: 'Ch 2: Probability', why: 'A random variable is a function on the sample space, and its distribution is inherited from the probabilities of events.' },
+        ]}
+        leadsTo={[
+          { to: '/ch5', label: 'Ch 5: Exploring data', why: 'The empirical CDF of a sample is the data version of the CDF defined here.' },
+          { to: '/ch6', label: 'Ch 6: Joint distributions', why: 'Marginals, independence and conditional densities are all read off the joint PDF introduced here.' },
+          { to: '/ch10', label: 'Ch 10: Special distributions', why: 'The binomial, hypergeometric and uniform are the first members of a family of named distributions.' },
+        ]}
+      />
 
       {/* ── 1. Random variables ── */}
       <h2>What Is a Random Variable?</h2>
@@ -42,6 +57,24 @@ export default function Ch3() {
         The lecture makes a point of this: even something called a &ldquo;random variable&rdquo;
         is really a function, and keeping that in mind helps when several functions show up at once.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: a random variable is a measuring rule, not a random number generator</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> the sample space of Chapter 2 is a bag of outcomes. A random variable is a label you
+          stick on each outcome: &ldquo;this pair of dice is a 7&rdquo;, &ldquo;this household has 2 clinic visits&rdquo;.
+          The randomness lives in which outcome is drawn; the variable just reads off a number.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it works:</strong> the event &ldquo;X = 7&rdquo; is just the set of outcomes whose label is 7, so
+          its probability is already defined. That is how a probability on outcomes <em>induces</em> a distribution on numbers.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> treating two variables with the same distribution as the same variable. If X is
+          a fair coin coded 1 for heads, then 1 &minus; X has exactly the same distribution, yet X + (1 &minus; X) is
+          always 1 while X + X is 0 or 2. Same distribution, different functions.
+        </p>
+      </div>
 
       <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-lg p-4 my-4">
         <p className="font-semibold text-indigo-800 dark:text-indigo-200 mb-2">Worked Example (illustrative): Sum of two dice</p>
@@ -154,8 +187,17 @@ export default function Ch3() {
         with parameters N, K and n, written X ~ H(N, K, n). It describes the number of
         &ldquo;successes&rdquo; in n draws taken without replacement from a population of N items,
         where K of the items are successes, so the initial probability of success is K/N. The
-        formula for its PF was not captured cleanly in the slide text used for these notes, so
-        consult the official notes if you need it written out.
+        formula was not captured cleanly in the slide text used for these notes; the standard
+        counting argument from Chapter 2 (choose x successes from K and n &minus; x failures from
+        N &minus; K, over all ways to choose n from N) gives
+      </p>
+
+      <MathBlock math="f_X(x) = \frac{\binom{K}{x}\binom{N-K}{n-x}}{\binom{N}{n}}" />
+
+      <p>
+        As a check, N = 11 toppings of which K = 6 are vegetarian, with n = 3, reproduces the table above:
+        for example <MathBlock inline math="f_X(0) = \binom{5}{3}/\binom{11}{3} = 10/165 = 6/99" />. (The values N = 11
+        and K = 6 are inferred from the table, not printed on the slide text we used.)
       </p>
 
       <h3>Example 2: Binomial (three-point shots)</h3>
@@ -192,7 +234,10 @@ export default function Ch3() {
         Notice that these rounded values add to 1.02. The gap comes from rounding each entry to two
         decimal places, not from the idea itself. A binomial random variable is written X ~ B(n, p):
         it counts the successes in n trials that are independent, with success probability p on each
-        trial. The lecture notes that the binomial distribution comes up often, and that when p = 0.5
+        trial. Its PF (again the standard formula, since the slide text did not capture it) is{' '}
+        <MathBlock inline math="f_X(x) = \binom{n}{x}p^x(1-p)^{n-x}" /> for x = 0, 1, &hellip;, n: each
+        particular sequence with x successes has probability p<sup>x</sup>(1 &minus; p)<sup>n&minus;x</sup> by
+        independence, and there are <MathBlock inline math="\binom{n}{x}" /> such sequences. The lecture notes that the binomial distribution comes up often, and that when p = 0.5
         its PF is symmetric.
       </p>
 
@@ -213,6 +258,43 @@ export default function Ch3() {
         values add up to 1. The probability of an event A is then the sum of the PF over the values
         in A.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: a PF is a budget of one unit of probability, split into point masses</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> stack 100 coins on the number line, putting f<sub>X</sub>(x) &times; 100 coins on each
+          possible value. Every coin must land somewhere, so the stacks add to 100.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it works:</strong> the events &ldquo;X = x<sub>1</sub>&rdquo;, &ldquo;X = x<sub>2</sub>&rdquo;, &hellip; are
+          disjoint and together cover the sample space, so by the additivity axiom their probabilities add to 1, and
+          P(X &isin; A) is the sum over the values in A.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> forgetting values when summing. For the pizza PF,
+          P(X &ge; 1) is 1 &minus; 6/99 = 93/99, not 36/99 + 45/99 (that leaves out X = 3). The complement is often the quickest route.
+        </p>
+      </div>
+
+      <RunningCase dataset="household" title="Two discrete random variables in the Riverton survey">
+        <p>
+          Pick a household at random from the {S.household.n.toLocaleString()} in the survey. Let X = savings_account, which is 1
+          if the household has a savings account and 0 if not. X is a <strong>Bernoulli</strong> random variable, the
+          simplest discrete variable: its whole PF is one number. In the survey, f<sub>X</sub>(1) = {S.household.savingsShare} and
+          f<sub>X</sub>(0) = {(1 - S.household.savingsShare).toFixed(2)}. Splitting by area, the share is 0.47 among urban
+          households and 0.25 among rural ones.
+        </p>
+        <p>
+          Now let V = clinic_visits. Its empirical PF (counts divided by 2,000) is 0.2545 at 0, 0.2820 at 1, 0.2085 at 2,
+          0.1220 at 3, and 0.1330 spread over 4 or more. Summing the masses up to 2 gives P(V &le; 2) = 0.745, so about
+          a quarter of households visit a clinic 3 or more times. The mean is {S.household.clinicVisits.mean} visits.
+        </p>
+        <p>
+          What this shows: how probability is spread over the values in <em>this</em> sample. What it cannot show: why
+          urban households save more (urban areas differ in income, schooling and banks at once), or the exact population
+          PF. The data are synthetic, so these are teaching numbers, not findings about any real place.
+        </p>
+      </RunningCase>
 
       {/* ── 4. Continuous random variables ── */}
       <h2>Continuous Random Variables: The Density</h2>
@@ -252,6 +334,25 @@ export default function Ch3() {
         The same kind of density can take values above 1, so you should not read it as a probability.
         The total area under the curve is what has to equal 1.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: a density is probability per unit of length</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> think of population density on a map. A city block can have 20,000 people per square
+          kilometre and still hold only a few hundred people, because the block is small. Density times width gives
+          the amount.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it works:</strong> for a small width h,{' '}
+          <MathBlock inline math="P(x \le X \le x + h) \approx f_X(x)\,h" />. As h shrinks to 0 the probability shrinks
+          to 0, which is why P(X = x) = 0, while the ratio, probability over width, stays near f<sub>X</sub>(x).
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> reading f<sub>X</sub>(x) as P(X = x). Counterexample: X ~ U[0, 0.5] has
+          f<sub>X</sub>(0.2) = 2, which cannot be a probability; the chance X lands within 0.01 of 0.2 is about
+          2 &times; 0.02 = 0.04.
+        </p>
+      </div>
 
       <ExpandableReading title="Why can a density exceed 1?">
         <p>
@@ -333,8 +434,46 @@ export default function Ch3() {
         Finally, distinguish the <em>population</em> distribution, which is the true CDF
         <MathBlock inline math="F" />, from the <em>empirical</em> distribution of a sample, which
         puts mass 1/n on each observed value. The empirical CDF estimates F, and the next chapters
-        ask how good that estimate is.
+        ask how good that estimate is (Chapter 5 draws it and compares groups with it).
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: the CDF is a running total of probability</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> walk along the number line from the far left with a bucket, and pick up all the
+          probability you pass. F<sub>X</sub>(x) is how full the bucket is when you reach x. For a discrete variable you
+          pick up chunks (jumps); for a continuous one the bucket fills smoothly.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it works:</strong> the events X &le; a and a &lt; X &le; b are disjoint and together make X &le; b,
+          so F(b) = F(a) + P(a &lt; X &le; b). That single step gives both the &ldquo;never decreases&rdquo; property and the
+          interval formula P(a &lt; X &le; b) = F(b) &minus; F(a).
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> ignoring the endpoint for a discrete variable. For a fair die,
+          P(2 &le; X &le; 4) = 3/6 but F(4) &minus; F(2) = 4/6 &minus; 2/6 = 2/6, because F(4) &minus; F(2) leaves out X = 2.
+          For a continuous variable the endpoint has probability 0 and the two agree.
+        </p>
+      </div>
+
+      <RunningCase dataset="household" title="Empirical CDF versus population CDF for clinic visits">
+        <p>
+          Adding up the empirical PF of clinic visits gives the empirical CDF: F&#770;(0) = {S.household.clinicVisits.shareZero},
+          F&#770;(1) = 0.5365, F&#770;(2) = 0.745, F&#770;(3) = 0.867, rising in jumps to 1. Because the data are synthetic, we also
+          know the process that generated them, so we can compute the <em>population</em> CDF: F(0) &asymp; 0.249 and
+          F(2) &asymp; 0.735. The empirical values are close but not equal, because 2,000 households are one draw from the process.
+        </p>
+        <p>
+          A tempting shortcut is to assume visits follow a Poisson distribution with the sample mean{' '}
+          {S.household.clinicVisits.mean}. That model predicts only e<sup>&minus;1.73</sup> &asymp; 0.177 of households with zero
+          visits, far below the 0.25 observed. Chapter 10 explains why: households differ in their underlying visit rate,
+          which adds zeros and large counts at the same time (the sample variance, {S.household.clinicVisits.variance}, is well above the mean).
+        </p>
+        <p>
+          What this shows: the empirical CDF tracks the population CDF closely in a sample this size. What it cannot show
+          on its own: which named distribution, if any, generated the data; with real data we never see the population CDF.
+        </p>
+      </RunningCase>
 
       <h3>Moving Between the CDF and the PDF</h3>
 
@@ -391,8 +530,27 @@ export default function Ch3() {
         The properties of probability carry over. The joint PDF must integrate to 1 over the whole
         xy-plane. Any single point, or any one-dimensional curve, has probability zero, just as a
         single value does for one variable. For discrete random variables the analogous object is a
-        joint PF, f<sub>XY</sub>(x, y) = P(X = x and Y = y), which we do not discuss further here.
+        joint PF, f<sub>XY</sub>(x, y) = P(X = x and Y = y), which Chapter 6 uses together with marginals and
+        independence of random variables.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: a joint density is a landscape, and probability is the volume above a region</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> lay a sheet over the xy-plane whose height at (x, y) is f<sub>XY</sub>(x, y). The total
+          volume under the sheet is 1. To get P((X, Y) &isin; A), cut out the region A and measure the volume above it.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it works:</strong> the double integral adds up thin columns, each with volume
+          (height &times; tiny area), the two-dimensional version of density times width. The only real work is
+          describing the region: a square has fixed limits; a triangle like x + y &le; 3 has an inner limit that depends on the outer variable.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> using the same limits for every region. In the headache example the square
+          gives (1 &minus; e<sup>&minus;3</sup>)<sup>2</sup> &asymp; 0.903, but the triangle X + Y &le; 3 gives only
+          1 &minus; 4e<sup>&minus;3</sup> &asymp; 0.801. The triangle sits inside the square, so its probability must be smaller.
+        </p>
+      </div>
 
       <h3>Example: Two Tablets for One Headache</h3>
 
@@ -492,6 +650,8 @@ export default function Ch3() {
         <li>For X ~ U[a, b], derive P(c ≤ X ≤ d) from the density and explain why the answer does not depend on where the interval sits, only on its length.</li>
         <li>Write the joint probability for an event A in terms of the joint PDF, and explain why the probability of the square in the headache example differs from the probability of the triangle.</li>
       </ol>
+
+      <ProblemSet chapterId="ch3" />
 
       <QuizSection chapterId="ch3" />
 

@@ -5,6 +5,9 @@ import { KeyTakeaways } from '../components/content/KeyTakeaways'
 import { DecisionScenario } from '../components/content/DecisionScenario'
 import { QuizSection } from '../components/content/QuizSection'
 import { ConceptLink } from '../components/tooltip/ConceptLink'
+import { ProblemSet } from '../components/content/ProblemSet'
+import { ChapterBridge } from '../components/content/ChapterBridge'
+import { RDBandwidthWidget } from '../components/widgets/RDBandwidthWidget'
 
 export default function Ch18() {
   return (
@@ -13,9 +16,11 @@ export default function Ch18() {
       {/* ── Independence notice ── */}
       <div className="bg-slate-50 dark:bg-slate-800/40 border border-slate-300 dark:border-slate-600 rounded-lg p-4 my-4 text-sm">
         <p className="font-semibold">
-          Independently authored. Aligned to the official course topic regression discontinuity design
-          (listed in the Week 9 calendar entry; no lecture number is given here). The lecture slides are
-          not reproduced here.
+          Independently authored. This chapter now follows the regression discontinuity sections of the official
+          course: lecture 19 lists RD as the example that puts the practical regression tools together, lecture 20
+          develops it (with the minimum legal drinking age example), and lecture 21 lists it among the control
+          strategies that come before instrumental variables. It is not endorsed by MIT, and the slides are not
+          reproduced; the lecture&apos;s example is described in our own words and credited to its published source.
         </p>
         <p className="mt-2">
           Every number in this chapter is either exact arithmetic on a small hypothetical table or the output of a
@@ -33,8 +38,19 @@ export default function Ch18() {
           <li>Explain how the bandwidth trades bias against variance, and run a bandwidth sensitivity check</li>
           <li>Diagnose manipulation of the running variable with a density check and a covariate balance check</li>
           <li>Explain why one global polynomial across the cutoff is not a safe default</li>
+          <li>Write the lecture&apos;s dummy-shift RD regression and its interacted version, and read the jump from each</li>
         </ul>
       </div>
+
+      <ChapterBridge
+        builtOn={[
+          { to: '/ch15', label: 'Ch 15: Nonparametric regression', why: 'Local linear fits and the bandwidth trade-off are the estimator RD uses at the cutoff.' },
+          { to: '/ch17', label: 'Ch 17: Regression practice and OVB', why: 'RD is a regression with a cutoff dummy and its interaction, designed so no omitted variable jumps at the cutoff.' },
+        ]}
+        leadsTo={[
+          { to: '/ch19', label: 'Ch 19: Instrumental variables', why: 'A fuzzy RD is an instrumental variables estimate with the cutoff as the instrument.' },
+        ]}
+      />
 
       {/* ── Prerequisites ── */}
       <h2>Before You Start</h2>
@@ -265,6 +281,8 @@ export default function Ch18() {
       </p>
 
       {/* ── 7. Failure cases ── */}
+      <RDBandwidthWidget />
+
       <h2>How the Method Goes Wrong</h2>
 
       <h3>Failure 1: Bias from curvature inside the window</h3>
@@ -422,6 +440,8 @@ export default function Ch18() {
           design.
         </li>
       </ol>
+
+      <ProblemSet chapterId="ch18" />
 
       <QuizSection chapterId="ch18" />
 

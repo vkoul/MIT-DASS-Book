@@ -5,6 +5,10 @@ import { KeyTakeaways } from '../components/content/KeyTakeaways'
 import { DecisionScenario } from '../components/content/DecisionScenario'
 import { QuizSection } from '../components/content/QuizSection'
 import { ConceptLink } from '../components/tooltip/ConceptLink'
+import { ProblemSet } from '../components/content/ProblemSet'
+import { ChapterBridge } from '../components/content/ChapterBridge'
+import { RunningCase } from '../components/content/RunningCase'
+import { datasetStats as S } from '../data/datasets/stats'
 
 export default function Ch21() {
   return (
@@ -14,8 +18,12 @@ export default function Ch21() {
       <div className="bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-500 p-4 rounded-r-lg">
         <p className="text-sm text-amber-900 dark:text-amber-200">
           <strong>Independently authored.</strong> Aligned to the official course topic Principles of data
-          visualization (Week 10 calendar entry). The lecture slides are not reproduced here. All examples
-          are either synthetic, with a stated data-generating process, or clearly labelled hypothetical.
+          visualization (Week 10 calendar entry). The Week 10 slides are not on OCW, so this chapter follows
+          the visualization topics in the published slides of Lecture 16 (displaying one distribution,
+          comparing distributions across groups, showing a joint distribution) and adds standard practice for
+          honest comparisons and uncertainty. Lecture slides are not reproduced, and this is not an official MIT
+          text. All examples are either synthetic, with a stated data-generating process, or clearly labelled
+          hypothetical.
         </p>
       </div>
 
@@ -31,11 +39,23 @@ export default function Ch21() {
         </ul>
       </div>
 
+      <ChapterBridge
+        builtOn={[
+          { to: '/ch5', label: 'Ch 5: Exploratory Data Analysis', why: 'Histograms, density estimates, ECDFs and box plots are the raw material of every chart in this chapter.' },
+          { to: '/ch13', label: 'Ch 13: Confidence Intervals, Hypothesis Tests, and Power', why: 'An error bar is a confidence interval drawn on a picture, so it inherits every assumption of that interval.' },
+        ]}
+        leadsTo={[
+          { to: '/ch22', label: 'Ch 22: Machine Learning for Prediction', why: 'Reporting a predictor honestly means showing held-out error, baselines and subgroup errors: the same discipline applied to models.' },
+        ]}
+      />
+
       {/* ── Prerequisites ── */}
       <h2>Prerequisites</h2>
       <p>
         This module assumes the summary statistics and histograms from earlier chapters (ch1 to ch5),
-        the idea of a sample mean and its standard error from ch11, and the notion of a
+        the idea of a sample mean and its{' '}
+        <ConceptLink conceptId="clt-standard-error">standard error</ConceptLink> from ch11, the{' '}
+        <ConceptLink conceptId="inf-confidence-interval">confidence interval</ConceptLink> from ch13, and the notion of a
         {' '}<ConceptLink conceptId="correlation-vs-causation">correlation</ConceptLink> that is not a causal effect (ch1).
         The new ideas here are about presentation, but every presentation rests on an estimand, so the
         statistical content is never far away.
@@ -116,6 +136,15 @@ export default function Ch21() {
         look nearly identical, and that is the honest picture.
       </p>
 
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: a bar is a ruler, and a ruler must start at zero.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> Two people 180 cm and 184 cm tall, photographed against a wall whose bottom 170 cm is cropped away: the taller one looks 40% taller.</li>
+          <li><strong>Why it works.</strong> Cutting the axis at L subtracts the same amount from both lengths, and subtracting a constant from both parts of a ratio pushes it away from 1, so small gaps look huge.</li>
+          <li><strong>Common mistake.</strong> &ldquo;The axis labels are correct, so the chart is fine.&rdquo; Counterexample: 100 and 104 on a baseline of 98 are labelled correctly and still look three times different.</li>
+        </ul>
+      </div>
+
       <ExpandableReading title="When a non-zero baseline is acceptable">
         <p>
           A line chart of a quantity that moves over time does not need a zero baseline, because the
@@ -134,6 +163,23 @@ export default function Ch21() {
         larger quantity. When you encode a value by area, scale the area in proportion to the value, which
         means scaling the radius by the square root of the ratio.
       </p>
+
+      <RunningCase dataset="household" title="Urban and rural incomes on a cropped axis">
+        <p>
+          Mean monthly income is {S.household.incomeUrban.mean} for urban households and{' '}
+          {S.household.incomeRural.mean} for rural ones, a true ratio of about 1.98. Drawn as bars on an axis that
+          starts at 500, the lengths are 708.7 and 110.6, so the urban bar looks about 6.4 times as tall. On a zero
+          baseline it looks about twice as tall, which is the truth.
+        </p>
+        <p>
+          A second choice hides inside the bars: overall mean income is {S.household.income.mean} while the median
+          is {S.household.income.median}, because income has a long right tail (Chapter 5). Overlaid{' '}
+          <ConceptLink conceptId="empirical-cdf">empirical CDFs</ConceptLink> on a log scale show the whole urban
+          and rural distributions, not one summary of each. <strong>What it cannot show:</strong> the gap describes
+          who lives where; it is not the effect of moving to a town (Chapter 1), and the synthetic numbers describe
+          no real place.
+        </p>
+      </RunningCase>
 
       {/* ── Uncertainty ── */}
       <h2>Showing Uncertainty: Estimand, Estimator, Estimate</h2>
@@ -175,6 +221,15 @@ export default function Ch21() {
         The interval excludes zero, so the difference is distinguishable from no difference at the 95% level.
       </p>
 
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: the uncertainty of a gap is less than the sum of the two uncertainties.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> Two independent measurement errors rarely push the gap the same way at full strength; usually they partly cancel.</li>
+          <li><strong>Why it works.</strong> For independent means the variance of a difference is the sum of the variances (the variance of a sum from Chapter 9), so standard errors combine like the sides of a right triangle: <MathBlock inline math="\sqrt{0.1^2 + 0.1^2} \approx 0.141" />, not 0.2.</li>
+          <li><strong>Common mistake.</strong> Adding the standard errors. With 0.1 and 0.1 the sum 0.2 would give <MathBlock inline math="0.3 \pm 0.392" />, an interval that wrongly includes zero.</li>
+        </ul>
+      </div>
+
       <h3>Why overlapping intervals mislead</h3>
       <p>
         Now draw each group's own 95% interval. Each has half-width <MathBlock inline math="1.96 \times 0.1 = 0.196" />.
@@ -197,6 +252,95 @@ export default function Ch21() {
           labelled "error bars" is ambiguous until the label says which. Standard deviations describe the spread
           of individual observations. Standard errors describe the uncertainty about a mean. Intervals are
           standard errors scaled to a stated coverage level. Put the definition in the caption, every time.
+        </p>
+      </ExpandableReading>
+
+      <h3>Which standard error belongs on the bar</h3>
+      <p>
+        An error bar is only as honest as the standard error behind it. If the data were sampled or randomized
+        in clusters, the bar must use a{' '}
+        <ConceptLink conceptId="reg-clustered-se">clustered standard error</ConceptLink>; otherwise it shows the
+        uncertainty of a study with far more independent units than the one actually run. The design effect from
+        Chapter 20 (<ConceptLink conceptId="des-icc-clustering">intra-cluster correlation</ConceptLink>) tells you
+        how much too narrow the naive bar is.
+      </p>
+
+      <RunningCase dataset="rct" title="Drawing the Reading Boost effect with the right error bar">
+        <p>
+          The estimated intention-to-treat effect is {S.rct.ittObserved} points. With the naive standard error
+          ({S.rct.ittSeNaive}) its 95% interval is about (2.88, 4.48); with the standard error clustered by school
+          ({S.rct.ittSeCluster}) it is about (1.59, 5.76). The naive bar is only about 38% as wide as the honest
+          one. Adjusting for baseline scores gives {S.rct.ittWithBaseline} with clustered standard error{' '}
+          {S.rct.ittWithBaselineSeCluster}, an interval of about (2.57, 4.17): precision bought by design, not by
+          ignoring clustering.
+        </p>
+        <p>
+          <strong>Honest figure:</strong> one dot per estimator (unadjusted, baseline-adjusted) with clustered 95%
+          intervals and a reference line at zero, captioned &ldquo;95% CI, clustered by school; synthetic
+          data&rdquo;. <strong>What it cannot show:</strong> the estimate uses stayers only, and weaker treated
+          students left the study more often (Chapter 14); no error bar captures that bias.
+        </p>
+      </RunningCase>
+
+      {/* ── Distributions (Lecture 16 topics) ── */}
+      <h2>Showing Distributions, Not Just Summaries</h2>
+      <p>
+        A mean with an interval answers one question. Often the reader needs the whole distribution, and the
+        lecture on exploratory analysis (Lecture 16) starts from exactly this point: before modelling
+        observational data, look at it. Three displays recur.
+      </p>
+      <ul>
+        <li>
+          <strong>One continuous variable across a few groups.</strong> Overlay the{' '}
+          <ConceptLink conceptId="kernel-density-estimation">density estimates</ConceptLink>, overlay the empirical
+          CDFs, or put <ConceptLink conceptId="boxplot">box plots</ConceptLink> side by side. The lecture&apos;s
+          example compares the shot distances of two basketball players this way. Densities show shape, ECDFs make
+          dominance visible (one curve lying everywhere to the right of the other), and box plots fit many groups on
+          one row.
+        </li>
+        <li>
+          <strong>A formal check of what the ECDF picture shows.</strong> The lecture pairs overlaid ECDFs with the
+          Kolmogorov-Smirnov statistic, the largest vertical gap between the two empirical CDFs,{' '}
+          <MathBlock inline math="D_{nm} = \max_x |F_n(x) - G_m(x)|" />, and a one-sided version (drop the absolute
+          value) for first-order stochastic dominance. The test belongs with the nonparametric methods of Chapter 15;
+          for display, the point is that the biggest gap you see on the ECDF plot is the test statistic.
+        </li>
+        <li>
+          <strong>Two continuous variables at once.</strong> A{' '}
+          <ConceptLink conceptId="joint-distribution">joint distribution</ConceptLink> needs a two-dimensional
+          display: a scatter plot when points are few, a two-dimensional histogram or heat map (counts per small
+          square) when they are many. The lecture&apos;s example plots shot attempts by distance from the baseline
+          and distance from the midline; the 2D histogram looks like a map of the court and reveals bunching just
+          behind the three-point line, which neither one-dimensional histogram shows. A scatter plot with a{' '}
+          <ConceptLink conceptId="np-kernel-smoothing">smoothed conditional mean</ConceptLink> drawn through it is
+          the usual bridge from pictures to regression (Chapter 15).
+        </li>
+      </ul>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: marginals are shadows of the joint distribution.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> Shine a light from the side on a ring of shots taken along an arc: the shadow on each wall is a smear, and the arc is gone.</li>
+          <li><strong>Why it works.</strong> Each marginal sums the joint over the other variable (Chapter 6), so any structure that depends on the combination of the two, such as a curve of equal distance, is averaged away.</li>
+          <li><strong>Common mistake.</strong> Concluding &ldquo;nothing interesting&rdquo; from two separate histograms. Counterexample: points spread evenly on a circle have smooth U-shaped marginals, yet every point is exactly the same distance from the centre.</li>
+        </ul>
+      </div>
+
+      <ExpandableReading title="Deep dive: overplotting, bins and log scales">
+        <p>
+          With thousands of points a scatter plot becomes a solid blob, and the eye can no longer judge where the
+          mass is. Three remedies: make points small and partly transparent, replace them by counts in small
+          squares or hexagons (a 2D histogram), or draw density contours. Each needs a resolution choice, the
+          two-dimensional version of the{' '}
+          <ConceptLink conceptId="histogram-binning">bin width</ConceptLink> choice from Chapter 5: too coarse hides
+          the three-point bunching, too fine turns it into noise.
+        </p>
+        <p>
+          For skewed positive variables such as income, a log axis spreads out the crowded low end and turns
+          ratios into equal distances: an income ratio of about 2 becomes a shift of about 0.69 on the natural-log
+          scale, wherever it occurs. Label the axis in original units (100, 1,000, 10,000) so readers do not have to
+          exponentiate in their heads, and never draw bars on a log axis, since a log scale has no zero to start
+          from.
         </p>
       </ExpandableReading>
 
@@ -239,6 +383,40 @@ export default function Ch21() {
         ]}
       />
 
+      <RunningCase dataset="labor" title="Showing every bandwidth of the scholarship discontinuity">
+        <p>
+          The jump in log wage at the scholarship cutoff (test score 70) is estimated at {S.labor.rd.h5.jump},{' '}
+          {S.labor.rd.h10.jump} and {S.labor.rd.h20.jump} with bandwidths 5, 10 and 20, with standard errors{' '}
+          {S.labor.rd.h5.se}, {S.labor.rd.h10.se} and {S.labor.rd.h20.se}. The 95% intervals are about
+          (&minus;0.068, 0.213), (0.039, 0.250) and (0.036, 0.199). A dot plot of all three, bandwidth on the
+          horizontal axis and a line at zero, shows at a glance that the estimates agree and that the narrowest{' '}
+          <ConceptLink conceptId="rd-bandwidth">bandwidth</ConceptLink> is the noisiest. Because the data are
+          synthetic we know the true effect, {S.labor.trueDgp.scholarshipTotalEffect}, and all three intervals
+          contain it.
+        </p>
+        <p>
+          <strong>What it cannot show:</strong> the figure says nothing about workers far from a score of 70, and
+          showing only the largest estimate, 0.1446, would be a specification-level winner&apos;s curse (Problem 6).
+        </p>
+      </RunningCase>
+
+      <ExpandableReading title="Deep dive: anatomy of an honest results figure">
+        <p>
+          A results figure should be readable without the text around it. A checklist: (1) the title states the
+          finding in words; (2) the axes name the quantity and its units, including log points versus percent; (3)
+          the estimand is clear, for example &ldquo;intention-to-treat effect on endline score&rdquo;; (4) every
+          interval states its level and its standard error (&ldquo;95% CI, clustered by school&rdquo;); (5) a
+          reference line marks zero or the policy-relevant threshold; (6) sample sizes and the data source appear in
+          the caption; (7) every specification that was run is shown, or the caption says where the others are.
+        </p>
+        <p>
+          Item 7 connects display to research practice: a{' '}
+          <ConceptLink conceptId="des-pre-analysis-plan">pre-analysis plan</ConceptLink> (Chapter 20) fixes the
+          headline specification before the data arrive, so the figure cannot be chosen after seeing which version
+          looks best.
+        </p>
+      </ExpandableReading>
+
       {/* ── Failure cases ── */}
       <h2>How Charts Go Wrong</h2>
       <p>
@@ -277,6 +455,16 @@ export default function Ch21() {
           distinguishable.
         </li>
       </ul>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: the tallest bar in a ranked chart is partly luck.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> Twenty schools of identical true quality: whichever had a lucky year tops the league table.</li>
+          <li><strong>Why it works.</strong> Each estimate is unbiased, but the top one is the maximum of noisy draws, an{' '}
+            <ConceptLink conceptId="order-statistic">order statistic</ConceptLink>. The largest of 20 standard normals averages about 1.87, so the winner sits about 1.87 standard errors above the truth.</li>
+          <li><strong>Common mistake.</strong> Reading the winner&apos;s estimate as its true value. Counterexample: even with only two equal groups and standard error 0.3, the winner averages about 0.17 above the truth (Problem 7).</li>
+        </ul>
+      </div>
 
       <h3>Where a display fails and why</h3>
       <p>
@@ -328,6 +516,8 @@ export default function Ch21() {
         <li>A chart encodes a value by the area of a circle, and the value doubles. By what factor does the area change, and how should the radius change instead?</li>
         <li>Name one accessibility fix for a categorical chart that uses red and green lines, and say how you would check that the fix works.</li>
       </ol>
+
+      <ProblemSet chapterId="ch21" />
 
       <QuizSection chapterId="ch21" />
     </ChapterLayout>

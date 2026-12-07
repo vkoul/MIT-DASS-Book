@@ -32,6 +32,9 @@ const Flashcards = lazy(() => import('./pages/Flashcards'))
 const ConceptMap = lazy(() => import('./pages/ConceptMap'))
 const CaseStudies = lazy(() => import('./pages/CaseStudies'))
 const Home = lazy(() => import('./pages/Home'))
+const Datasets = lazy(() => import('./pages/Datasets'))
+const MockExam = lazy(() => import('./pages/MockExam'))
+const MockExamIndex = lazy(() => import('./pages/MockExam').then(m => ({ default: m.MockExamIndex })))
 
 const Loading = () => (
   <div className="p-8 text-gray-400 flex items-center justify-center min-h-[50vh]">
@@ -73,6 +76,9 @@ function App() {
             <Route path="/flashcards" element={<Flashcards />} />
             <Route path="/map" element={<ConceptMap />} />
             <Route path="/case-studies" element={<CaseStudies />} />
+            <Route path="/datasets" element={<Datasets />} />
+            <Route path="/mock-exam" element={<MockExamIndex />} />
+            <Route path="/mock-exam/:id" element={<MockExam />} />
           </Routes>
         </Suspense>
       </AppShell>

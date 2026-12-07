@@ -33,6 +33,8 @@ export const searchIndex: SearchEntry[] = [
   { title: 'Flashcards', path: '/flashcards', type: 'resource', keywords: ['review', 'flashcards', 'study'] },
   { title: 'Case Studies', path: '/case-studies', type: 'resource', keywords: ['examples', 'cases', 'applications'] },
   { title: 'Concept Map', path: '/map', type: 'resource', keywords: ['prerequisites', 'graph', 'map'] },
+  { title: 'Running Datasets', path: '/datasets', type: 'resource', keywords: ['dataset', 'data', 'codebook', 'csv', 'household', 'rct', 'wages'] },
+  { title: 'Mock Final Exams', path: '/mock-exam', type: 'resource', keywords: ['exam', 'mock', 'practice', 'final', 'solutions'] },
 ]
 
 export function search(query: string): SearchEntry[] {

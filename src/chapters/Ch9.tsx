@@ -5,6 +5,10 @@ import { KeyTakeaways } from '../components/content/KeyTakeaways'
 import { DecisionScenario } from '../components/content/DecisionScenario'
 import { QuizSection } from '../components/content/QuizSection'
 import { ConceptLink } from '../components/tooltip/ConceptLink'
+import { ProblemSet } from '../components/content/ProblemSet'
+import { ChapterBridge } from '../components/content/ChapterBridge'
+import { RunningCase } from '../components/content/RunningCase'
+import { datasetStats as S } from '../data/datasets/stats'
 
 export default function Ch9() {
   return (
@@ -22,6 +26,18 @@ export default function Ch9() {
           <li>Interpret covariance and correlation, and use the Markov and Chebyshev inequalities</li>
         </ul>
       </div>
+
+      <ChapterBridge
+        builtOn={[
+          { to: '/ch6', label: 'Ch 6: Joint, marginal and conditional distributions', why: 'Conditional expectation and covariance are averages taken over the joint and conditional distributions built there.' },
+          { to: '/ch8', label: 'Ch 8: Expectation and summary features', why: 'This chapter extends the single-variable expectation of Chapter 8 to functions, conditional means and pairs of variables.' },
+        ]}
+        leadsTo={[
+          { to: '/ch11', label: 'Ch 11: Sampling distributions', why: 'The variance of a sum gives the variance of a sample mean, σ²/n, and the design effect of clustered samples.' },
+          { to: '/ch16', label: 'Ch 16: The linear model', why: 'The regression preview here, β = Cov(X, Y)/Var(X), becomes the population target of OLS.' },
+          { to: '/ch17', label: 'Ch 17: Omitted variable bias', why: 'The bias formula is a covariance between the included regressor and the omitted one.' },
+        ]}
+      />
 
       {/* ── 1. Moments of a Function of a Random Variable ── */}
       <h2>Moments of a Function of a Random Variable</h2>
@@ -48,6 +64,22 @@ export default function Ch9() {
         <ConceptLink conceptId="expectation-of-function">expectation of a function of X</ConceptLink>.
         For a discrete X, the integral becomes a sum over the possible values of X.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: average the transformed values, weighted by how likely X is</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> X is a die roll and you are paid X². You do not need the distribution of the
+          payoff; just list each face, square it, and weight by 1/6: (1 + 4 + 9 + 16 + 25 + 36)/6 ≈ 15.17.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it works:</strong> every outcome of X produces exactly one value of g(X), so summing g(x)
+          over the outcomes of X, with their probabilities, counts every value of Y with the right total weight.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> E(g(X)) = g(E(X)). For the die, E(X)² = 3.5² = 12.25, not 15.17. The two
+          agree only when g is linear (Jensen&apos;s inequality, met in Chapter 7, says which way the gap goes).
+        </p>
+      </div>
 
       {/* ── 2. The St. Petersburg Paradox ── */}
       <h2>A Classic Example: The St. Petersburg Paradox</h2>
@@ -123,6 +155,24 @@ export default function Ch9() {
         behaves linearly even when variables are tangled together.
       </p>
 
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: the average of a total is the total of the averages</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> a household&apos;s income is the sum of two earners&apos; incomes. If one earns
+          600 on average and the other 400, the household earns 1,000 on average, whether or not the two incomes
+          rise and fall together.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it works:</strong> E(X + Y) is a single sum (or integral) over the joint distribution of
+          (x + y) times its probability. Split it into the x part and the y part; each piece collapses to a
+          marginal mean. Nothing in that step uses independence.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> extending this to products. If X is a fair coin (0/1) and Y = X, then
+          E(XY) = E(X²) = 0.5, but E(X)E(Y) = 0.25. The product rule needs independence.
+        </p>
+      </div>
+
       {/* ── 4. Variance ── */}
       <h2>Variance: Measuring Spread</h2>
 
@@ -156,10 +206,28 @@ export default function Ch9() {
         Property 3 has an intuitive reading. If you shift a distribution, its spread stays the same.
         If you shrink or stretch it by a factor a, the variance changes by the square of that factor.
         Property 6 is often the quickest way to compute a variance by hand, because E(X²) and E(X)
-        are usually easier to get than the squared deviations.
+        are usually easier to get than the squared deviations. Property 5 is the workhorse of Chapter 11:
+        with n independent draws of variance σ², the sample mean has variance n · σ²/n² = σ²/n.
       </p>
 
       <MathBlock math="\text{Var}(aX + b) = a^2 \, \text{Var}(X)" />
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: variance is the average squared distance from the center</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> convert incomes from dollars to cents (a = 100). Every distance from the mean
+          becomes 100 times longer, so every squared distance becomes 10,000 times larger. Adding a bonus of 50 to
+          everyone (b = 50) moves the center too, so no distance changes.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it works:</strong> (aX + b) − E(aX + b) = a(X − μ). The b cancels, and squaring turns a into a².
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> Var(X − Y) = Var(X) − Var(Y). With X and Y independent and each of
+          variance 4, that gives 0, as if the difference were certain. In fact Var(X − Y) = 4 + 4 = 8: subtracting
+          a noisy quantity adds noise.
+        </p>
+      </div>
 
       <p>
         Variance is measured in squared units, which can be awkward to interpret. So we also define
@@ -219,6 +287,24 @@ export default function Ch9() {
         how useful it is. The worked example below should help make it concrete.
       </p>
 
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: the overall average is a weighted average of group averages</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> a school has two classes. Class A (30 pupils) averages 70 and class B (10
+          pupils) averages 90. The school average is 0.75 × 70 + 0.25 × 90 = 75. E(Y | X) is the class average,
+          and the outer E weights each class by its share.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it works:</strong> the joint probability factors as f(x, y) = f(y | x) f(x) (Chapter 6).
+          Summing y f(y | x) over y first gives E(Y | X = x); then summing over x with weights f(x) gives the
+          plain double sum that defines E(Y).
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> averaging the group means with equal weights. Here (70 + 90)/2 = 80, not
+          75. The weights must be the probabilities (or shares) of the groups.
+        </p>
+      </div>
+
       {/* ── 6. Worked Example ── */}
       <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-lg p-4 my-4">
         <p className="font-semibold text-indigo-800 dark:text-indigo-200 mb-3">Worked Example: Patents and Commercial Successes</p>
@@ -266,6 +352,45 @@ export default function Ch9() {
         to the total variance of Y. In the incubator example, the first term is 0.08 and the second
         is 0.32, and they add to 0.40.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: total spread = spread of the group means + average spread inside groups</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> heights of adults. Part of the variation is that the average man and the
+          average woman differ (between); the rest is that people of the same sex differ from each other (within).
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it works:</strong> write Y − μ = [Y − E(Y | X)] + [E(Y | X) − μ]. Square and take expectations.
+          The cross term is zero, because given X the first bracket averages to zero while the second is fixed. What
+          remains are the within piece E(Var(Y | X)) and the between piece Var(E(Y | X)).
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> reporting only the average within-group variance. In the incubator
+          example that is 0.32, which misses the 0.08 that comes from N itself being random. Problem 6 below
+          shows a case where the forgotten between term is most of the risk.
+        </p>
+      </div>
+
+      <RunningCase dataset="household" title="How much of the spread in log income lies between villages?">
+        <p>
+          The Riverton survey has 40 villages of 50 households. Splitting the variance of log income (computed from
+          the full incomes of all 2,000 households) by village:
+        </p>
+        <MathBlock math={`\\underbrace{${S.household.logIncomeVariance.total}}_{\\text{Var}(\\log y)} = \\underbrace{${S.household.logIncomeVariance.betweenVillages}}_{\\text{between villages}} + \\underbrace{${S.household.logIncomeVariance.withinVillages}}_{\\text{within villages}}`} />
+        <p>
+          So about {Math.round(100 * S.household.logIncomeVariance.betweenVillages / S.household.logIncomeVariance.total)}% of
+          the spread is between villages. Knowing a household&apos;s village predicts a good part of its log income.
+          The same split for savings accounts by urban status (Problem 4 below, from the CSV) is very different:
+          the account rate is 47.25% in towns and 25.17% in the countryside, yet the between term is only about
+          5% of the variance, because a 0/1 outcome carries a lot of unavoidable within-group noise.
+        </p>
+        <p>
+          <strong>What it cannot show:</strong> why villages differ. Village membership bundles urban status,
+          schooling and a village effect, and the decomposition does not separate them. It also says nothing about
+          real Riverton households: the data are synthetic. Chapter 11 turns the between share into the design
+          effect of sampling whole villages.
+        </p>
+      </RunningCase>
 
       <ExpandableReading title="An intuition for the Law of Total Variance">
         <p>
@@ -321,6 +446,45 @@ export default function Ch9() {
       </ol>
 
       <MathBlock math="\text{Var}(X + Y) = \text{Var}(X) + \text{Var}(Y) + 2\,\text{Cov}(X, Y)" />
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: covariance asks whether X and Y are on the same side of their means at the same time</p>
+        <p className="text-sm mt-1">
+          <strong>Picture:</strong> plot workers by schooling and wage, and draw a cross through the two means.
+          Points in the upper-right and lower-left quadrants make (X − μX)(Y − μY) positive; points in the other
+          two make it negative. Covariance is the average of these signed rectangles.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Why it works:</strong> the product is large and positive only when both deviations are large and
+          share a sign, so a positive average means the variables tend to move together. Dividing by σXσY removes the
+          units, which is why ρ lies in [−1, 1] and does not change if you measure wages in cents.
+        </p>
+        <p className="text-sm mt-1">
+          <strong>Common mistake:</strong> reading the size of a covariance as strength. Cov(height, weight) is 100
+          times larger in centimetres than in metres, yet the relationship is the same; compare correlations instead.
+          And ρ = 0 does not mean independence (see the X and X² example below).
+        </p>
+      </div>
+
+      <RunningCase dataset="labor" title="Schooling and ability move together">
+        <p>
+          The Labor Market Study includes each worker&apos;s ability, which real data almost never record. In the
+          3,000 workers, Cov(educ, ability) ≈ 1.115 and Var(educ) ≈ 4.0 (SD {S.labor.educ.sd} years), so the
+          correlation is about 0.57 and the regression-preview slope of ability on schooling is
+        </p>
+        <MathBlock math={`\\beta = \\frac{\\text{Cov}(\\text{educ}, \\text{ability})}{\\text{Var}(\\text{educ})} \\approx ${S.labor.abilityOnEduc}`} />
+        <p>
+          Each extra year of schooling goes with about 0.28 SD more ability. That covariance is what Chapter 17
+          uses: a wage regression on schooling alone absorbs ability&apos;s effect, and the short slope{' '}
+          {S.labor.shortRegression.slope} exceeds the long slope {S.labor.longRegression.slopeEduc} by{' '}
+          {S.labor.longRegression.slopeAbility} × {S.labor.abilityOnEduc} ≈ {S.labor.ovbIdentity.gammaTimesDelta}.
+        </p>
+        <p>
+          <strong>What it cannot show:</strong> the covariance is symmetric and says nothing about direction; it does
+          not tell us whether schooling raises ability or able people stay longer in school. The data are synthetic,
+          built with a known positive link.
+        </p>
+      </RunningCase>
 
       <h3>A Preview of Regression</h3>
 
@@ -468,6 +632,8 @@ export default function Ch9() {
         <li>In the incubator example, why does the Law of Total Variance have two terms, and what does each one measure?</li>
         <li>Why does a correlation of ρ = 0 not necessarily imply that X and Y are independent? (Hint: think about what covariance captures and what it does not.)</li>
       </ol>
+
+      <ProblemSet chapterId="ch9" />
 
       <QuizSection chapterId="ch9" />
 

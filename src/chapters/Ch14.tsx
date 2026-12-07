@@ -5,6 +5,7 @@ import { KeyTakeaways } from '../components/content/KeyTakeaways'
 import { DecisionScenario } from '../components/content/DecisionScenario'
 import { QuizSection } from '../components/content/QuizSection'
 import { ConceptLink } from '../components/tooltip/ConceptLink'
+import { ProblemSet } from '../components/content/ProblemSet'
 
 export default function Ch14() {
   return (
@@ -405,6 +406,8 @@ export default function Ch14() {
         <li>Describe one way attrition can break a randomized comparison, and one diagnostic that would reveal it.</li>
         <li>With four units and a sharp null, why is the smallest possible two-sided randomization p-value 2/6 in the worked example, and what does that tell you about the power of very small experiments?</li>
       </ol>
+
+      <ProblemSet chapterId="ch14" />
 
       <QuizSection chapterId="ch14" />
 

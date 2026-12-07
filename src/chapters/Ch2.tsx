@@ -5,6 +5,10 @@ import { KeyTakeaways } from '../components/content/KeyTakeaways'
 import { DecisionScenario } from '../components/content/DecisionScenario'
 import { QuizSection } from '../components/content/QuizSection'
 import { ConceptLink } from '../components/tooltip/ConceptLink'
+import { ChapterBridge } from '../components/content/ChapterBridge'
+import { RunningCase } from '../components/content/RunningCase'
+import { ProblemSet } from '../components/content/ProblemSet'
+import { datasetStats as S } from '../data/datasets/stats'
 
 export default function Ch2() {
   return (
@@ -22,6 +26,17 @@ export default function Ch2() {
           <li>Use conditional probability, the law of total probability, and Bayes’ theorem to update beliefs</li>
         </ul>
       </div>
+
+      <ChapterBridge
+        builtOn={[
+          { to: '/ch1', label: 'Ch 1: Data and causality', why: 'Random assignment, the device that makes experiments persuasive, is a probability statement; this chapter supplies the language.' },
+        ]}
+        leadsTo={[
+          { to: '/ch3', label: 'Ch 3: Random variables', why: 'Attaching numbers to outcomes turns these event probabilities into distributions such as the binomial and hypergeometric.' },
+          { to: '/ch13', label: 'Ch 13: Tests and intervals', why: 'A p-value is a conditional probability, and reading it correctly needs the same care as Bayes’ theorem.' },
+          { to: '/ch14', label: 'Ch 14: Experiments', why: 'Randomization is a probability device: each unit’s chance of treatment is known by design.' },
+        ]}
+      />
 
       {/* ── 1. Sample Spaces and Events ── */}
       <h2>Sample Spaces and Events</h2>
@@ -120,6 +135,15 @@ export default function Ch2() {
         otherwise we count the shared outcomes twice. This is the same logic as an inclusion-exclusion
         diagram with two circles.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: probability behaves like area on a square of size 1</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> Draw the sample space as a unit square and each event as a region. Area is never negative (axiom 1), the whole square has area 1 (axiom 2), and the area of non-overlapping regions adds up (axiom 3).</li>
+          <li><strong>Why the rules follow.</strong> A and Aᶜ split the square into two non-overlapping pieces, so their areas add to 1: P(Aᶜ) = 1 − P(A). The two circles A and B, added naively, cover the lens AB twice, so subtract it once.</li>
+          <li><strong>Common mistake.</strong> Adding probabilities of events that overlap. If P(rain) = 0.5 and P(wind) = 0.6, then P(rain or wind) is not 1.1 (impossible); it is 1.1 − P(both), which needs P(both) ≥ 0.1.</li>
+        </ul>
+      </div>
 
       {/* ── 3. Equally Likely Outcomes and Counting ── */}
       <h2>Counting in Equally Likely Sample Spaces</h2>
@@ -232,6 +256,31 @@ export default function Ch2() {
         non-vegetarian, which is 6 × 5 = 30. So the probability is <MathBlock inline math="30/55" />, about 0.55.
       </p>
 
+      <p>
+        The lecture also places 40 faculty members at random in 40 offices along a corridor and asks for the
+        chance that two particular people end up next door. All <MathBlock inline math="40!" /> orderings are
+        equally likely. Glue the two people into one block: the block and the other 38 people can be ordered in{' '}
+        <MathBlock inline math="39!" /> ways, and the pair can sit in 2 orders inside the block, so
+      </p>
+      <MathBlock math="P(\text{neighbours}) = \frac{2 \times 39!}{40!} = \frac{2}{40} = \frac{1}{20}" />
+      <p>
+        The pizza example generalizes. Choosing <MathBlock inline math="n" /> slips and asking for exactly{' '}
+        <MathBlock inline math="n_1" /> vegetarian and <MathBlock inline math="n_2" /> non-vegetarian toppings gives{' '}
+        <MathBlock inline math="\binom{6}{n_1}\binom{5}{n_2} / \binom{11}{n}" />. The lecture flags this as the seed of a
+        special distribution, the hypergeometric, and the basketball example below as the seed of the binomial; Chapter 3
+        and Chapter 10 develop both.
+      </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: counting works only when the things you count are equally likely</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>In one sentence.</strong> P(A) = n(A)/n(S) is a share of equally likely outcomes, like the share of tickets in a hat that win.</li>
+          <li><strong>Why it works.</strong> If all n(S) outcomes have the same probability, each has probability 1/n(S) (axioms 2 and 3), and adding over the n(A) outcomes in A gives n(A)/n(S).</li>
+          <li><strong>The order rule.</strong> Count ordered outcomes in both the numerator and the denominator, or unordered in both. Mixing the two is the most common counting error.</li>
+          <li><strong>Common mistake.</strong> Choosing a sample space whose outcomes are not equally likely. Listing two-dice totals 2, …, 12 and saying P(sum = 4) = 1/11 is wrong; the 36 ordered pairs are the equally likely outcomes, giving 3/36.</li>
+        </ul>
+      </div>
+
       <ExpandableReading title="Why do the two pizza methods differ? Replacement and order">
         <p>
           It is easy to mix up when to multiply and when to divide. A useful rule of thumb: count ordered
@@ -289,6 +338,15 @@ export default function Ch2() {
         The formula gives the right answer even when our gut says otherwise.
       </p>
 
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: independent means &ldquo;the news about B does not move A&rdquo;</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> On the unit square, B is independent of A when A takes up the same share of B as it does of the whole square. For the die, &ldquo;even&rdquo; is half of all faces and also half of the faces below 5.</li>
+          <li><strong>Why the product rule says this.</strong> Divide P(AB) = P(A)P(B) by P(B): the share of B that is also A, P(AB)/P(B), equals P(A). That is the conditional-probability version below.</li>
+          <li><strong>Common mistake.</strong> Treating &ldquo;disjoint&rdquo; as &ldquo;independent.&rdquo; Rolling a 1 and rolling a 2 are disjoint, and learning one happened tells you the other did not: P(AB) = 0 but P(A)P(B) = 1/36. A second mistake is checking only pairs when there are three or more events (Problem 7 shows pairs can pass while the triple fails).</li>
+        </ul>
+      </div>
+
       <p>
         Two more results complete the picture. If <MathBlock inline math="A" /> and <MathBlock inline math="B" /> are
         independent, then <MathBlock inline math="A" /> and <MathBlock inline math="B^{c}" /> are also independent.
@@ -341,6 +399,25 @@ export default function Ch2() {
         </p>
       </ExpandableReading>
 
+      <RunningCase dataset="rct" title="Who gets tutoring? Assignment probabilities in matched pairs">
+        <p>
+          The Reading Boost Trial has {S.rct.schools} schools sorted into 30 matched pairs of similar quality. In each
+          pair a fair coin decides which school is offered tutoring. That one design choice fixes every probability:
+        </p>
+        <ul className="list-disc list-inside space-y-1">
+          <li>Each school is treated with probability 1/2, and there are <MathBlock inline math="2^{30} \approx 1.07" /> billion equally likely assignments (multiplication rule).</li>
+          <li>Two schools in the same pair: &ldquo;school i treated&rdquo; and &ldquo;school j treated&rdquo; are disjoint (exactly one is treated), so they are strongly dependent.</li>
+          <li>Two schools in different pairs: separate coins, so the events are independent and P(both treated) = 1/4.</li>
+          <li>Without pairing (30 of 60 chosen at random), P(both treated) = (30/60)(29/59) ≈ 0.246, slightly dependent because the treated slots run out.</li>
+        </ul>
+        <p>
+          What this shows: because the researcher chose the coin, the probability of treatment is known exactly, not
+          estimated. That is what Chapter 14 means by randomization being a probability device. What it cannot show: a
+          fair coin guarantees balance only on average; whether this particular draw left the arms similar is checked in
+          the data (baseline means {S.rct.baselineMean.treated} versus {S.rct.baselineMean.control}). The data are synthetic.
+        </p>
+      </RunningCase>
+
       {/* ── 5. Conditional Probability ── */}
       <h2>Conditional Probability</h2>
 
@@ -373,6 +450,16 @@ export default function Ch2() {
         <MathBlock inline math="A" /> and <MathBlock inline math="B" /> are independent. So you can test independence
         by checking whether conditioning changes the probability.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: conditioning shrinks the world to B and rescales</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> Throw away every outcome outside B. What is left has total probability P(B), so divide by P(B) to make it sum to 1 again. P(A | B) is the share of that smaller world where A also happens.</li>
+          <li><strong>Example.</strong> One die, B = &ldquo;roll is at least 4&rdquo; = {'{'}4, 5, 6{'}'}. Given B, the chance of an even roll is 2/3 (4 and 6), up from 1/2.</li>
+          <li><strong>Why the formula.</strong> Within B, outcomes keep their relative weights; dividing P(AB) by P(B) is exactly that rescaling.</li>
+          <li><strong>Common mistake.</strong> Swapping the two sides. P(even | at least 4) = 2/3, but P(at least 4 | even) = 2/3 as well only by coincidence; in the Zika example below P(+ | Z) = 0.99 while P(Z | +) ≈ 0.019. The two are linked by Bayes&apos; theorem, not equal.</li>
+        </ul>
+      </div>
 
       {/* ── 6. Total Probability and Bayes’ Theorem ── */}
       <h2>Total Probability and Bayes’ Theorem</h2>
@@ -419,6 +506,9 @@ export default function Ch2() {
         Bayes’ theorem is a rule for reversing a conditional. We often know how likely evidence is given a
         hypothesis, <MathBlock inline math="P(\text{evidence} \mid \text{hypothesis})" />, but what we want is how
         likely the hypothesis is given the evidence. The example below shows why the difference matters enormously.
+        The same confusion returns in Chapter 13: a{' '}
+        <ConceptLink conceptId="inf-p-value">p-value</ConceptLink> is the probability of data this extreme given that
+        the null hypothesis is true, not the probability that the null is true given the data.
       </p>
 
       <div className="bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-500 p-4 rounded-r-lg my-4">
@@ -456,6 +546,36 @@ export default function Ch2() {
           is, and focusing only on the test’s accuracy, is called base rate neglect, and it is a very common error.
         </p>
       </ExpandableReading>
+
+      <RunningCase dataset="rct" title="Bayes with attendance: who were the students who came to tutoring?">
+        <p>
+          Half of the {S.rct.n} students are in treated schools. Tutoring attendance is {S.rct.attendance.treated} in
+          treated schools and {S.rct.attendance.control} in control schools. Pick a student at random and let T = treated school, A = attended.
+        </p>
+        <MathBlock math={`P(A) = (${S.rct.attendance.treated})(0.5) + (${S.rct.attendance.control})(0.5) \\approx 0.368`} />
+        <MathBlock math={`P(T \\mid A) = \\frac{(${S.rct.attendance.treated})(0.5)}{0.368} \\approx 0.93`} />
+        <p>
+          So 93% of attendees come from treated schools, while only 68% of treated students attend: P(T | A) and
+          P(A | T) answer different questions. Attendance and assignment are far from independent, since P(T | A) ≈ 0.93
+          is not P(T) = 0.5. (In the file, 883 students attended, 821 of them in treated schools.)
+        </p>
+        <p>
+          What this shows: knowing a student attended is strong evidence about their school&apos;s assignment, which is why
+          assignment can later serve as an instrument for attendance (Chapter 19). What it cannot show: anything about
+          whether tutoring raised scores. Students who chose to attend differ from those who did not, so comparing them
+          directly is the trap of Chapter 1 (Chapter 14 measures that gap). The data are synthetic.
+        </p>
+      </RunningCase>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: Bayes&apos; theorem weighs the evidence against how common the hypothesis was</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>In one sentence.</strong> Posterior = (how well the hypothesis predicts the evidence × how likely it was to begin with), divided by how likely the evidence is overall.</li>
+          <li><strong>Picture.</strong> Use counts, not percentages: out of 1000 people, about 1 true positive against about 50 false positives (the Zika example), so a positive is about 1 in 51.</li>
+          <li><strong>Why it works.</strong> P(AB) can be written two ways, P(B | A)P(A) and P(A | B)P(B); setting them equal and dividing by P(B) reverses the conditional. The law of total probability fills in P(B).</li>
+          <li><strong>Common mistake.</strong> Reporting the test&apos;s accuracy as the answer. A 90%-sensitive screen for a condition affecting 4% of children gives only about a 27% chance of the condition after a positive result (Problem 5).</li>
+        </ul>
+      </div>
 
       {/* ── 7. Decision Scenario ── */}
       <h2>Putting It Together</h2>
@@ -527,6 +647,8 @@ export default function Ch2() {
           probability under 2% when the prior probability is 1 in 1000.
         </li>
       </ol>
+
+      <ProblemSet chapterId="ch2" />
 
       <QuizSection chapterId="ch2" />
 

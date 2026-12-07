@@ -5,6 +5,10 @@ import { KeyTakeaways } from '../components/content/KeyTakeaways'
 import { DecisionScenario } from '../components/content/DecisionScenario'
 import { QuizSection } from '../components/content/QuizSection'
 import { ConceptLink } from '../components/tooltip/ConceptLink'
+import { ProblemSet } from '../components/content/ProblemSet'
+import { ChapterBridge } from '../components/content/ChapterBridge'
+import { RunningCase } from '../components/content/RunningCase'
+import { datasetStats as S } from '../data/datasets/stats'
 
 export default function Ch8() {
   return (
@@ -23,11 +27,21 @@ export default function Ch8() {
         </ul>
       </div>
 
+      <ChapterBridge
+        builtOn={[
+          { to: '/ch7', label: 'Ch 7: Functions of random variables', why: 'This chapter reuses the CDF method and the probability integral transformation, and the order statistics behind the auction model.' },
+        ]}
+        leadsTo={[
+          { to: '/ch9', label: 'Ch 9: Moments and conditional expectation', why: 'The mean introduced here is the first moment; Chapter 9 adds variance, covariance and conditional expectation.' },
+          { to: '/ch22', label: 'Ch 22: Prediction and simulation', why: 'Inverse-CDF draws are how simulation studies generate data from a model.' },
+        ]}
+      />
+
       {/* ── 1. Reversing the Probability Integral Transform ── */}
       <h2>Reversing the Probability Integral Transform</h2>
 
       <p>
-        Last lecture we saw the <ConceptLink conceptId="inverse-cdf-transform-sampling">probability integral transform</ConceptLink>,
+        Last lecture (Chapter 7) we saw the <ConceptLink conceptId="inverse-cdf-transform-sampling">probability integral transform</ConceptLink>,
         and we promised an example that runs in reverse. We start with a random variable that is
         uniform on the unit interval and transform it into something with a different shape.
         Suppose <MathBlock inline math="X \sim U[0,1]" /> and define
@@ -68,8 +82,18 @@ export default function Ch8() {
         Look familiar? This is the <em>exponential distribution</em>. We started with a uniform random variable and
         ended with an exponential one. Keeping <MathBlock inline math="\lambda" /> explicit, it is the exponential
         with rate <MathBlock inline math="\lambda" />; setting <MathBlock inline math="\lambda = 1" /> gives the simple
-        shape <MathBlock inline math="e^{-y}" />.
+        shape <MathBlock inline math="e^{-y}" />. Chapter 10 studies this distribution and its memoryless property in
+        detail.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: the log stretches the bottom of the unit interval into a long tail.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> With <MathBlock inline math="\lambda = 1" />, uniform draws between 0.37 and 1 (63% of them) map into [0, 1]; draws between 0.05 and 0.37 map into [1, 3]; the tiny draws below 0.05 produce every value above 3.</li>
+          <li><strong>Why it works.</strong> <MathBlock inline math="Y > y" /> happens exactly when <MathBlock inline math="X < e^{-\lambda y}" />, and a uniform is below a number with probability equal to that number, so <MathBlock inline math="P(Y > y) = e^{-\lambda y}" />.</li>
+          <li><strong>Common mistake.</strong> Forgetting the sign flip. <MathBlock inline math="-\log(X)/\lambda \le y" /> becomes <MathBlock inline math="X \ge e^{-\lambda y}" />, not <MathBlock inline math="X \le e^{-\lambda y}" />. The wrong direction gives <MathBlock inline math="F_Y(y) = e^{-\lambda y}" />, which falls from 1 toward 0 and so cannot be a CDF.</li>
+        </ul>
+      </div>
 
       <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-lg p-4 my-4">
         <p className="font-semibold text-indigo-800 dark:text-indigo-200 mb-2">Worked Example (illustrative numbers)</p>
@@ -99,6 +123,15 @@ export default function Ch8() {
         uniform on [0,1], then <MathBlock inline math="1 - X" /> is uniform on [0,1] too, so the two expressions produce
         the same distribution.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: a uniform draw is a percentile; the quantile function reads off the value at that percentile.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> Draw u = 0.9. Find the point where the CDF crosses 0.9 and report it. Repeat many times: 10% of draws land above the 90th percentile, as they should.</li>
+          <li><strong>Why it works.</strong> <MathBlock inline math="P(F^{-1}(U) \le x) = P(U \le F(x)) = F(x)" />, because F is increasing and U is uniform.</li>
+          <li><strong>Common mistake.</strong> Applying the CDF instead of its inverse. Feeding uniforms into F returns numbers in [0, 1], not draws from F; for the exponential, <MathBlock inline math="1 - e^{-\lambda u}" /> never exceeds 1, so long waits could never appear.</li>
+        </ul>
+      </div>
 
       <ExpandableReading title="Quantile functions, endpoints, and numerical hazards">
         <p>
@@ -136,6 +169,28 @@ export default function Ch8() {
         </p>
       </ExpandableReading>
 
+      <RunningCase dataset="household" title="Simulating household incomes from uniform draws">
+        <p>
+          In the Riverton Household Survey, 1,928 of {S.household.n} households report an income. The log of reported
+          income has mean 6.545 and standard deviation 0.598. Model log income as normal with those two numbers. The
+          quantile function is <MathBlock inline math="Q(u) = \exp\big(6.545 + 0.598\,\Phi^{-1}(u)\big)" />: turn u into a
+          standard normal quantile, rescale it (a linear map, Chapter 7), then exponentiate (an increasing map).
+        </p>
+        <p>
+          Plugging in u = 0.5 gives <MathBlock inline math="e^{6.545} \approx 696" />, against an observed median of 694.
+          u = 0.9 gives about 1,497, against an observed 90th percentile of about 1,507. A simulated sample of 100,000
+          uniforms passed through Q has mean about 832, matching the observed mean reported income of{' '}
+          {S.household.missingIncome.meanObserved}.
+        </p>
+        <p>
+          What this shows: two numbers and a uniform generator reproduce the shape of the reported incomes well. What it
+          cannot show: the incomes of the {S.household.missingIncome.count} households who refused. Refusals are more
+          common among the richest, so the simulated mean inherits the gap: the mean over all households is{' '}
+          {S.household.income.mean}, higher than any model fitted to reported incomes alone can see. The data are
+          synthetic.
+        </p>
+      </RunningCase>
+
       {/* ── 2. Moments: Summarizing a Distribution ── */}
       <h2>Summarizing a Distribution: Moments</h2>
 
@@ -169,6 +224,24 @@ export default function Ch8() {
         mean pulled to the right of its median. The lecture uses all three words, "mean," "expectation," and "expected
         value," interchangeably.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: three different answers to &ldquo;where is the middle?&rdquo;</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> The mode is the most common value, the median the value of the person in the middle of the line, the mean the balancing point.</li>
+          <li><strong>Why they differ.</strong> The median only counts how many values lie on each side; the mean also weighs how far away they are. A long tail moves the mean but barely moves the median.</li>
+          <li><strong>Common mistake.</strong> Assuming half the values exceed the mean. For an exponential, only <MathBlock inline math="e^{-1} \approx 37\%" /> exceed it.</li>
+        </ul>
+      </div>
+
+      <RunningCase dataset="household" title="Mean and median household income">
+        <p>
+          Across all households, mean monthly income is {S.household.income.mean} and median income is{' '}
+          {S.household.income.median}. The mean sits above the median because a minority of high incomes, mostly in the
+          urban villages, pulls the balancing point right, while the median only asks where the middle household is.
+          Neither number is &ldquo;the&rdquo; typical income; they answer different questions. Synthetic data.
+        </p>
+      </RunningCase>
 
       <ExpandableReading title="The mean as a balancing point">
         <p>
@@ -354,6 +427,15 @@ export default function Ch8() {
 
       <MathBlock math="E[\text{price}] = \int_0^1 N(N-1)(1-x)\,x^{N-2}\, x\, dx = N(N-1)\int_0^1 \left(x^{N-1} - x^{N}\right) dx = \frac{N-1}{N+1}" />
 
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: the winner pays what the runner-up was willing to pay.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> N uniform valuations split [0, 1] into N + 1 gaps of equal expected length 1/(N + 1). The highest sits on average at N/(N + 1), the second highest one gap lower, at (N - 1)/(N + 1).</li>
+          <li><strong>Why it works.</strong> The density of the second-highest counts the ways to put N - 2 valuations below x, one at x, and one above: <MathBlock inline math="N(N-1)\,x^{N-2}(1-x)" />.</li>
+          <li><strong>Common mistake.</strong> Using the highest valuation as the expected revenue. With N = 3 that gives 3/4 instead of 1/2, which would wrongly make the auction look far better than the posted price.</li>
+        </ul>
+      </div>
+
       <h3>Worked Example: Comparing Two Mechanisms</h3>
 
       <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-lg p-4 my-4">
@@ -515,6 +597,8 @@ export default function Ch8() {
           does the basic model leave them out?
         </li>
       </ol>
+
+      <ProblemSet chapterId="ch8" />
 
       <QuizSection chapterId="ch8" />
 

@@ -67,7 +67,17 @@ export const quiz: QuizQuestion[] = [
 export const flashcards: Flashcard[] = [
   {
     front: 'What is the omitted variable bias formula for the short-regression slope?',
-    back: 'Short slope = beta1 + beta2 times delta, where delta = Cov(x, z) / Var(x) is the slope from regressing the omitted z on x.',
+    back: 'Short slope alpha1 = beta1 + delta1 times beta2, where delta1 = Cov(X2, X1) / Var(X1) is the slope from regressing the omitted X2 on X1 (the auxiliary regression).',
+    chapter: 'ch17',
+  },
+  {
+    front: 'In Y = a + bD + gM + d(M x D), what is the treatment effect for men?',
+    back: 'b + d. The main effect b is the treatment effect for the reference group (women); d is the difference between the effects for men and women.',
+    chapter: 'ch17',
+  },
+  {
+    front: 'How are the t test and the F test related for a single restriction?',
+    back: 'F = t squared, and the F critical value is the squared t critical value, so the two-sided tests agree. One-sided tests need t, because squaring loses the sign.',
     chapter: 'ch17',
   },
   {
@@ -209,9 +219,15 @@ export const concepts: ConceptDefinition[] = [
 export const formulas: FormulaEntry[] = [
   {
     name: 'Omitted variable bias (short regression slope)',
-    tex: String.raw`\tilde{\beta}_1 = \beta_1 + \beta_2\,\frac{\operatorname{Cov}(x,z)}{\operatorname{Var}(x)}`,
+    tex: String.raw`\text{OVB} = \alpha_1 - \beta_1 = \delta_1 \beta_2, \qquad \delta_1 = \frac{\operatorname{Cov}(X_2,X_1)}{\operatorname{Var}(X_1)}`,
     chapter: 'Ch 17',
-    note: 'Assumes the long model is linear with E[e | x, z] = 0. The bias term is beta2 times the auxiliary slope delta.',
+    note: 'Lecture 20 notation: long model Y = b0 + b1 X1 + b2 X2 + E, short model slope alpha1, auxiliary regression of X2 on X1 with slope delta1. Holds exactly for OLS fits in any sample.',
+  },
+  {
+    name: 't statistic for a linear restriction',
+    tex: String.raw`T = \frac{R\hat\beta - c}{\sqrt{\hat\sigma^2 R (X^\top X)^{-1} R^\top}}`,
+    chapter: 'Ch 17',
+    note: 'For a single coefficient R picks one element. For one restriction F = T squared; one-sided tests need T.',
   },
   {
     name: 'HC0 sandwich variance of the OLS coefficients',

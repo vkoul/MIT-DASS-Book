@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ChapterLayout } from '../components/content/ChapterLayout'
 import { MathBlock } from '../components/content/MathBlock'
 import { ExpandableReading } from '../components/content/ExpandableReading'
@@ -5,6 +6,19 @@ import { KeyTakeaways } from '../components/content/KeyTakeaways'
 import { DecisionScenario } from '../components/content/DecisionScenario'
 import { QuizSection } from '../components/content/QuizSection'
 import { ConceptLink } from '../components/tooltip/ConceptLink'
+import { ProblemSet } from '../components/content/ProblemSet'
+import { ChapterBridge } from '../components/content/ChapterBridge'
+import { RunningCase } from '../components/content/RunningCase'
+import { datasetStats as S } from '../data/datasets/stats'
+
+function Intuition({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4 text-sm space-y-1">
+      <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: {title}</p>
+      {children}
+    </div>
+  )
+}
 
 export default function Ch19() {
   return (
@@ -13,9 +27,11 @@ export default function Ch19() {
       {/* ── Independence notice ── */}
       <div className="bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-500 p-4 rounded-r-lg text-sm">
         <p className="text-amber-800 dark:text-amber-200">
-          Independently authored. Aligned to the official course topic endogeneity, IV and
-          two-stage least squares, instrument validity (lecture 21). The lecture slides are not
-          reproduced here.
+          Independently authored, not endorsed by MIT. This chapter now follows the topics and
+          notation of lecture 21 (endogeneity and instrumental variables): the outcome{' '}
+          <MathBlock inline math="Y_i" />, the endogenous treatment <MathBlock inline math="A_i" />,
+          the instrument <MathBlock inline math="Z_i" />, the Wald estimate and two-stage least squares.
+          The lecture&apos;s examples are described in our own words; the slides are not reproduced.
         </p>
       </div>
 
@@ -28,8 +44,20 @@ export default function Ch19() {
           <li>Carry out a two-stage least squares (2SLS) calculation by hand with one instrument, and show that it equals the IV ratio</li>
           <li>Compute a first-stage F statistic and decide whether an instrument is weak</li>
           <li>Explain what an IV estimate identifies when the effect differs across people (a local average treatment effect)</li>
+          <li>Derive the Wald estimate from a randomized instrument, and state the three conditions that make an instrument valid</li>
         </ul>
       </div>
+
+      <ChapterBridge
+        builtOn={[
+          { to: '/ch14', label: 'Ch 14: Causality and randomized experiments', why: 'The ITT and the take-up gap from an experiment are the numerator and denominator of the Wald estimate.' },
+          { to: '/ch17', label: 'Ch 17: Regression inference and OVB', why: 'Omitted variable bias is the most common reason a regressor is endogenous, and IV is one way around it.' },
+          { to: '/ch18', label: 'Ch 18: Regression discontinuity', why: 'A fuzzy discontinuity is an instrument: the cutoff shifts take-up, and the jump ratio is a Wald estimate.' },
+        ]}
+        leadsTo={[
+          { to: '/ch20', label: 'Ch 20: Experimental design', why: 'Encouragement designs are built to be analysed with IV, and their power depends on the first stage.' },
+        ]}
+      />
 
       {/* ── Prerequisites ── */}
       <h2>Prerequisites</h2>
@@ -163,6 +191,49 @@ export default function Ch19() {
         Simultaneity, where <MathBlock inline math="y" /> also causes <MathBlock inline math="x" />, is a third source.
       </p>
 
+      <Intuition title="the regression slope gives credit to whatever travels with x">
+        <p>
+          <strong>Plain words.</strong> OLS cannot tell schooling apart from the ability that comes with it, so it credits
+          schooling with both.
+        </p>
+        <p>
+          <strong>Picture.</strong> Plot wages against schooling and colour each point by ability. High-ability workers sit
+          in the upper right. The fitted line is steep partly because of the colour pattern, not only because of schooling.
+        </p>
+        <p>
+          <strong>Why it works.</strong> The key step is substituting the model into the slope formula: the numerator
+          splits into <MathBlock inline math="\beta_1 \operatorname{Var}(x)" /> plus{' '}
+          <MathBlock inline math="\operatorname{Cov}(x,u)" />, and only the first piece is the effect.
+        </p>
+        <p>
+          <strong>Common mistake.</strong> &ldquo;A large sample fixes the bias.&rdquo; It does not: with{' '}
+          <MathBlock inline math="\operatorname{Cov}(x,u)/\operatorname{Var}(x) = 0.25" />, OLS converges to 2.25 however
+          many observations you collect. More data make it precisely wrong (OLS is not{' '}
+          <ConceptLink conceptId="est-consistency">consistent</ConceptLink> here).
+        </p>
+      </Intuition>
+
+      <h3>When control variables will not do it</h3>
+      <p>
+        The lecture opens from the regression <MathBlock inline math="Y_i = \beta_0 + \beta_1 X_{i1} + \beta_2 X_{i2} + \varepsilon_i" />.
+        Earlier chapters tried to get at causality by controlling for the right variables{' '}
+        <MathBlock inline math="X_{i2}" /> (the <ConceptLink conceptId="reg-omitted-variable-bias">omitted variable bias</ConceptLink>{' '}
+        logic of Chapter 17), by difference-in-differences, or by a regression discontinuity. Sometimes none of these works:
+        the needed controls are not measured, or the outcome itself plausibly affects the regressor. The lecture uses the word
+        <strong> endogeneity</strong> for this mutual relationship, when a reasonable case can be made in either direction. Its
+        examples: democracy and growth (does democracy raise growth, or do richer countries democratize?), health and exercise
+        (exercise improves health, but healthy people exercise more), crossword puzzles and cognitive decline (puzzles may
+        protect the mind, or people in decline stop doing them), and prices and quantities (each is determined jointly by
+        supply and demand).
+      </p>
+      <p>
+        Its running question is the benefit of education. Education correlates with knowledge, earnings, fertility and health,
+        but we cannot randomly assign years of school, because schooling is bound up with everything else about a person. What
+        we <em>can</em> randomize is a program that makes some people more likely to get education, such as a scholarship. If
+        the program has no direct effect on earnings, any effect it has on earnings must run through education. That is the
+        idea of an instrument.
+      </p>
+
       {/* ── 4. Instrument ── */}
       <h2>The Instrument: Relevance, Exclusion, and Independence</h2>
       <p>
@@ -203,6 +274,134 @@ export default function Ch19() {
         <MathBlock inline math="S_{zx} = \sum_i (z_i-\bar z)(x_i-\bar x)" />. The common factor of
         <MathBlock inline math="n" /> cancels, so the ratio of sums is the same as the ratio of covariances.
       </p>
+
+      <Intuition title="use only the part of x that the instrument moves">
+        <p>
+          <strong>Plain words.</strong> The instrument nudges schooling for reasons unrelated to ability; IV measures how
+          much wages move per unit of that nudge.
+        </p>
+        <p>
+          <strong>Picture.</strong> Workers who grew up far from a college get a bit less schooling, for reasons that have
+          nothing to do with their ability. If they also earn less, and distance has no other route to wages, the wage gap
+          per year of schooling lost is the effect of schooling.
+        </p>
+        <p>
+          <strong>Why it works.</strong> Taking the covariance with <MathBlock inline math="z" /> kills the error term,
+          because exclusion sets <MathBlock inline math="\operatorname{Cov}(z,u) = 0" />; what remains is{' '}
+          <MathBlock inline math="\beta_1" /> times <MathBlock inline math="\operatorname{Cov}(z,x)" />.
+        </p>
+        <p>
+          <strong>Common mistake.</strong> Treating a strong correlation between <MathBlock inline math="z" /> and{' '}
+          <MathBlock inline math="x" /> as evidence of validity. Parents&apos; education predicts schooling very well but
+          also affects wages through networks and ability, so it fails exclusion however strong the first stage.
+        </p>
+      </Intuition>
+
+      {/* ── Lecture notation: random assignment as an instrument ── */}
+      <h2>Random Assignment as an Instrument: the Wald Estimate</h2>
+      <p>
+        The lecture states IV in the language of experiments. Its notation, which we use from here on, is
+      </p>
+      <MathBlock math="Y_i = \alpha + \beta A_i + \varepsilon_i" />
+      <p>
+        where <MathBlock inline math="A_i" /> is a binary treatment (whether person <MathBlock inline math="i" /> goes to
+        secondary school), <MathBlock inline math="Y_i" /> is the outcome (earnings or a cognitive test score), and{' '}
+        <MathBlock inline math="Z_i" /> is 1 if the person was randomly offered the program. Compared with the first half of
+        this chapter, <MathBlock inline math="A_i" /> plays the role of <MathBlock inline math="x" />,{' '}
+        <MathBlock inline math="\beta" /> the role of <MathBlock inline math="\beta_1" />, and{' '}
+        <MathBlock inline math="\varepsilon_i" /> the role of <MathBlock inline math="u" />. Other texts often write{' '}
+        <MathBlock inline math="D_i" /> for the treatment. The formulation assumes the effect{' '}
+        <MathBlock inline math="\beta" /> is the same for everyone; we relax that below.
+      </p>
+      <p>
+        Two differences can be measured directly. The effect of the offer on participation is the{' '}
+        <strong>first stage</strong>, and the effect of the offer on the outcome is the <strong>reduced form</strong>:
+      </p>
+      <MathBlock math="\text{(1) } E[A_i \mid Z_i=1]-E[A_i \mid Z_i=0], \qquad \text{(2) } E[Y_i \mid Z_i=1]-E[Y_i \mid Z_i=0]" />
+      <p>
+        Take expectations of the model in each arm: <MathBlock inline math="E[Y_i \mid Z_i=z] = \alpha + \beta E[A_i \mid Z_i=z] + E[\varepsilon_i \mid Z_i=z]" />.
+        Subtracting the two arms gives
+      </p>
+      <MathBlock math="E[Y_i \mid Z_i=1]-E[Y_i \mid Z_i=0] = \beta\big(E[A_i \mid Z_i=1]-E[A_i \mid Z_i=0]\big) + \big(E[\varepsilon_i \mid Z_i=1]-E[\varepsilon_i \mid Z_i=0]\big)" />
+      <p>
+        If the last bracket is zero, divide by the first stage to obtain the <strong>Wald estimate</strong>, the reduced form
+        over the first stage:
+      </p>
+      <MathBlock math="\hat\beta = \frac{E[Y_i \mid Z_i=1]-E[Y_i \mid Z_i=0]}{E[A_i \mid Z_i=1]-E[A_i \mid Z_i=0]}" />
+      <p>
+        with sample means in place of expectations. It is the simplest IV estimator: with a binary{' '}
+        <MathBlock inline math="Z_i" />, <MathBlock inline math="\operatorname{Cov}(Z,Y)/\operatorname{Cov}(Z,A)" /> is exactly
+        this ratio of differences. The numerator is the <ConceptLink conceptId="exp-itt">intent-to-treat effect</ConceptLink>{' '}
+        of Chapter 14.
+      </p>
+
+      <h3>Three conditions for a good instrument</h3>
+      <ol className="list-decimal list-inside text-sm space-y-1">
+        <li>
+          <strong>First stage:</strong> <MathBlock inline math="Z" /> affects <MathBlock inline math="A" />, so the
+          denominator is not zero. Checkable in data.
+        </li>
+        <li>
+          <strong>Random, or as good as random:</strong> so the reduced form is the causal effect of{' '}
+          <MathBlock inline math="Z" /> on <MathBlock inline math="Y" />. Guaranteed when <MathBlock inline math="Z" /> is a{' '}
+          <ConceptLink conceptId="exp-random-assignment">randomized assignment</ConceptLink>; otherwise it must be argued and
+          checked (for example with balance tests).
+        </li>
+        <li>
+          <strong>Exclusion restriction:</strong> <MathBlock inline math="Z" /> has no direct effect on{' '}
+          <MathBlock inline math="Y" />, only an effect through <MathBlock inline math="A" />. It must be argued case by case
+          and cannot be tested. The lecture stresses that it often fails even when the first stage is strong.
+        </li>
+      </ol>
+      <p className="text-sm mt-2">
+        Conditions 2 and 3 together make the bracket <MathBlock inline math="E[\varepsilon_i \mid Z_i=1]-E[\varepsilon_i \mid Z_i=0]" />{' '}
+        zero. In the covariance notation above, they are the exclusion condition <MathBlock inline math="\operatorname{Cov}(z,u)=0" />.
+      </p>
+
+      <h3>The lecture&apos;s example: a randomized secondary-school scholarship</h3>
+      <p>
+        The lecture&apos;s example is a randomized evaluation in Ghana (Duflo, Dupas and Kremer), in which scholarships were
+        randomly offered to students who had qualified for senior high school but had not enrolled. The offer is{' '}
+        <MathBlock inline math="Z_i" />. As described in the lecture, it raised the share who ever enrolled by roughly a third
+        (about 33 percentage points for girls and 36 for boys). The lecture then asks the reader to compute a Wald estimate
+        for cognitive test scores: the scholarship raised scores by about 0.185 standard deviations for women and 0.125 for
+        men, and raised schooling by about 1.23 and 1.12 years. The ratios are about 0.185/1.227 ≈ 0.15 and 0.125/1.115 ≈ 0.11
+        standard deviations per year of schooling. These are the lecture&apos;s numbers, reported here only to illustrate
+        the arithmetic; the same division can be applied to earnings, where the reduced form is small and imprecise. The
+        lecture also asks the key exclusion question: could the scholarship itself, apart from the schooling it buys, change
+        test scores (for example by raising motivation)?
+      </p>
+
+      <h3>Why the exclusion restriction matters so much</h3>
+      <p>
+        Suppose the instrument has a small direct effect <MathBlock inline math="\delta" />:{' '}
+        <MathBlock inline math="Y_i = \alpha + \beta A_i + \delta Z_i + \varepsilon_i" />. Then the reduced form is{' '}
+        <MathBlock inline math="\beta \pi + \delta" />, where <MathBlock inline math="\pi" /> is the first stage, and
+      </p>
+      <MathBlock math="\text{Wald} = \beta + \frac{\delta}{\pi}" />
+      <p>
+        Any bias in the reduced form is divided by the first stage, so it is blown up when the first stage is small. With{' '}
+        <MathBlock inline math="\pi = 0.2" />, a direct effect of 0.03 becomes a bias of 0.15. The lecture asks the reader to
+        judge three proposed instruments, some valid and some not:
+      </p>
+      <ul className="list-disc list-inside text-sm space-y-1">
+        <li>
+          <strong>Doctors randomly asked to remind patients about flu shots</strong>, as an instrument for getting a flu shot
+          when studying sick days. Doubtful: a doctor who talks about flu season may also give other advice (hand washing,
+          staying home), a direct route to sick days.
+        </li>
+        <li>
+          <strong>Oversubscribed charter schools that admit applicants by lottery</strong>, as an instrument for attending the
+          charter school. Usually defended as valid among applicants: winning the lottery plausibly matters only through
+          attendance.
+        </li>
+        <li>
+          <strong>Schools randomly assigned to deworming</strong>, with being in a treatment school used as an instrument for
+          being dewormed oneself. Invalid for that purpose: worms are contagious, so an untreated child in a treated school
+          benefits from classmates&apos; treatment. The school assignment affects health through a route other than one&apos;s
+          own pill, which violates exclusion (and is a failure of <ConceptLink conceptId="exp-sutva">SUTVA</ConceptLink>).
+        </li>
+      </ul>
 
       {/* ── 5. Worked example ── */}
       <h2>Worked Example: Five Hypothetical Observations</h2>
@@ -287,6 +486,74 @@ export default function Ch19() {
         </p>
       </ExpandableReading>
 
+      <Intuition title="2SLS throws away the contaminated part of A">
+        <p>
+          <strong>Plain words.</strong> The first stage splits the treatment into a part predicted by the instrument (clean)
+          and a residual (which carries the endogeneity); the second stage uses only the clean part.
+        </p>
+        <p>
+          <strong>Picture.</strong> In the scholarship example, <MathBlock inline math="\hat A_i" /> takes just two values:
+          the enrolment rate of the offered group and of the not-offered group. The second stage draws a line through two
+          points, and its slope is the reduced form divided by the first stage.
+        </p>
+        <p>
+          <strong>Why it works.</strong> <MathBlock inline math="\hat A_i" /> is a linear function of{' '}
+          <MathBlock inline math="Z_i" />, so it inherits the instrument&apos;s zero covariance with the error.
+        </p>
+        <p>
+          <strong>Common mistake.</strong> Running the two stages by hand and reporting the second-stage standard error. In the
+          six-observation problem at the end of the chapter, the point estimate 8 is right but the reported standard error
+          would use the wrong residuals.
+        </p>
+      </Intuition>
+
+      <ExpandableReading title="Deep dive: why 2SLS and the Wald estimate are identical">
+        <p className="text-sm">
+          The lecture writes the first stage as a regression of <MathBlock inline math="A_i" /> on{' '}
+          <MathBlock inline math="Z_i" /> and the reduced form as a regression of <MathBlock inline math="Y_i" /> on{' '}
+          <MathBlock inline math="Z_i" />. (The Greek letters on the slides did not survive our text extraction; we write{' '}
+          <MathBlock inline math="A_i = \pi_0 + \pi_1 Z_i + \eta_i" /> and{' '}
+          <MathBlock inline math="Y_i = \gamma_0 + \gamma_1 Z_i + \nu_i" />.) With a binary instrument,{' '}
+          <MathBlock inline math="\hat\pi_1" /> is the difference in enrolment rates and{' '}
+          <MathBlock inline math="\hat\gamma_1" /> the difference in mean outcomes. The second-stage slope is
+        </p>
+        <MathBlock math="\hat\beta_{2SLS} = \frac{\operatorname{Cov}(Y_i,\hat A_i)}{\operatorname{Var}(\hat A_i)} = \frac{\operatorname{Cov}(Y_i,\hat\pi_0+\hat\pi_1 Z_i)}{\operatorname{Var}(\hat\pi_0+\hat\pi_1 Z_i)} = \frac{\hat\pi_1\operatorname{Cov}(Y_i,Z_i)}{\hat\pi_1^2\operatorname{Var}(Z_i)} = \frac{\hat\gamma_1}{\hat\pi_1}" />
+        <p className="text-sm">
+          The constant drops out of both covariance and variance; one factor of <MathBlock inline math="\hat\pi_1" /> cancels;
+          and <MathBlock inline math="\operatorname{Cov}(Y,Z)/\operatorname{Var}(Z)" /> is the reduced-form slope. So the 2SLS
+          estimate is the reduced form over the first stage, which is the Wald estimate.
+        </p>
+      </ExpandableReading>
+
+      <ExpandableReading title="Deep dive: 2SLS with controls and several instruments (matrix form)">
+        <p className="text-sm">
+          The general model is <MathBlock inline math="Y_i = \beta_0 + \beta_1 X_{i1} + \beta_2 X_{i2} + \varepsilon_i" />, where{' '}
+          <MathBlock inline math="X_{i1}" /> holds the endogenous variables and <MathBlock inline math="X_{i2}" /> controls that
+          are assumed exogenous. You need at least as many instruments as endogenous variables. The controls go into the
+          instrument matrix too: <MathBlock inline math="Z = (Z_1,\dots,Z_k,X_2)" />, because they act as their own
+          instruments. Intuitively: regress <MathBlock inline math="X_1" /> on all instruments and controls, keep the fitted
+          values <MathBlock inline math="\hat X_1" />, and regress <MathBlock inline math="Y" /> on{' '}
+          <MathBlock inline math="\hat X_1" /> and <MathBlock inline math="X_2" />. Point estimates are right this way;
+          standard errors are not.
+        </p>
+        <p className="text-sm">
+          When the number of instruments equals the number of regressors (just identified), software computes
+        </p>
+        <MathBlock math="\hat\beta_{IV} = (Z'X)^{-1}Z'Y, \qquad \widehat{\operatorname{Var}}(\hat\beta_{IV}) = \hat\sigma^2 (Z'X)^{-1} Z'Z (X'Z)^{-1}" />
+        <p className="text-sm">
+          with <MathBlock inline math="\hat\sigma^2" /> computed from residuals <MathBlock inline math="Y - X\hat\beta_{IV}" />{' '}
+          (using the actual <MathBlock inline math="X" />). Compare the OLS formula <MathBlock inline math="(X'X)^{-1}X'Y" /> from
+          the <ConceptLink conceptId="lin-normal-equations">normal equations</ConceptLink> of Chapter 16: IV replaces one{' '}
+          <MathBlock inline math="X'" /> by <MathBlock inline math="Z'" />, which is the sample version of{' '}
+          <MathBlock inline math="E[Z\varepsilon] = 0" />. With more instruments than regressors the formula is longer, but the
+          idea is the same: project <MathBlock inline math="X" /> onto the space spanned by <MathBlock inline math="Z" /> and
+          use the projection. The lecture ends by running these regressions in R, for test scores on high-school completion,
+          with and without controls, separately for women and men; those slides are images, so we do not reproduce their
+          output. In R, a 2SLS routine such as <code>ivreg</code> (package AER or ivreg) takes the formula{' '}
+          <code>y ~ a + controls | z + controls</code>.
+        </p>
+      </ExpandableReading>
+
       {/* ── 7. Validity ── */}
       <h2>Checking Instrument Validity</h2>
       <p>
@@ -307,6 +574,30 @@ export default function Ch19() {
         comfort. The main defence of exclusion is argument: why would the instrument affect the
         outcome through some other route?
       </p>
+
+      <RunningCase dataset="labor" title="Distance to college as an instrument for schooling">
+        <p>
+          In the Labor Market Study, the OLS slope of log wage on years of schooling is {S.labor.shortRegression.slope}. The
+          data were generated with a true return of {S.labor.trueDgp.returnToSchooling}, plus an unobserved ability term that
+          raises both schooling and wages, so OLS is biased upward, exactly as the probability-limit formula predicts.
+        </p>
+        <p>
+          Distance to the nearest college was generated independently of ability and lowers schooling. The first stage (educ on
+          distance) has slope {S.labor.iv.firstStageSlope} years per km with an F statistic of {S.labor.iv.firstStageF}, far
+          above 10. The reduced form (log wage on distance) has slope {S.labor.iv.reducedForm}. Their ratio is the IV estimate:
+        </p>
+        <MathBlock math={`\\hat\\beta_{IV} = \\frac{${S.labor.iv.reducedForm}}{${S.labor.iv.firstStageSlope}} = ${S.labor.iv.slope}`} />
+        <p>
+          IV lands close to the true {S.labor.trueDgp.returnToSchooling}; the long regression that controls for ability (possible
+          only because the synthetic data include it) gives {S.labor.longRegression.slopeEduc}.
+        </p>
+        <p>
+          <strong>What it shows:</strong> with a strong instrument that is valid by construction, IV removes the ability bias.{' '}
+          <strong>What it cannot show:</strong> that distance is a valid instrument in real data, where living near a college
+          often means living in a city with higher wages, which would violate exclusion. That argument has to be made outside
+          the data.
+        </p>
+      </RunningCase>
 
       {/* ── 8. Weak instruments: failure ── */}
       <h2>Failure Case: Weak Instruments</h2>
@@ -331,8 +622,27 @@ export default function Ch19() {
         inference. Do not present a tight interval from a weak first stage as precise knowledge.
       </p>
 
+      <Intuition title="dividing by something close to zero">
+        <p>
+          <strong>Plain words.</strong> A weak instrument moves the treatment so little that the IV ratio divides noise by
+          almost nothing.
+        </p>
+        <p>
+          <strong>Picture.</strong> If a reminder letter raises take-up by 1 percentage point, a reduced-form wobble of 0.01
+          standard deviations, pure sampling noise, becomes an &ldquo;effect&rdquo; of 1 standard deviation.
+        </p>
+        <p>
+          <strong>Why it works.</strong> Both noise and any exclusion violation in the numerator are scaled by{' '}
+          <MathBlock inline math="1/\pi" />, the same blow-up as in the exclusion section above.
+        </p>
+        <p>
+          <strong>Common mistake.</strong> Reading a significant first stage as a strong one. A first-stage t of 2.2 (F about
+          4.8) is significant at 5% yet weak by the rule of thumb.
+        </p>
+      </Intuition>
+
       {/* ── 9. LATE ── */}
-      <h2>What IV Identifies When Effects Differ (brief)</h2>
+      <h2>What IV Identifies When Effects Differ: the LATE</h2>
       <p>
         If the effect of <MathBlock inline math="x" /> varies across people, IV does not usually
         recover the average effect for everyone. Under monotonicity, which says the instrument
@@ -356,6 +666,89 @@ export default function Ch19() {
           take treatment only when the instrument says so. It is not the effect for everyone.
         </p>
       </div>
+
+      <p>
+        The lecture explains this with the scholarship example and a binary decision to attend high school. In principle
+        there are four kinds of students:
+      </p>
+      <ul className="list-disc list-inside text-sm space-y-1">
+        <li><strong>Always-takers</strong> go to high school whether or not they are offered a scholarship.</li>
+        <li><strong>Never-takers</strong> do not go even when offered.</li>
+        <li><strong>Compliers</strong> go if offered and do not go if not offered.</li>
+        <li><strong>Defiers</strong> would go if not offered but would not go if offered.</li>
+      </ul>
+      <p>
+        Defiers are odd, so we assume there are none (this is <strong>monotonicity</strong>). Then the Wald estimate is the
+        average effect for compliers, the <strong>local average treatment effect</strong>. The trick in the proof is that the
+        first stage is zero for always-takers and never-takers: their behaviour does not respond to the offer, so they add
+        nothing to either the numerator or the denominator. Only compliers contribute to the first stage, and only compliers
+        contribute to the reduced form.
+      </p>
+
+      <Intuition title="IV speaks for the people the instrument moves">
+        <p>
+          <strong>Plain words.</strong> The instrument only changes the behaviour of compliers, so it can only reveal their
+          effect.
+        </p>
+        <p>
+          <strong>Picture.</strong> A scholarship cannot tell us how much school helps students who would have gone anyway (the
+          always-takers): their schooling is the same in both arms. It tells us about students on the margin, for whom money
+          was the obstacle.
+        </p>
+        <p>
+          <strong>Why it works.</strong> The reduced form is the complier share times the complier effect, and the first stage
+          is the complier share; the share cancels.
+        </p>
+        <p>
+          <strong>Common mistake.</strong> Reporting the LATE as the average effect for everyone. If compliers gain 4 points and
+          always-takers 6, the Wald estimate is 4, and it says nothing about the 6 (see the problem set). Different instruments
+          have different compliers, so two valid instruments can give two different, both correct, LATEs.
+        </p>
+      </Intuition>
+
+      <ExpandableReading title="Deep dive: the few lines of algebra behind the LATE">
+        <p className="text-sm">
+          Let each student have potential treatments <MathBlock inline math="A_i(1), A_i(0)" /> (with and without the offer)
+          and potential outcomes <MathBlock inline math="Y_i(1), Y_i(0)" /> (with and without school). Exclusion means the offer
+          affects <MathBlock inline math="Y" /> only through <MathBlock inline math="A" />, so the observed outcome is{' '}
+          <MathBlock inline math="Y_i = Y_i(0) + A_i(Z_i)\,[Y_i(1)-Y_i(0)]" />. Random assignment means{' '}
+          <MathBlock inline math="Z_i" /> is independent of all four potential quantities. Then
+        </p>
+        <MathBlock math="E[Y_i \mid Z_i=1]-E[Y_i \mid Z_i=0] = E\big[(A_i(1)-A_i(0))\,(Y_i(1)-Y_i(0))\big]" />
+        <p className="text-sm">
+          The factor <MathBlock inline math="A_i(1)-A_i(0)" /> is 0 for always-takers and never-takers, 1 for compliers and −1
+          for defiers. With no defiers, the right side is <MathBlock inline math="P(\text{complier})\,E[Y_i(1)-Y_i(0)\mid\text{complier}]" />.
+          The same argument with <MathBlock inline math="A" /> in place of <MathBlock inline math="Y" /> shows the first stage is{' '}
+          <MathBlock inline math="P(\text{complier})" />. The ratio is the complier average effect. If defiers exist, their
+          effects enter with a minus sign and the ratio need not be any group&apos;s effect; the stretch problem shows an example.
+          A fuzzy <ConceptLink conceptId="rd-sharp-design">regression discontinuity</ConceptLink> is the same calculation with
+          crossing the cutoff as the instrument.
+        </p>
+      </ExpandableReading>
+
+      <RunningCase dataset="rct" title="Assignment as an instrument for attending tutoring">
+        <p>
+          In the Reading Boost Trial, schools were randomly assigned to offer tutoring. Among students whose endline score is
+          observed, the ITT is {S.rct.ittObserved} points and attendance is {S.rct.firstStageObserved} higher in treated schools
+          (about {S.rct.attendance.control} of control students found tutoring elsewhere, the always-takers). The Wald estimate
+          of the effect of attending is
+        </p>
+        <MathBlock math={`\\hat\\beta = \\frac{${S.rct.ittObserved}}{${S.rct.firstStageObserved}} = ${S.rct.wald}`} />
+        <p>
+          The as-treated comparison of attenders with non-attenders gives {S.rct.naiveAttendVsNot}, much larger, because students
+          with higher baselines chose to attend. The true effect built into the data is {S.rct.trueDgp.effectOfAttending}.
+        </p>
+        <p>
+          Why is the Wald estimate still too high? Weak treated students dropped out of the study (differential attrition), which
+          inflates the ITT. With everyone&apos;s endline, available only in synthetic data, the ITT is {S.rct.ittNoAttrition}, the
+          first stage {S.rct.firstStage}, and the ratio is 5.00.
+        </p>
+        <p>
+          <strong>What it shows:</strong> assignment solves selection into attendance. <strong>What it cannot show:</strong> it
+          does not repair selection out of the sample, and any bias in the ITT is divided by the first stage. In real data we
+          would not see the true effect, so attrition would have to be bounded rather than corrected.
+        </p>
+      </RunningCase>
 
       {/* ── 10. Case study ── */}
       <h2>Case Study: Compulsory Schooling as an Instrument</h2>
@@ -416,6 +809,8 @@ export default function Ch19() {
         'An instrument must satisfy relevance (checkable in data) and exclusion (a substantive assumption). The IV slope is Cov(z,y)/Cov(z,x).',
         'With one instrument, 2SLS equals the IV ratio; always use software that corrects the second-stage standard errors.',
         'A small first-stage F signals a weak instrument. Then the usual confidence intervals are unreliable, so use robust inference and report the first stage.',
+        'With a randomized offer Z, the Wald estimate is the reduced form divided by the first stage. It needs a first stage, random assignment, and exclusion; any direct effect of Z is divided by the first stage and blown up.',
+        'With heterogeneous effects and no defiers, the Wald estimate is the LATE: the average effect for compliers, not for always-takers or never-takers.',
       ]} />
 
       {/* ── Review Questions ── */}
@@ -428,6 +823,7 @@ export default function Ch19() {
         <li>A first-stage F of 3 is reported. Describe what it means for the reliability of the IV confidence interval and what you would do next.</li>
       </ol>
 
+      <ProblemSet chapterId="ch19" />
       <QuizSection chapterId="ch19" />
     </ChapterLayout>
   )

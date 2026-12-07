@@ -5,6 +5,10 @@ import { KeyTakeaways } from '../components/content/KeyTakeaways'
 import { DecisionScenario } from '../components/content/DecisionScenario'
 import { QuizSection } from '../components/content/QuizSection'
 import { ConceptLink } from '../components/tooltip/ConceptLink'
+import { ProblemSet } from '../components/content/ProblemSet'
+import { ChapterBridge } from '../components/content/ChapterBridge'
+import { RunningCase } from '../components/content/RunningCase'
+import { datasetStats as S } from '../data/datasets/stats'
 
 export default function Ch5() {
   return (
@@ -22,6 +26,17 @@ export default function Ch5() {
           <li>Read boxplots and two-dimensional (joint) histograms to see patterns that a single summary can hide</li>
         </ul>
       </div>
+
+      <ChapterBridge
+        builtOn={[
+          { to: '/ch3', label: 'Ch 3: Random Variables and Joint Distributions', why: 'Histograms and kernel estimates are data-based estimates of the PDF, and the empirical CDF estimates the CDF defined there.' },
+          { to: '/ch4', label: 'Ch 4: Data Sources', why: 'What a plot shows depends on who is in the data, for example which households refused to report income.' },
+        ]}
+        leadsTo={[
+          { to: '/ch15', label: 'Ch 15: Nonparametric Regression', why: 'The kernel and bandwidth ideas return, applied to a conditional mean instead of a density.' },
+          { to: '/ch21', label: 'Ch 21: Visualization and Communication', why: 'The same habits (labels, honest scales, comparing whole distributions) become rules for presenting results.' },
+        ]}
+      />
 
       {/* ── 1. Look at the Data First ── */}
       <h2>Let&apos;s Look at the Data First</h2>
@@ -82,6 +97,15 @@ export default function Ch5() {
         by a constant factor, which is why the bar shapes look the same. With unequal widths the
         bars must be scaled by height, not by count, or wide bins will look too important.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: in a density histogram, area is probability.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> Think of each observation as a block of sand of weight <MathBlock inline math="1/n" />. Pour the blocks into their bins and spread each bin&apos;s sand evenly across its width. The height of the sand is the density.</li>
+          <li><strong>Why it works.</strong> Height times width is <MathBlock inline math="\frac{m_i}{n h_i}\cdot h_i = \frac{m_i}{n}" />, the share of observations in the bin, so the total area is always 1, whatever the bins.</li>
+          <li><strong>Common mistake.</strong> Plotting counts with unequal bins. With 5 observations in <MathBlock inline math="[0,1)" /> and 5 in <MathBlock inline math="[1,3)" />, two count bars of height 5 hide that the wider bin is half as dense (heights 0.5 and 0.25).</li>
+        </ul>
+      </div>
 
       <p>
         The lecture&apos;s first example is women&apos;s height in Bihar. The histogram has height
@@ -168,6 +192,15 @@ export default function Ch5() {
         bumps, scaled so that the total area is one.
       </p>
 
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: a KDE is a pile of small hills, one per observation.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> Put a small hill of area <MathBlock inline math="1/n" /> on top of each data point and add up the heights. Where points crowd together, hills stack into a peak; in gaps, the curve sinks.</li>
+          <li><strong>Why it works.</strong> Each term <MathBlock inline math="\tfrac1h K\big(\tfrac{x - x_i}{h}\big)" /> is itself a density centered at <MathBlock inline math="x_i" /> with spread set by <MathBlock inline math="h" /> (substitute <MathBlock inline math="u = (x - x_i)/h" />). An average of densities is a density, so the area is 1.</li>
+          <li><strong>Common mistake.</strong> Treating the shape as a fact about the data when it is partly a fact about <MathBlock inline math="h" />. For the points 2, 3, 6 with an Epanechnikov kernel, <MathBlock inline math="h = 2" /> shows two modes (with a dip at 4.5), while a large <MathBlock inline math="h" /> merges them into one hump. See the <ConceptLink conceptId="kernel-bandwidth">bandwidth</ConceptLink> trade-off below.</li>
+        </ul>
+      </div>
+
       <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-lg p-4 my-4">
         <p className="font-semibold text-indigo-800 dark:text-indigo-200 mb-3">Worked Example: One Point of a KDE (Illustrative, hypothetical numbers)</p>
         <p className="text-sm">
@@ -204,6 +237,10 @@ export default function Ch5() {
         <p className="mt-2">
           The lecture also varies the bandwidth on US female heights, with values of 1, 5, 10 and
           20. The curve goes from jagged at the smallest bandwidth to very smooth at the largest.
+        </p>
+        <p className="mt-2">
+          The same trade-off returns in Chapter 15, where a kernel averages nearby values of an outcome to
+          estimate a conditional mean, and the bandwidth again trades noise against hidden features.
         </p>
       </ExpandableReading>
 
@@ -247,6 +284,41 @@ export default function Ch5() {
         </p>
       </ExpandableReading>
 
+      <p>
+        Not every variable looks like height. Income is the standard example of a{' '}
+        <strong>right-skewed</strong> distribution: most values sit at a moderate level, and a long tail
+        stretches to the right. Skew changes which summary describes a &ldquo;typical&rdquo; unit.
+      </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: the mean feels the tail, the median does not.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> Nine households earn 500 and one earns 5,500. The median is 500; the mean is 1,000. One rich household doubled the mean without changing the typical household.</li>
+          <li><strong>Why it works.</strong> The mean is a balance point, so a value far out on a long lever moves it a lot. The median only asks which value has half the data on each side, so it does not care how far the tail goes.</li>
+          <li><strong>Common mistake.</strong> Reporting the mean of a skewed variable as &ldquo;typical&rdquo;. A quick check: mean well above median, or a much longer gap from median to 90th percentile than from 10th percentile to median, signals right skew. A log scale often makes the shape symmetric enough to read.</li>
+        </ul>
+      </div>
+
+      <RunningCase dataset="household" title="How skewed is Riverton income?">
+        <p>
+          Across all {S.household.n.toLocaleString()} households (true incomes, before any refusals), monthly
+          income has mean {S.household.income.mean} and median {S.household.income.median}. The mean is about
+          22% higher. The 90th percentile ({S.household.income.p90}) is 871 above the median, while the 10th
+          percentile ({S.household.income.p10}) is only 373 below it: a long right tail.
+        </p>
+        <p>
+          Among the 1,928 households that reported income, 61.8% report less than the reported mean of{' '}
+          {S.household.missingIncome.meanObserved}. On the log scale the picture changes: mean log income is
+          6.545 and the median is 6.542, so <MathBlock inline math="e^{6.545} \approx 696" /> is close to the
+          median. A histogram of log income is nearly symmetric, which is why income is usually plotted on a log axis.
+        </p>
+        <p>
+          What this cannot show: why incomes are skewed, and whether the reported incomes represent everyone.
+          The {S.household.missingIncome.count} refusals are concentrated among high earners (the sampling
+          problem of Chapter 4), so the reported histogram is missing part of its right tail. The data are synthetic.
+        </p>
+      </RunningCase>
+
       {/* ── 5. Comparing Distributions and CDFs ── */}
       <h2>Comparing Distributions with CDFs</h2>
 
@@ -271,6 +343,23 @@ export default function Ch5() {
         overall shape are easier to answer from a density plot.
       </p>
 
+      <p>
+        The data version of the CDF from Chapter 3 is the{' '}
+        <strong><ConceptLink conceptId="empirical-cdf">empirical CDF</ConceptLink></strong>, the share of
+        observations at or below each value:
+      </p>
+
+      <MathBlock math="\hat F_n(t) = \frac{1}{n}\,\#\{i : x_i \le t\}" />
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: the ECDF is a staircase that climbs 1/n at every data point.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> Line the observations up from smallest to largest and walk along the axis. Each time you pass one, the curve steps up by <MathBlock inline math="1/n" />. For 3, 5, 5, 8, 12 the curve is 0 below 3, 0.2 on [3, 5), 0.6 on [5, 8), 0.8 on [8, 12) and 1 from 12 on.</li>
+          <li><strong>Why it works.</strong> <MathBlock inline math="\hat F_n(t)" /> is a sample proportion of the event <MathBlock inline math="X \le t" />, so it estimates <MathBlock inline math="F(t) = P(X \le t)" /> with no bins and no bandwidth to choose. Quantiles are read sideways: the median is where the staircase crosses 0.5.</li>
+          <li><strong>Common mistake.</strong> Reading a gap between two CDFs horizontally as a probability. The vertical gap at <MathBlock inline math="t" /> is a difference in shares below <MathBlock inline math="t" />; the horizontal gap at height 0.5 is a difference in medians, measured in the units of the variable.</li>
+        </ul>
+      </div>
+
       <h3>Stochastic Dominance</h3>
 
       <p>
@@ -288,6 +377,32 @@ export default function Ch5() {
         distribution. The US curve sits below and to the right of the Bihar curve, which means US
         women tend to be taller.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: dominance means &ldquo;better at every threshold&rdquo;.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> Pick any cut-off height. If, whatever cut-off you pick, a smaller share of group A than of group B falls below it, then A dominates B, and A&apos;s CDF curve never rises above B&apos;s.</li>
+          <li><strong>Why it works.</strong> <MathBlock inline math="F_A(t) \le F_B(t)" /> for all <MathBlock inline math="t" /> says every quantile of A is at least the matching quantile of B, so A&apos;s median, mean and any other increasing summary are at least as large.</li>
+          <li><strong>Common mistake.</strong> Inferring dominance from a higher mean. C equal to 0 or 10 with equal probability has mean 5, more than D equal to 4 for sure, yet <MathBlock inline math="F_C(1) = 0.5 > F_D(1) = 0" />: the CDFs cross, so neither dominates.</li>
+        </ul>
+      </div>
+
+      <RunningCase dataset="household" title="Do urban incomes dominate rural incomes?">
+        <p>
+          Using reported incomes (761 urban and 1,167 rural reporters), the empirical CDFs are:
+          at 500, urban 0.071 and rural 0.435; at 750, 0.233 and 0.753; at 1,000, 0.480 and 0.897; at
+          1,500, 0.779 and 0.975. The urban curve is lower at every one of these values, consistent with
+          urban incomes dominating rural incomes. The medians (about 1,031 urban and 543 rural among
+          reporters; {S.household.incomeUrban.median} and {S.household.incomeRural.median} for true incomes)
+          sit far apart on the horizontal axis.
+        </p>
+        <p>
+          What it shows: at every income level we checked, a far smaller share of urban households is below
+          it. What it cannot show: that living in a town causes higher income. Urban household heads also
+          have more schooling in these data, and Chapter 1 already warned that a descriptive gap is not an
+          effect. Four points are also not &ldquo;every <MathBlock inline math="t" />&rdquo;; the full plot is the real check.
+        </p>
+      </RunningCase>
 
       {/* ── 6. Comparing Groups: Shot Distances ── */}
       <h2>Comparing Groups: Shot Distances in Basketball</h2>
@@ -429,6 +544,8 @@ export default function Ch5() {
         <li>Why might a CDF be easier than a density for comparing two distributions? Give the lecture&apos;s reason in terms of area versus distance.</li>
         <li>Explain in your own words what it means for the US height distribution to stochastically dominate the Bihar height distribution, and what that implies about the two CDF curves.</li>
       </ol>
+
+      <ProblemSet chapterId="ch5" />
 
       <QuizSection chapterId="ch5" />
 

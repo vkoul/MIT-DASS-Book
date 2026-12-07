@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ChapterLayout } from '../components/content/ChapterLayout'
 import { MathBlock } from '../components/content/MathBlock'
 import { ExpandableReading } from '../components/content/ExpandableReading'
@@ -5,6 +6,18 @@ import { KeyTakeaways } from '../components/content/KeyTakeaways'
 import { DecisionScenario } from '../components/content/DecisionScenario'
 import { QuizSection } from '../components/content/QuizSection'
 import { ConceptLink } from '../components/tooltip/ConceptLink'
+import { ProblemSet } from '../components/content/ProblemSet'
+import { ChapterBridge } from '../components/content/ChapterBridge'
+import { CoverageWidget } from '../components/widgets/CoverageWidget'
+
+function Intuition({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4 text-sm space-y-1">
+      <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: {title}</p>
+      {children}
+    </div>
+  )
+}
 
 export default function Ch13() {
   return (
@@ -14,10 +27,11 @@ export default function Ch13() {
       <div className="bg-slate-50 dark:bg-slate-800/40 border border-slate-300 dark:border-slate-600 rounded-lg p-4 text-sm">
         <p className="font-semibold">Independently authored.</p>
         <p className="mt-1">
-          Aligned to the official course topic confidence intervals, hypothesis testing, and power
-          calculations (lecture 13). The lecture slides are not reproduced here. All numbers in this
-          chapter come from exact arithmetic or from a seeded synthetic simulation whose true parameters
-          we set ourselves.
+          This chapter now follows the topics and notation of lecture 13 of the course (standard errors,
+          confidence intervals, the chi-square, t and F distributions, hypothesis testing, and power
+          calculations for experiments), explained in our own words with our own examples. It is not
+          endorsed by MIT and the lecture slides are not reproduced. All numbers come from exact
+          arithmetic, from seeded simulations, or from the book&apos;s synthetic running datasets.
         </p>
       </div>
 
@@ -31,8 +45,22 @@ export default function Ch13() {
           <li>Define Type I error, Type II error and power, and compute power for a simple z test</li>
           <li>Find the minimum detectable effect and the sample size needed for a target power</li>
           <li>Distinguish statistical from practical significance, and recognize the failure caused by repeated peeking at results</li>
+          <li>Say where the chi-square, t and F distributions come from, and when an interval uses the normal (case 1) or the t (case 2)</li>
+          <li>Use the testing vocabulary: maintained and testable hypotheses, simple and composite hypotheses, critical region, significance level, operating characteristic</li>
+          <li>Compute the sample size of a two-arm experiment from the effect size, the outcome variance and the share treated</li>
         </ul>
       </div>
+
+      <ChapterBridge
+        builtOn={[
+          { to: '/ch11', label: 'Ch 11: Sampling distributions and the CLT', why: 'The standard error and the approximate normality of a sample mean are the raw material of every interval and test here.' },
+          { to: '/ch12', label: 'Ch 12: Estimators', why: 'An interval or test is a statement about an estimator, so unbiasedness and variance carry straight over.' },
+        ]}
+        leadsTo={[
+          { to: '/ch14', label: 'Ch 14: Randomized experiments', why: 'The difference in means of an experiment gets its interval and test from exactly these tools.' },
+          { to: '/ch20', label: 'Ch 20: Designing experiments', why: 'The power formula derived here is extended to clustering, stratification and baseline adjustment.' },
+        ]}
+      />
 
       {/* ── Prerequisites ── */}
       <h2>Before You Start</h2>
@@ -40,10 +68,25 @@ export default function Ch13() {
       <p>
         This chapter builds on the probability in Chapters 1 to 10, especially the{' '}
         <ConceptLink conceptId="normal-distribution">normal distribution</ConceptLink> from Chapter 10.
-        It also needs the sampling distribution of the sample mean and the Central Limit Theorem from
-        the module on sampling distributions (Chapter 11 in this companion). If the phrase &ldquo;standard
-        error&rdquo; is unfamiliar, review that module first: it is the standard deviation of the
-        sample mean across repeated samples, and this chapter uses it everywhere.
+        It also needs the sampling distribution of the sample mean and the{' '}
+        <ConceptLink conceptId="clt-central-limit-theorem">Central Limit Theorem</ConceptLink> from Chapter 11,
+        and the language of an <ConceptLink conceptId="est-estimator-estimate">estimator and an estimate</ConceptLink>{' '}
+        from Chapter 12. If the phrase &ldquo;<ConceptLink conceptId="clt-standard-error">standard error</ConceptLink>&rdquo;
+        is unfamiliar, review Chapter 11 first: it is the standard deviation of the sample mean across repeated
+        samples, and this chapter uses it everywhere.
+      </p>
+
+      <p>
+        <strong>Notation used here (and in the lecture).</strong> The null hypothesis is{' '}
+        <MathBlock inline math="H_0" /> and the alternative <MathBlock inline math="H_A" /> (many textbooks write{' '}
+        <MathBlock inline math="H_1" />). <MathBlock inline math="\Phi" /> is the standard normal CDF, and{' '}
+        <MathBlock inline math="\Phi^{-1}(\alpha/2)" /> is its inverse at <MathBlock inline math="\alpha/2" />, a negative number
+        (<MathBlock inline math="-1.96" /> for <MathBlock inline math="\alpha = 0.05" />); other books write{' '}
+        <MathBlock inline math="z_{1-\alpha/2} = -\Phi^{-1}(\alpha/2)" />. Likewise{' '}
+        <MathBlock inline math="t_{n-1}^{-1}(\alpha/2)" /> is the inverse CDF of the t distribution with{' '}
+        <MathBlock inline math="n-1" /> degrees of freedom, also written <MathBlock inline math="-t_{1-\alpha/2,\,n-1}" />.
+        In experiments, <MathBlock inline math="\tau" /> is the treatment effect and <MathBlock inline math="\gamma" /> the share of
+        units treated.
       </p>
 
       {/* ── Research question and prediction ── */}
@@ -102,23 +145,139 @@ export default function Ch13() {
         <MathBlock inline math="s = 3.0" /> minutes. Those two numbers are the estimate.
       </p>
 
+      {/* ── Standard errors ── */}
+      <h2>Reporting Reliability: the Standard Error</h2>
+
+      <p>
+        Once we report an estimate, readers want to know how much to trust it. The lecture&apos;s first answer is
+        the <strong>standard error</strong>: the standard deviation of the estimator (or an estimate of it). For the
+        sample mean, <MathBlock inline math="\text{Var}(\bar X) = \sigma^2/n" /> (the variance of a sum of independent draws from
+        Chapter 9, divided by <MathBlock inline math="n^2" />), so <MathBlock inline math="SE(\bar X) = \sigma/\sqrt n" />, or{' '}
+        <MathBlock inline math="s/\sqrt n" /> when <MathBlock inline math="\sigma" /> must be estimated. Papers often print the
+        standard error in parentheses right after the estimate, as in &ldquo;10.4 (0.6)&rdquo;. A confidence interval repackages
+        the same information as a range: narrow when the estimator&apos;s distribution is tight, wide when it is spread out.
+      </p>
+
+      <Intuition title="a standard error measures how much the estimate would move if you redid the study">
+        <p>
+          Picture rerunning the warehouse study many times, each time with 25 new jobs. The 10.4 would come out as 9.8, 11.1,
+          10.2, and so on. The standard error is the typical size of those wobbles, here about 0.6 minutes.
+        </p>
+        <p>
+          Why <MathBlock inline math="\sqrt n" />: independent errors partly cancel, so the variance of an average falls like{' '}
+          <MathBlock inline math="1/n" /> and its standard deviation like <MathBlock inline math="1/\sqrt n" />. Four times the data
+          halves the standard error.
+        </p>
+        <p>
+          Common mistake: confusing <MathBlock inline math="s" /> (spread of individual jobs, 3.0) with the standard error (spread of
+          the average, 0.6). A claim that &ldquo;95% of jobs take between 9.2 and 11.6 minutes&rdquo; uses the wrong one: individual
+          times spread about five times as widely.
+        </p>
+      </Intuition>
+
       {/* ── Confidence intervals ── */}
       <h2>Confidence Intervals</h2>
 
       <p>
-        Formally, a confidence interval is a pair of random quantities <MathBlock inline math="L" /> and{' '}
-        <MathBlock inline math="U" />, computed from the sample, such that for a chosen level{' '}
-        <MathBlock inline math="1-\alpha" />:
+        Formally, we look for two functions of the random sample, <MathBlock inline math="A(X_1,\dots,X_n)" /> and{' '}
+        <MathBlock inline math="B(X_1,\dots,X_n)" />, such that for a chosen level <MathBlock inline math="1-\alpha" />:
       </p>
 
-      <MathBlock math="\Pr(L \le \mu \le U) = 1 - \alpha" />
+      <MathBlock math="P\big(A(X_1,\dots,X_n) < \mu < B(X_1,\dots,X_n)\big) = 1 - \alpha" />
 
       <p>
-        The probability is over repeated sampling. The true <MathBlock inline math="\mu" /> is fixed; it is
-        the interval endpoints that vary from sample to sample. This is the property called{' '}
-        <strong>coverage</strong>. A procedure has 95% coverage when, across many samples, 95% of the
-        intervals it produces contain the true value.
+        Compare this with point estimation, where we look for one function whose expectation is{' '}
+        <MathBlock inline math="\mu" />. Here <MathBlock inline math="A" /> and <MathBlock inline math="B" /> are random; the true{' '}
+        <MathBlock inline math="\mu" /> is fixed but unknown. Once the realized data <MathBlock inline math="x_1, \dots, x_n" /> are
+        plugged in, <MathBlock inline math="[A(x_1,\dots,x_n),\ B(x_1,\dots,x_n)]" /> is a pair of numbers, called a{' '}
+        <MathBlock inline math="1-\alpha" />{' '}
+        <ConceptLink conceptId="inf-confidence-interval">confidence interval</ConceptLink>, and a probability statement about those
+        two numbers and <MathBlock inline math="\mu" /> no longer makes sense. The functions are not unique; the usual choice puts{' '}
+        <MathBlock inline math="\alpha/2" /> of the probability in each tail.
       </p>
+
+      <p>
+        The probability is over repeated sampling. This is the property called{' '}
+        <ConceptLink conceptId="inf-coverage">coverage</ConceptLink>. A procedure has 95% coverage when, across many samples,
+        95% of the intervals it produces contain the true value. To find <MathBlock inline math="A" /> and{' '}
+        <MathBlock inline math="B" /> we must know the whole distribution of the estimator, not just its mean and variance. That
+        is where the next section&apos;s distributions come in.
+      </p>
+
+      {/* ── chi-square, t, F ── */}
+      <h2>The Chi-Square, t and F Distributions</h2>
+
+      <p>
+        Unlike the binomial or the Poisson, these three distributions do not describe a natural process. They were worked out
+        because statistics computed from normal samples have them, and people needed tables.
+      </p>
+
+      <ul className="list-disc list-inside text-sm space-y-1 ml-2">
+        <li>
+          <strong>Chi-square.</strong> A sum of <MathBlock inline math="k" /> squared independent standard normals is{' '}
+          <MathBlock inline math="\chi^2_k" /> (<MathBlock inline math="k" /> = degrees of freedom). For i.i.d. normal data, the sample
+          variance satisfies <MathBlock inline math="(n-1)s^2/\sigma^2 \sim \chi^2_{n-1}" />.
+        </li>
+        <li>
+          <strong>t.</strong> If <MathBlock inline math="Z \sim N(0,1)" /> and <MathBlock inline math="V \sim \chi^2_k" /> are independent, then{' '}
+          <MathBlock inline math="Z/\sqrt{V/k} \sim t_k" />. It was tabulated by W. S. Gosset, a brewer at Guinness, who published it under
+          the name &ldquo;Student&rdquo; in 1908 while studying small batches.
+        </li>
+        <li>
+          <strong>F.</strong> If <MathBlock inline math="V_1 \sim \chi^2_n" /> and <MathBlock inline math="V_2 \sim \chi^2_m" /> are independent,{' '}
+          <MathBlock inline math="(V_1/n)/(V_2/m) \sim F_{n,m}" />. A ratio of two sample variances (each divided by its degrees of
+          freedom) has this distribution when the two populations share a variance, so it is used to compare spreads.
+        </li>
+      </ul>
+
+      <ExpandableReading title="Deep dive: why the studentized mean is t with n - 1 degrees of freedom">
+        <p>
+          Sample <MathBlock inline math="X_1,\dots,X_n" /> i.i.d. <MathBlock inline math="N(\mu,\sigma^2)" />. Two facts:{' '}
+          <MathBlock inline math="Z = (\bar X - \mu)/\sqrt{\sigma^2/n} \sim N(0,1)" />, and{' '}
+          <MathBlock inline math="V = (n-1)s^2/\sigma^2 \sim \chi^2_{n-1}" />. A third fact, special to the normal, is that{' '}
+          <MathBlock inline math="\bar X" /> and <MathBlock inline math="s^2" /> are independent. So by the definition of t:
+        </p>
+        <MathBlock math="\frac{Z}{\sqrt{V/(n-1)}} = \frac{(\bar X-\mu)\big/(\sigma/\sqrt n)}{\sqrt{s^2/\sigma^2}} = \frac{\bar X - \mu}{s/\sqrt n} \sim t_{n-1}." />
+        <p className="mt-2">
+          The unknown <MathBlock inline math="\sigma" /> cancels: that is the whole trick. The degrees of freedom are{' '}
+          <MathBlock inline math="n-1" /> because one degree is used up estimating the mean inside <MathBlock inline math="s^2" />.
+        </p>
+      </ExpandableReading>
+
+      <h3>Two cases that cover most practice</h3>
+
+      <p>
+        <strong>Case 1: normal data, variance known.</strong> <MathBlock inline math="\bar X \sim N(\mu, \sigma^2/n)" />, so{' '}
+        <MathBlock inline math="P\big(\Phi^{-1}(\alpha/2) < (\bar X-\mu)/(\sigma/\sqrt n) < -\Phi^{-1}(\alpha/2)\big) = 1-\alpha" />. Solving
+        both inequalities for <MathBlock inline math="\mu" /> gives the interval
+      </p>
+      <MathBlock math="\Big[\bar X + \Phi^{-1}(\alpha/2)\frac{\sigma}{\sqrt n},\ \ \bar X - \Phi^{-1}(\alpha/2)\frac{\sigma}{\sqrt n}\Big]." />
+      <p>
+        <strong>Case 2: normal data, variance unknown.</strong> Replace <MathBlock inline math="\sigma" /> by{' '}
+        <MathBlock inline math="s" /> and the normal by <MathBlock inline math="t_{n-1}" />:
+      </p>
+      <MathBlock math="\Big[\bar X + t_{n-1}^{-1}(\alpha/2)\frac{s}{\sqrt n},\ \ \bar X - t_{n-1}^{-1}(\alpha/2)\frac{s}{\sqrt n}\Big]." />
+      <p>
+        <strong>Other cases.</strong> When the data are not normal, the usual route is a Central Limit Theorem argument that the
+        estimator is approximately normal, followed by the case 2 formula with an estimated variance. For large{' '}
+        <MathBlock inline math="n" /> the t and normal intervals coincide. Otherwise one can build an interval from scratch using
+        what is known about the distribution of the estimator.
+      </p>
+
+      <Intuition title="the t interval pays a price for not knowing sigma">
+        <p>
+          The t distribution looks like the normal but with fatter tails, so its critical values are larger: 2.306 at 8
+          degrees of freedom, 2.064 at 24, 2.023 at 39, and 1.96 in the limit.
+        </p>
+        <p>
+          Why: <MathBlock inline math="s" /> is itself a noisy estimate. In some samples it comes out too small, which would make the
+          interval too narrow exactly when the mean is also far off. Widening the interval protects against those samples. As{' '}
+          <MathBlock inline math="n" /> grows, <MathBlock inline math="s" /> settles down and the penalty disappears.
+        </p>
+        <p>
+          Common mistake: using 1.96 with 9 observations. That interval covers only about 91.4% of the time (problem 2 below).
+        </p>
+      </Intuition>
 
       <h3>Derivation under explicit assumptions</h3>
 
@@ -363,6 +522,8 @@ export default function Ch13() {
       </p>
 
       {/* ── Failure case: optional stopping ── */}
+      <CoverageWidget />
+
       <h2>Failure Case: Peeking Until Something Looks Significant</h2>
 
       <p>
@@ -456,6 +617,8 @@ export default function Ch13() {
           Describe the optional stopping failure with 20 looks, and state two ways to design a study that avoids it.
         </li>
       </ol>
+
+      <ProblemSet chapterId="ch13" />
 
       <QuizSection chapterId="ch13" />
 

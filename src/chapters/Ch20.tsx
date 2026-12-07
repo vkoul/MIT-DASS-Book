@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ChapterLayout } from '../components/content/ChapterLayout'
 import { MathBlock } from '../components/content/MathBlock'
 import { ExpandableReading } from '../components/content/ExpandableReading'
@@ -5,6 +6,22 @@ import { KeyTakeaways } from '../components/content/KeyTakeaways'
 import { DecisionScenario } from '../components/content/DecisionScenario'
 import { QuizSection } from '../components/content/QuizSection'
 import { ConceptLink } from '../components/tooltip/ConceptLink'
+import { ProblemSet } from '../components/content/ProblemSet'
+import { ChapterBridge } from '../components/content/ChapterBridge'
+import { RunningCase } from '../components/content/RunningCase'
+import { datasetStats as S } from '../data/datasets/stats'
+
+function Intuition({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4 text-sm space-y-1">
+      <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: {title}</p>
+      {children}
+    </div>
+  )
+}
+
+const deRct = 1 + (S.rct.studentsPerSchool - 1) * S.rct.trueDgp.icc
+const seRatioRct = S.rct.ittSeCluster / S.rct.ittSeNaive
 
 export default function Ch20() {
   return (
@@ -12,10 +29,12 @@ export default function Ch20() {
 
       {/* ── Independence notice ── */}
       <div className="bg-slate-50 dark:bg-slate-900/30 border-l-4 border-slate-500 p-4 rounded-r-lg">
-        <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">Independently authored.</p>
+        <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">Independently authored, not endorsed by MIT.</p>
         <p className="text-sm text-slate-700 dark:text-slate-300 mt-1">
-          Aligned to the official course topic Experimental design (lecture 22). The lecture slides are not reproduced here.
-          All numbers in this chapter come from a stated formula or from a synthetic simulation with a known data-generating process.
+          This chapter now follows the topics of lecture 22 (experimental design): what, who, how and how many to randomize;
+          simple, stratified and clustered randomization; phase-in, cutoff and encouragement designs; and designs that measure
+          spillovers or unpack mechanisms. The lecture&apos;s examples are described in our own words; the slides are not
+          reproduced. Our own numbers come from a stated formula or from the synthetic running datasets.
         </p>
       </div>
 
@@ -28,8 +47,21 @@ export default function Ch20() {
           <li>Explain how a baseline covariate reduces the variance of an estimated treatment effect</li>
           <li>Compute the design effect for clustered assignment from the cluster size and the intra-cluster correlation (ICC)</li>
           <li>Write a short pre-analysis plan that fixes the primary outcome, the estimand and the analysis before data arrive</li>
+          <li>Choose among phase-in, cutoff and encouragement designs, and design an experiment that measures displacement or tests mechanisms</li>
         </ul>
       </div>
+
+      <ChapterBridge
+        builtOn={[
+          { to: '/ch11', label: 'Ch 11: Sampling distributions', why: 'The design effect for clustered samples is the same variance calculation, now applied to treatment assignment.' },
+          { to: '/ch13', label: 'Ch 13: Intervals, tests and power', why: 'Power and the minimum detectable effect are properties of the hypothesis test planned for the trial.' },
+          { to: '/ch14', label: 'Ch 14: Causality and randomized experiments', why: 'Every design choice here protects the comparison of potential outcomes that randomization makes possible.' },
+          { to: '/ch19', label: 'Ch 19: Instrumental variables', why: 'An encouragement design is analysed as IV, so its power depends on the first stage.' },
+        ]}
+        leadsTo={[
+          { to: '/ch21', label: 'Ch 21: Visualization and communication', why: 'A well-designed experiment still has to be reported honestly, with its uncertainty on display.' },
+        ]}
+      />
 
       <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">
         <strong>Prerequisites.</strong> This chapter uses the sampling distribution of a mean and standard errors (Chapter 11),
@@ -86,6 +118,82 @@ export default function Ch20() {
         analyze individual students, the students on the same floor are not independent, and the standard formulas will understate
         uncertainty. Section 4 returns to this problem.
       </p>
+
+      <h3>The Four Design Questions</h3>
+      <p>
+        The lecture organizes every design around four questions. Answer them in this order:
+      </p>
+      <ol className="list-decimal list-inside text-sm space-y-1">
+        <li>
+          <strong>What is randomized?</strong> The intervention or interventions: one treatment, several variants, or
+          combinations of features.
+        </li>
+        <li>
+          <strong>Who is randomized?</strong> Two parts: the <em>level</em> of randomization (individuals, schools, villages,
+          clinics) and the <em>sample</em> over which you randomize (all eligible people, the whole population, or only those
+          who applied). The second part decides whose effect you learn about.
+        </li>
+        <li>
+          <strong>How is randomization introduced?</strong> The method (a lottery, a phase-in, an encouragement) and whether you
+          stratify.
+        </li>
+        <li>
+          <strong>How many units?</strong> The power calculation of the next sections.
+        </li>
+      </ol>
+      <p>
+        The lecture adds two ambitions for a good design: introduce randomization where it does not seem obvious (a program
+        that will reach everyone eventually can still be randomized in its timing), and build the design to answer a
+        specific question, not only &ldquo;does it work?&rdquo; but &ldquo;does it crowd others out?&rdquo; or &ldquo;which part of
+        it works?&rdquo;. The last two sections of this chapter take those up.
+      </p>
+
+      {/* ── Methods of randomization ── */}
+      <h2>How to Randomize: Methods and Designs</h2>
+      <p>
+        The basic methods differ in what they do to the variance of the estimate:
+      </p>
+      <ul className="list-disc list-inside text-sm space-y-1">
+        <li>
+          <strong>Simple randomization.</strong> Define the sample frame and the unit, then let software assign each unit to
+          treatment or control.
+        </li>
+        <li>
+          <strong>Stratification.</strong> Form groups that are similar before the study (by region, baseline score, school
+          quality) and randomize within each group; outcomes are compared within strata. It <em>helps</em> power because it
+          removes between-stratum variation from the comparison. Matched pairs, as in the Reading Boost Trial, are the extreme
+          case: strata of two.
+        </li>
+        <li>
+          <strong>Clustering.</strong> Randomize whole groups (classes, villages). It <em>hurts</em> power because people in the
+          same group are alike and share a treatment status, but it may be the only option, for example when the program is
+          delivered to a whole school or when spillovers inside a group would contaminate an individual-level comparison.
+        </li>
+      </ul>
+      <p>
+        When a simple lottery is not acceptable to the implementing partner, three designs make room for randomization:
+      </p>
+      <ul className="list-disc list-inside text-sm space-y-1">
+        <li>
+          <strong>Randomized phase-in.</strong> Choose the communities that will all be covered over several years and randomize
+          the <em>order</em> in which they start. Those not yet phased in are the comparison group. Everyone gets the program in
+          the end, which makes the design easier to accept, but long-run effects cannot be measured once the last group starts,
+          and people expecting the program may change behaviour while they wait.
+        </li>
+        <li>
+          <strong>Randomization around the cutoff (&ldquo;in the bubble&rdquo;).</strong> When a program has an eligibility score,
+          admit clear winners, exclude clear losers, and randomize among applicants near the cutoff. The effect is learned for
+          marginal applicants, the people a small expansion of the program would add; compare the regression discontinuity of
+          Chapter 18, which uses the cutoff without randomizing.
+        </li>
+        <li>
+          <strong>Encouragement design.</strong> When the program is open to all, randomize an encouragement to take it up (a
+          reminder, information, a small subsidy). The encouragement is an instrument: the ITT divided by the gap in take-up is
+          the <ConceptLink conceptId="iv-late">local average treatment effect</ConceptLink> for people who take up only when
+          encouraged (Chapter 19). Its weakness is power: if encouragement raises take-up by 25 points, the ITT is a quarter of
+          the effect and the sample must be 16 times larger (problem 6 below).
+        </li>
+      </ul>
 
       {/* ── 2. Intuition: power ── */}
       <h2>Intuition: Power as Seeing Signal Above Noise</h2>
@@ -148,6 +256,29 @@ export default function Ch20() {
         The number is <MathBlock inline math="0.807" />, which we verify in the chapter&apos;s check script and in the lab.
       </p>
 
+      <Intuition title="the MDE is 2.8 standard errors">
+        <p>
+          <strong>Plain words.</strong> An effect is reliably detectable when it sits about 2.8 standard errors away from zero:
+          1.96 to clear the significance bar, plus 0.84 so that the estimate clears it four times in five.
+        </p>
+        <p>
+          <strong>Picture.</strong> Draw the sampling distribution of <MathBlock inline math="\hat\tau" /> under the null
+          (centred at 0) and under the alternative (centred at <MathBlock inline math="\delta" />). Slide the second curve right
+          until 80% of it lies beyond the critical value 1.96 SE. Its centre is then at 2.8 SE.
+        </p>
+        <p>
+          <strong>Why it works.</strong> Under the alternative the test statistic is approximately normal with mean{' '}
+          <MathBlock inline math="\delta/\text{SE}" /> and variance 1 (the deep dive below), so power is{' '}
+          <MathBlock inline math="\Phi(\delta/\text{SE} - 1.96)" />. This is the <ConceptLink conceptId="inf-power">power</ConceptLink>{' '}
+          of Chapter 13 read backwards.
+        </p>
+        <p>
+          <strong>Common mistake.</strong> Setting the MDE equal to the effect you hope for, rather than the smallest effect worth
+          knowing about. A study powered for a 4-point effect has only about a 30% chance of detecting a true 2-point effect
+          (<MathBlock inline math="\Phi(2/1.414 - 1.96) = \Phi(-0.55)" />).
+        </p>
+      </Intuition>
+
       <h3>Sample Size From a Target Effect</h3>
 
       <p>
@@ -196,6 +327,47 @@ export default function Ch20() {
         is specified sensibly. A covariate that the treatment changes is a bad control, a point developed in the regression chapters.
       </p>
 
+      <Intuition title="compare like with like, and the noise between strata disappears">
+        <p>
+          <strong>Plain words.</strong> If strong and weak students are split evenly between arms, the luck of who landed where
+          stops adding noise to the estimate.
+        </p>
+        <p>
+          <strong>Picture.</strong> In the Reading Boost Trial the 60 schools were paired by quality before the coin flip. Each
+          pair gives one treated-minus-control difference between two similar schools, so a lucky draw of good schools into
+          the treatment arm cannot happen.
+        </p>
+        <p>
+          <strong>Why it works.</strong> By the <ConceptLink conceptId="law-of-total-variance">law of total variance</ConceptLink>,
+          outcome variance splits into a part explained by the stratum (or baseline) and a residual. Within-stratum comparisons,
+          or adjustment, leave only the residual, a share <MathBlock inline math="1-\rho^2" /> of the total.
+        </p>
+        <p>
+          <strong>Common mistake.</strong> Stratifying at the design stage and then ignoring the strata in the analysis. The
+          variance gain is only realised if the analysis compares within strata (stratum fixed effects or pair differences).
+        </p>
+      </Intuition>
+
+      <RunningCase dataset="rct" title="What the baseline score does for the trial's precision">
+        <p>
+          The Reading Boost Trial&apos;s ITT, with standard errors clustered by school, is {S.rct.ittObserved} points with a
+          standard error of {S.rct.ittSeCluster}. Adjusting for each student&apos;s baseline score gives {S.rct.ittWithBaseline}{' '}
+          with a clustered standard error of {S.rct.ittWithBaselineSeCluster}: the standard error falls by a factor of about{' '}
+          {(S.rct.ittSeCluster / S.rct.ittWithBaselineSeCluster).toFixed(1)}. The MDE (5% two-sided, 80% power) falls from about{' '}
+          {(2.802 * S.rct.ittSeCluster).toFixed(2)} to {(2.802 * S.rct.ittWithBaselineSeCluster).toFixed(2)} points.
+        </p>
+        <p>
+          The gain is larger than the <MathBlock inline math="1-\rho^2" /> rule for individuals suggests because the baseline also
+          predicts which <em>schools</em> score high, so it absorbs much of the between-school variation that makes clustering
+          expensive. Balance on the baseline (means {S.rct.baselineMean.treated} treated, {S.rct.baselineMean.control} control) is a
+          check that randomization worked, not the reason to adjust; the reason is precision.
+        </p>
+        <p>
+          <strong>What it cannot show:</strong> adjustment does not remove the attrition bias in the ITT (Chapter 14). A precise
+          estimate of a biased quantity is still biased.
+        </p>
+      </RunningCase>
+
       {/* ── 5. Clustering and the ICC ── */}
       <h2>Clustering and the Intra-Cluster Correlation</h2>
 
@@ -217,8 +389,50 @@ export default function Ch20() {
       <p>
         The formula assumes equal cluster sizes and a common ICC. Unequal sizes and varying ICCs need the more general formulas, and the number of clusters
         matters as much as the number of students: with only a handful of clusters, asymptotic approximations are unreliable and the design should be discussed
-        with a statistician.
+        with a statistician. This is the same <ConceptLink conceptId="clt-design-effect">design effect</ConceptLink> that Chapter 11
+        met for cluster samples: there the clusters were drawn, here they are assigned.
       </p>
+
+      <Intuition title="a cluster is closer to one big observation than to m small ones">
+        <p>
+          <strong>Plain words.</strong> When students in a school resemble each other, the 40th student in a school tells you
+          little that the first 39 did not.
+        </p>
+        <p>
+          <strong>Picture.</strong> Take the extreme <MathBlock inline math="\rho_{\text{ICC}} = 1" />: everyone in a school has
+          the same score, so 60 schools of 40 are really 60 observations, and DE = 1 + 39 = 40 = m. With{' '}
+          <MathBlock inline math="\rho_{\text{ICC}} = 0" /> they are 2,400 observations and DE = 1.
+        </p>
+        <p>
+          <strong>Why it works.</strong> The variance of a cluster mean is <MathBlock inline math="\sigma_b^2 + \sigma_w^2/m" />:
+          averaging more students shrinks only the within part. The between-cluster part is reduced only by more clusters.
+        </p>
+        <p>
+          <strong>Common mistake.</strong> &ldquo;The ICC is tiny, so clustering does not matter.&rdquo; With m = 100 and ICC
+          0.02, DE = 2.98: the variance triples. What matters is <MathBlock inline math="(m-1)\rho" />, not ρ alone.
+        </p>
+      </Intuition>
+
+      <RunningCase dataset="rct" title="The design effect of randomizing schools">
+        <p>
+          The Reading Boost Trial randomizes {S.rct.schools} schools of {S.rct.studentsPerSchool} students, with an ICC of{' '}
+          {S.rct.trueDgp.icc} built into the score. The design effect is{' '}
+          <MathBlock inline math={`1 + ${S.rct.studentsPerSchool - 1} \\times ${S.rct.trueDgp.icc} = ${deRct.toFixed(2)}`} />, so the{' '}
+          {S.rct.n.toLocaleString('en-US')} students carry the information of about {Math.round(S.rct.n / deRct)} independent
+          students, and clustered standard errors should be about √{deRct.toFixed(2)} ≈ {Math.sqrt(deRct).toFixed(2)} times the
+          naive ones.
+        </p>
+        <p>
+          In the data, the naive standard error of the ITT is {S.rct.ittSeNaive} and the school-clustered one is{' '}
+          {S.rct.ittSeCluster}, a ratio of {seRatioRct.toFixed(2)} (implied design effect {(seRatioRct * seRatioRct).toFixed(2)}).
+          Theory and data agree because the synthetic data were generated with exactly this ICC.
+        </p>
+        <p>
+          <strong>What it shows:</strong> reporting the naive 0.4 would make the trial look 2.6 times more precise than it is.{' '}
+          <strong>What it cannot show:</strong> the ICC of real reading scores; a real design would take it from pilot data or
+          earlier studies, and with only 60 clusters the cluster-robust standard error is itself somewhat noisy.
+        </p>
+      </RunningCase>
 
       <ExpandableReading title="Deep dive: where the design effect comes from">
         <p>
@@ -344,6 +558,8 @@ export default function Ch20() {
           Describe the consequences of ignoring clustering in a test of a null effect, and name two ways to correct the analysis.
         </li>
       </ol>
+
+      <ProblemSet chapterId="ch20" />
 
       <QuizSection chapterId="ch20" />
 

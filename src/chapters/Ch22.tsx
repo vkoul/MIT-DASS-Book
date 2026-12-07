@@ -5,6 +5,10 @@ import { KeyTakeaways } from '../components/content/KeyTakeaways'
 import { DecisionScenario } from '../components/content/DecisionScenario'
 import { QuizSection } from '../components/content/QuizSection'
 import { ConceptLink } from '../components/tooltip/ConceptLink'
+import { ProblemSet } from '../components/content/ProblemSet'
+import { ChapterBridge } from '../components/content/ChapterBridge'
+import { RunningCase } from '../components/content/RunningCase'
+import { datasetStats as S } from '../data/datasets/stats'
 
 export default function Ch22() {
   return (
@@ -18,7 +22,8 @@ export default function Ch22() {
           (Week 11 guest lecture). The lecture slides are not reproduced here. This chapter is not the
           guest lecture, which is not published on OCW, and it does not reproduce any of its content. It is
           written from standard statistical learning practice, with every example either exact arithmetic or
-          labelled synthetic or hypothetical.
+          labelled synthetic or hypothetical. Notation follows the course&apos;s earlier lectures on estimation and
+          the linear model (Chapters 12 and 16). It is not an official MIT text.
         </p>
       </div>
 
@@ -36,14 +41,28 @@ export default function Ch22() {
         </ul>
       </div>
 
+      <ChapterBridge
+        builtOn={[
+          { to: '/ch12', label: 'Ch 12: Estimation', why: 'Prediction error is a mean squared error, and its bias-variance split is the one from estimation theory.' },
+          { to: '/ch16', label: 'Ch 16: The Linear Model and Multiple Regression', why: 'Least squares is the workhorse predictor here, and ridge is least squares with a penalty.' },
+        ]}
+        leadsTo={[
+          { to: '/ch14', label: 'Ch 14: Causality and Randomized Experiments', why: 'A predictor estimates what outcomes look like given features; only a design such as an experiment tells you what happens when you change them.' },
+        ]}
+      />
+
       {/* ── Prerequisites ── */}
       <h2>Prerequisites</h2>
 
       <p>
         This chapter assumes the expectation and variance rules from earlier chapters (ch1&ndash;ch10),
-        the idea of a sampling distribution from ch4 and ch5, and comfort with the least-squares line.
-        Least squares is revisited in the linear model chapter, so here we only need it as a fitting rule.
-        Useful concept links:{' '}
+        in particular the{' '}
+        <ConceptLink conceptId="conditional-expectation">conditional expectation</ConceptLink> of Chapter 9,
+        the decomposition of{' '}
+        <ConceptLink conceptId="est-bias-variance-mse">mean squared error into bias and variance</ConceptLink>{' '}
+        from Chapter 12, and the{' '}
+        <ConceptLink conceptId="lin-ols-objective">least-squares objective</ConceptLink> from Chapter 16, used
+        here only as a fitting rule. Useful concept links:{' '}
         <ConceptLink conceptId="ml-prediction-risk">prediction risk</ConceptLink> and{' '}
         <ConceptLink conceptId="ml-train-test-split">train and test splits</ConceptLink>.
       </p>
@@ -105,6 +124,15 @@ export default function Ch22() {
         <MathBlock inline math="E[\varepsilon \mid X] = 0" />, the cross term vanishes and the excess risk
         of any other function is <MathBlock inline math="E[(f^{*}(X) - \hat f(X))^2]" />, which is never negative.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: under squared error, the best guess for a group is that group&apos;s average.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> Guess the log wage of a worker with 12 years of schooling: the guess that minimizes average squared error is the mean log wage of all such workers.</li>
+          <li><strong>Why it works.</strong> Write <MathBlock inline math="Y - \hat f = (Y - f^*) + (f^* - \hat f)" />. The first piece is noise with mean zero given <MathBlock inline math="X" />, so it is uncorrelated with the second, and the risk splits into noise variance plus the squared distance from <MathBlock inline math="f^*" />.</li>
+          <li><strong>Common mistake.</strong> Thinking a better model can push risk below the noise variance. Counterexample: if <MathBlock inline math="Y = f^*(X) + \varepsilon" /> with variance 0.06, no function of <MathBlock inline math="X" /> has risk below 0.06; the rest is unpredictable from these features.</li>
+        </ul>
+      </div>
 
       <p>
         The <strong>estimator</strong> is the rule that turns a training sample into a function. For
@@ -194,6 +222,36 @@ export default function Ch22() {
         </p>
       </ExpandableReading>
 
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: cross-validation is a rehearsal in which every point takes one turn as the unseen case.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> A teacher writes five practice exams from five chapters of notes, each time studying four chapters and testing on the fifth.</li>
+          <li><strong>Why it works.</strong> The point being scored never helped fit the model that scores it, so its error behaves like an error on new data. Averaging over folds uses every point for testing without ever testing on training data.</li>
+          <li><strong>Common mistake.</strong> Scoring the model on the data it was fitted to. Even the sample mean is fooled: on 2, 4, 4, 6 its training MSE is 2 but its leave-one-out MSE is 32/9, about 3.56 (Problem 4).</li>
+        </ul>
+      </div>
+
+      <RunningCase dataset="labor" title="Predicting log wages: training error, cross-validation and a test set">
+        <p>
+          Split the {S.labor.n} workers into the first 2,000 (training) and the last 1,000 (test). Fit by least
+          squares on the training rows and score on the test rows:
+        </p>
+        <ul className="list-disc list-inside space-y-1">
+          <li>Training mean only (the baseline): test MSE 0.2668, test R&sup2; about 0.</li>
+          <li>Schooling, experience, experience squared and female: training MSE 0.1670, 5-fold CV MSE on the training half 0.168 (fold values from 0.151 to 0.184), test MSE 0.1914, test R&sup2; 0.28.</li>
+          <li>The same plus region dummies: test MSE 0.1838, test R&sup2; 0.31.</li>
+        </ul>
+        <p>
+          The model beats the baseline clearly. The training-to-test gap here is mostly not overfitting (five
+          parameters and 2,000 rows add an optimism of under 0.001); the test half simply has more spread (variance
+          0.2666 against 0.2368), which the spread of the fold errors already warned about. The{' '}
+          <ConceptLink conceptId="lin-r-squared">R-squared</ConceptLink> of about 0.3 says that most variation in
+          wages is not predictable from these features. <strong>What it cannot show:</strong> how wages would change
+          if anyone&apos;s schooling were changed (see below), and how the model would do in a population with a
+          different mix of workers.
+        </p>
+      </RunningCase>
+
       {/* ── 5. Tuning and regularization ── */}
       <h2>Tuning and Regularization</h2>
 
@@ -239,6 +297,33 @@ export default function Ch22() {
         </p>
       </div>
 
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: a penalty buys stability with a little bias.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> A weather forecaster who has seen only three days of data does better by pulling her forecast toward the long-run average than by trusting those three days fully.</li>
+          <li><strong>Why it works.</strong> Mean squared error is bias squared plus variance (Chapter 12). Shrinking by <MathBlock inline math="1/(1+\lambda)" /> multiplies the variance by <MathBlock inline math="1/(1+\lambda)^2" /> while adding bias <MathBlock inline math="-\lambda\beta/(1+\lambda)" />; for small λ the variance falls faster than the squared bias rises.</li>
+          <li><strong>Common mistake.</strong> &ldquo;An unbiased estimator is always better.&rdquo; Counterexample: with <MathBlock inline math="\beta = 1" /> and OLS variance 0.5, ridge with λ = 0.5 has MSE 1/3 against 0.5 for OLS (Problem 7).</li>
+        </ul>
+      </div>
+
+      <ExpandableReading title="Deep dive: other ways to control flexibility">
+        <p>
+          Ridge is one member of a family. The <strong>lasso</strong> replaces the squared penalty by{' '}
+          <MathBlock inline math="\lambda\sum_j |\beta_j|" />; in the orthonormal case it subtracts λ/2 from the size
+          of each OLS coefficient and sets small ones exactly to zero, so it also selects variables. A{' '}
+          <strong>k-nearest-neighbour</strong> rule averages the outcomes of the k closest training points; small k
+          is flexible and noisy, large k smooth and biased, the same{' '}
+          <ConceptLink conceptId="np-bandwidth-tradeoff">bandwidth trade-off</ConceptLink> as kernel regression in
+          Chapter 15. A <strong>regression tree</strong> splits the feature space into boxes and predicts the box
+          mean, which is the binning estimator of Chapter 15 with data-chosen bins; its depth is the tuning
+          parameter, and averaging many trees fitted to resampled data (a random forest) reduces variance.
+        </p>
+        <p>
+          In every case the recipe is the same: a tuning parameter sets flexibility, cross-validation chooses it,
+          and the test set reports the result once.
+        </p>
+      </ExpandableReading>
+
       {/* ── 6. Leakage ── */}
       <h2>Leakage: The Quiet Way to Fool Yourself</h2>
 
@@ -272,6 +357,31 @@ export default function Ch22() {
         permutation of the outcome. If a pipeline still scores well on shuffled labels, something in the
         pipeline is using information it should not have.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: leakage is seeing the exam answers while writing the practice exam.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> A feature that is only filled in after the outcome is known is a copy of the answer key with a different column name.</li>
+          <li><strong>Why it works.</strong> Held-out error is honest only if the held-out outcomes played no part in building the model. Any step that looks at them, or any feature computed from them, breaks that independence, so the score measures memory rather than prediction.</li>
+          <li><strong>Common mistake.</strong> Asking &ldquo;does the feature improve the score?&rdquo; instead of &ldquo;will the feature exist, with the same meaning, at the moment of prediction?&rdquo; The pay band below improves the score enormously and fails the second question.</li>
+        </ul>
+      </div>
+
+      <RunningCase dataset="labor" title="Leakage through employer_pay_band">
+        <p>
+          The study records each worker&apos;s employer pay band, five groups of 600 workers built from the wage
+          itself (mean log wage 2.05 in band 1 and 3.43 in band 5). Add the band dummies to the wage model and the
+          test MSE falls from 0.1838 to 0.0311, a test R&sup2; of 0.88 instead of 0.31. The split was honest and the
+          test rows were never used for fitting, so cross-validation and the test set both look excellent.
+        </p>
+        <p>
+          The leak is in the feature, not the procedure: for a new worker whose wage we want to predict, the pay
+          band is not yet known, because it is defined by that wage. <strong>What the analysis shows:</strong> a
+          too-good-to-be-true score is the signal to audit each feature&apos;s timing and construction.{' '}
+          <strong>What it cannot show:</strong> no amount of resampling detects this kind of leakage; only knowing
+          how the variable was made does (here, the codebook says so).
+        </p>
+      </RunningCase>
 
       {/* ── 7. Baselines and metrics ── */}
       <h2>Baselines and the Right Metric</h2>
@@ -316,8 +426,40 @@ export default function Ch22() {
         Causal questions need a design that breaks the link between treatment and background risk, such as
         randomization, a discontinuity, or a valid instrument. Those tools are covered in the causality,
         regression discontinuity and endogeneity chapters. A strong predictor can still be a useful screening
-        tool; it simply does not answer what-if questions by itself.
+        tool; it simply does not answer what-if questions by itself. In the language of Chapter 14, a predictor
+        compares different people who happen to have different features, while an intervention compares the{' '}
+        <ConceptLink conceptId="exp-potential-outcomes">potential outcomes</ConceptLink> of the same people under
+        different features.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: a good predictor uses every correlation, including the ones a policy would break.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> Umbrellas predict rain very well; handing out umbrellas does not make it rain.</li>
+          <li><strong>Why it works.</strong> The predictive coefficient on a feature absorbs everything that travels with it in the data. An intervention moves the feature alone, so it changes the outcome only through the feature&apos;s own causal path.</li>
+          <li><strong>Common mistake.</strong> Reading a predictive coefficient as an effect. Counterexample: in the running case below, schooling predicts 0.11 log points per year but causes 0.08.</li>
+        </ul>
+      </div>
+
+      <RunningCase dataset="labor" title="The schooling coefficient: excellent for prediction, wrong for policy">
+        <p>
+          Regressing log wage on schooling alone gives a slope of {S.labor.shortRegression.slope}; adding ability
+          (recorded here only for teaching) gives {S.labor.longRegression.slopeEduc}, close to the true return of{' '}
+          {S.labor.trueDgp.returnToSchooling} built into the data. The gap of {S.labor.ovbIdentity.shortMinusLong} is
+          exactly the{' '}
+          <ConceptLink conceptId="reg-omitted-variable-bias">omitted variable bias</ConceptLink> of Chapter 17:
+          ability&apos;s coefficient ({S.labor.longRegression.slopeAbility}) times the slope of ability on schooling
+          ({S.labor.abilityOnEduc}).
+        </p>
+        <p>
+          For predicting the wage of a new worker whose ability we cannot see, the short slope is the right one: it
+          uses schooling as a signal of ability, and it validates well on held-out workers. For a ministry asking
+          what four extra years of school would do, it overstates the answer (0.44 against 0.32 log points).{' '}
+          <strong>What it cannot show:</strong> held-out accuracy says nothing about which of the two numbers is
+          causal; only the design (the distance instrument of Chapter 19 or the scholarship cutoff of Chapter 18)
+          can.
+        </p>
+      </RunningCase>
 
       <ExpandableReading title="Deep dive: the bias-variance decomposition">
         <p>
@@ -327,6 +469,24 @@ export default function Ch22() {
           variance. Flexible models tend to have low bias and high variance; heavily regularized models the
           reverse. This is a standard result, and the optimal flexibility is the one that minimizes the sum
           of the first two terms, which is what cross-validation estimates in practice.
+        </p>
+      </ExpandableReading>
+
+      <ExpandableReading title="Deep dive: how optimistic is training error?">
+        <p>
+          For the sample mean there is an exact answer. Leaving out point <MathBlock inline math="i" /> changes the
+          mean to <MathBlock inline math="(n\bar y - y_i)/(n-1)" />, so the held-out error is{' '}
+          <MathBlock inline math="\tfrac{n}{n-1}(y_i - \bar y)" /> and the leave-one-out error is the training error
+          times <MathBlock inline math="(n/(n-1))^2" />. The point being predicted pulled the fit toward itself.
+        </p>
+        <p>
+          For least squares with <MathBlock inline math="p" /> coefficients and noise variance{' '}
+          <MathBlock inline math="\sigma^2" />, the expected training error is{' '}
+          <MathBlock inline math="\sigma^2 (n - p)/n" /> while the expected error at the same feature values with new
+          noise is <MathBlock inline math="\sigma^2 (n + p)/n" />, an optimism of about{' '}
+          <MathBlock inline math="2p\sigma^2/n" />. It grows with the number of parameters and shrinks with the
+          sample size, which is why a flexible model on a small sample can look perfect in training and fail on new
+          data. Cross-validation estimates this gap empirically, for any estimator, without a formula.
         </p>
       </ExpandableReading>
 
@@ -403,6 +563,8 @@ export default function Ch22() {
           would compare it against, and explain why a subgroup error table is needed before deployment.
         </li>
       </ol>
+
+      <ProblemSet chapterId="ch22" />
 
       <QuizSection chapterId="ch22" />
 

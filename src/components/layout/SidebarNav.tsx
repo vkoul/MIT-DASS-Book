@@ -31,6 +31,8 @@ const resources = [
   { path: '/flashcards', label: 'Flashcards' },
   { path: '/case-studies', label: 'Case Studies' },
   { path: '/map', label: 'Concept Map' },
+  { path: '/datasets', label: 'Running Datasets' },
+  { path: '/mock-exam', label: 'Mock Final Exams' },
 ]
 
 interface SidebarNavProps {

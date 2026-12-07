@@ -335,6 +335,30 @@ for (let n = 11; n <= 22; n++) {
   mod.runChecks(check, closeTol)
 }
 
+// Exam-style problems (scripts/checks/problems-chN.mjs) and the mock final exams.
+{
+  const { existsSync, readFileSync } = await import('node:fs')
+  const { fileURLToPath } = await import('node:url')
+  const here = (p) => fileURLToPath(new URL(p, import.meta.url))
+  for (let n = 1; n <= 22; n++) {
+    const rel = `./checks/problems-ch${n}.mjs`
+    if (!existsSync(here(rel))) { check(`Ch${n} problem checks file exists`, false); continue }
+    console.log(`--- Ch${n} problem checks`)
+    ;(await import(rel)).runChecks(check, closeTol)
+  }
+  if (existsSync(here('./checks/mock-exams.mjs'))) {
+    console.log('--- Mock exam checks')
+    ;(await import('./checks/mock-exams.mjs')).runChecks(check, closeTol)
+  } else check('Mock exam checks file exists', false)
+
+  // Running datasets: regenerating from the seeds must reproduce the committed statistics exactly.
+  console.log('--- Running datasets')
+  const { buildAll } = await import('./datasets/generate.mjs')
+  const committed = readFileSync(here('../src/data/datasets/stats.ts'), 'utf8')
+  const json = committed.slice(committed.indexOf('{'), committed.lastIndexOf('}') + 1)
+  check('Running datasets: regenerated statistics match src/data/datasets/stats.ts', JSON.stringify(buildAll().stats) === JSON.stringify(JSON.parse(json)))
+}
+
 if (failures > 0) {
   console.log(`\n${failures} check(s) failed.`)
   process.exit(1)

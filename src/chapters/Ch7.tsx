@@ -5,6 +5,11 @@ import { KeyTakeaways } from '../components/content/KeyTakeaways'
 import { DecisionScenario } from '../components/content/DecisionScenario'
 import { QuizSection } from '../components/content/QuizSection'
 import { ConceptLink } from '../components/tooltip/ConceptLink'
+import { ProblemSet } from '../components/content/ProblemSet'
+import { ChapterBridge } from '../components/content/ChapterBridge'
+import { RunningCase } from '../components/content/RunningCase'
+import { datasetStats as S } from '../data/datasets/stats'
+import { TransformWidget } from '../components/widgets/TransformWidget'
 
 export default function Ch7() {
   return (
@@ -22,6 +27,18 @@ export default function Ch7() {
           <li>Compute the distribution of the maximum and minimum of an i.i.d. sample using order statistics</li>
         </ul>
       </div>
+
+      <ChapterBridge
+        builtOn={[
+          { to: '/ch3', label: 'Ch 3: Random variables', why: 'The CDF method rewrites every question about Y as a question about the CDF of X, defined in Chapter 3.' },
+          { to: '/ch6', label: 'Ch 6: Joint distributions', why: 'Sums and maxima of several variables need the joint density, which factorizes under independence.' },
+        ]}
+        leadsTo={[
+          { to: '/ch8', label: 'Ch 8: Transformations and moments', why: 'Chapter 8 runs the probability integral transformation in reverse to simulate, then summarizes distributions.' },
+          { to: '/ch10', label: 'Ch 10: Special distributions', why: 'Many named distributions are transformations or sums of simpler ones.' },
+          { to: '/ch11', label: 'Ch 11: Sampling distributions', why: 'A sample mean is a scaled sum of i.i.d. variables, so convolution and linear maps describe its distribution.' },
+        ]}
+      />
 
       {/* ── 1. Why Transform Random Variables? ── */}
       <h2>Why Transform Random Variables?</h2>
@@ -69,6 +86,15 @@ export default function Ch7() {
         <MathBlock inline math="x" />-values that produces it. Once that integral is done, the
         derivative step is usually routine.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: move probabilities, not density heights.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> Colour every x that h sends to a value at or below y. The probability that X lands in the coloured set is exactly <MathBlock inline math="F_Y(y)" />.</li>
+          <li><strong>Why it works.</strong> <MathBlock inline math="\{h(X) \le y\}" /> and the coloured set of x-values are the same event, so they have the same probability. The CDF of X, from Chapter 3, does the counting.</li>
+          <li><strong>Common mistake.</strong> Plugging the inverse into the density, <MathBlock inline math="f_Y(y) = f_X(h^{-1}(y))" />. For <MathBlock inline math="X \sim U[0,1]" /> and <MathBlock inline math="Y = 2X" /> this gives height 1 on [0, 2], total area 2. The CDF route gives height 1/2, because it carries the stretch factor.</li>
+        </ul>
+      </div>
 
       <ExpandableReading title="Why the region of integration is the crux">
         <p>
@@ -162,6 +188,15 @@ export default function Ch7() {
         probability out, so the height has to shrink by the same factor.
       </p>
 
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: a linear map relabels the axis.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> Draw the density on a rubber sheet and stretch it by a. The same probability now covers |a| times the length, so it must be |a| times lower.</li>
+          <li><strong>Why it works.</strong> <MathBlock inline math="P(Y \in [y, y+dy]) = P(X \in [x, x + dy/|a|])" />, so <MathBlock inline math="f_Y\,dy = f_X\,dy/|a|" />.</li>
+          <li><strong>Common mistake.</strong> Forgetting that a negative a flips the inequality. For <MathBlock inline math="Y = -X" />, <MathBlock inline math="F_Y(y) = 1 - F_X(-y)" />, not <MathBlock inline math="F_X(-y)" />; the absolute value in <MathBlock inline math="1/|a|" /> is what keeps the density positive.</li>
+        </ul>
+      </div>
+
       <div className="bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-500 p-4 rounded-r-lg my-4">
         <h4 className="font-semibold text-amber-800 dark:text-amber-200">Illustrative Example (hypothetical numbers)</h4>
         <p className="text-sm text-amber-700 dark:text-amber-300 mt-1">
@@ -210,6 +245,35 @@ export default function Ch7() {
         CDF calculation above. Only valid branches (those inside the support of X) may be included.
       </p>
 
+      <p>
+        Try these cases yourself. The widget draws X uniformly on [-1, 1] and applies a transformation you choose,
+        including a clipped and an indicator version, so you can see where a density exists and where probability
+        piles up as a point mass.
+      </p>
+
+      <TransformWidget />
+
+      <RunningCase dataset="labor" title="From log wages back to wages">
+        <p>
+          The Labor Market Study records log hourly wage L. Its mean is {S.labor.logWage.mean} and its standard
+          deviation is {S.labor.logWage.sd}. The wage is <MathBlock inline math="W = e^L" />, a strictly increasing
+          transformation, so the CDF method gives <MathBlock inline math="F_W(w) = F_L(\log w)" />: every quantile carries
+          over. The median log wage is 2.698, so the median wage is <MathBlock inline math="e^{2.698} \approx 14.85" />,
+          which matches the median of the wage column.
+        </p>
+        <p>
+          Means do not carry over. <MathBlock inline math="e^{2.721} \approx 15.20" />, but the average wage in the file is
+          17.27. Because <MathBlock inline math="e^x" /> is convex, a log wage one unit above the mean adds far more to W
+          than a log wage one unit below takes away (Jensen&apos;s inequality, made precise with expectations in
+          Chapter 9). Only about 38% of workers earn more than the mean wage.
+        </p>
+        <p>
+          What this shows: how a transformation changes medians, means and shape. What it cannot show: anything causal
+          about wages. These are synthetic data built to illustrate the method, not a description of a real labor
+          market.
+        </p>
+      </RunningCase>
+
       {/* ── 5. Probability Integral Transformation ── */}
       <h2>The Probability Integral Transformation</h2>
 
@@ -241,6 +305,15 @@ export default function Ch7() {
         distribution.</strong> The continuity assumption is essential, not decorative.
       </p>
 
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: F_X(X) is a percentile rank.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> Replace each draw by the share of the distribution below it. A draw at the median becomes 0.5; a draw at the 90th percentile becomes 0.9.</li>
+          <li><strong>Why it works.</strong> Exactly 30% of draws fall below the 30th percentile, so exactly 30% of ranks fall below 0.3. That is the definition of U[0, 1]: <MathBlock inline math="P(Y \le y) = y" />.</li>
+          <li><strong>Common mistake.</strong> Applying it to a discrete variable. For a fair coin X in {'{'}0, 1{'}'}, <MathBlock inline math="F_X(X)" /> is 0.5 or 1, never 0.3; ties break the &ldquo;exactly 30%&rdquo; step.</li>
+        </ul>
+      </div>
+
       <p>
         The lecture also asks the reverse question: can we start with a uniform variable, pass it
         through the inverse of a CDF, and get a variable with that CDF? The answer is yes, for
@@ -271,7 +344,8 @@ export default function Ch7() {
 
       <p>
         In probability, a <ConceptLink conceptId="convolution-of-random-variables">convolution</ConceptLink>{' '}
-        means the distribution of a sum of independent random variables. We have already met one
+        means the distribution of a sum of independent random variables (the joint density it needs is the
+        product from Chapter 6). We have already met one
         example. In the headache example from earlier in the course, the two pills were taken one
         after the other, so the quantity of interest was the sum of their effective lives. Sums like
         this show up all over: the total value of two investments, or the total number of successes
@@ -300,6 +374,15 @@ export default function Ch7() {
       </p>
 
       <MathBlock math="f_Z(z) = \int_{-\infty}^{\infty} f_X(x)\, f_Y(z - x)\, dx" />
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: add up every way to reach z.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> With two dice, a total of 7 can be made six ways and a total of 2 only one way. The convolution integral is the same count for continuous variables: X takes some value x, and Y must make up the rest, z - x.</li>
+          <li><strong>Why it works.</strong> Independence makes the joint density the product <MathBlock inline math="f_X(x) f_Y(z - x)" />; integrating over x adds up the ways.</li>
+          <li><strong>Common mistake.</strong> Assuming the sum keeps the shape of its parts. Two independent U[0, 1] variables do not sum to a U[0, 2]: the sum is triangular, with <MathBlock inline math="P(Z \le 0.5) = 0.125" />, not 0.25.</li>
+        </ul>
+      </div>
 
       <p>
         The lecture then points out two natural generalizations: the sum of N independent random
@@ -361,6 +444,15 @@ export default function Ch7() {
         A similar calculation for the smallest value gives{' '}
         <MathBlock inline math="f_1(y) = n\,(1 - F_X(y))^{n-1} f_X(y)" />.
       </p>
+
+      <div className="bg-sky-50 dark:bg-sky-900/20 border-l-4 border-sky-500 p-4 rounded-r-lg my-4">
+        <p className="font-semibold text-sky-900 dark:text-sky-100">Intuition: one event about the extreme is n events about the draws.</p>
+        <ul className="list-disc list-inside text-sm text-sky-900 dark:text-sky-100 mt-2 space-y-1">
+          <li><strong>Picture.</strong> The tallest of five people is under 180 cm only if all five are. If each is with probability 0.8, that happens with probability <MathBlock inline math="0.8^5 \approx 0.33" />.</li>
+          <li><strong>Why it works.</strong> &ldquo;Max at most y&rdquo; is the same event as &ldquo;all at most y&rdquo;; independence turns its probability into a product.</li>
+          <li><strong>Common mistake.</strong> Using the same product for the minimum. &ldquo;Min at most y&rdquo; means &ldquo;at least one at most y&rdquo;, so <MathBlock inline math="F_1(y) = 1 - (1 - F_X(y))^n" />, not <MathBlock inline math="F_X(y)^n" />. For five U[0, 1] draws at y = 0.5 the correct value is 0.969, not 0.031.</li>
+        </ul>
+      </div>
 
       <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-lg p-4 my-4">
         <p className="font-semibold text-indigo-800 dark:text-indigo-200 mb-3">Worked Example: Five Uniform Draws</p>
@@ -481,6 +573,8 @@ export default function Ch7() {
           differ, and why does increasing the sample size push the largest value toward 1?
         </li>
       </ol>
+
+      <ProblemSet chapterId="ch7" />
 
       <QuizSection chapterId="ch7" />
 
